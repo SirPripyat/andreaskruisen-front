@@ -1,5 +1,5 @@
 import { api } from '@/lib';
-import type { ImportPlayersResult } from '../types';
+import type { ImportJob } from '../types';
 
 export type ImportFcmPlayersPayload = {
   file: File;
@@ -15,6 +15,6 @@ export const importFcmPlayers = ({
   if (capturedAt) formData.append('capturedAt', capturedAt);
 
   return api
-    .post<ImportPlayersResult>('/import/fcm-players', formData)
+    .post<ImportJob>('/import/fcm-players', formData)
     .then((res) => res.data);
 };

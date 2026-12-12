@@ -26,6 +26,11 @@ export const queryKeys = {
     list: (query: ListPlayersQuery) => ['players', query] as const,
   },
 
+  importJobs: {
+    all: ['import-jobs'] as const,
+    detail: (id: string | undefined) => ['import-job', id] as const,
+  },
+
   seasonPlayers: {
     all: ['season-players'] as const,
     list: (query: ListPlayersQuery) => ['season-players', query] as const,

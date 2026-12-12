@@ -91,9 +91,31 @@ export type PlayerListItem = {
   isFavorite: boolean;
 };
 
+export type ImportPlayersFailure = {
+  eaId?: number;
+  name: string;
+  reason: string;
+};
+
 export type ImportPlayersResult = {
   processed: number;
   ratingsInserted: number;
+  skipped: number;
+  failed: ImportPlayersFailure[];
+};
+
+export type ImportJobType = 'PLAYERS' | 'FCM_PLAYERS';
+
+export type ImportJobStatus = 'RUNNING' | 'COMPLETED' | 'FAILED';
+
+export type ImportJob = {
+  id: string;
+  type: ImportJobType;
+  status: ImportJobStatus;
+  summary: ImportPlayersResult | null;
+  error: string | null;
+  startedAt: string;
+  finishedAt: string | null;
 };
 
 export type PlayerSortField = 'name' | 'overallRating';

@@ -1,5 +1,5 @@
 import { api } from '@/lib';
-import type { ImportPlayersResult } from '../types';
+import type { ImportJob } from '../types';
 
 export type ImportPlayersPayload = {
   file: File;
@@ -12,6 +12,6 @@ export const importPlayers = ({ file, capturedAt }: ImportPlayersPayload) => {
   if (capturedAt) formData.append('capturedAt', capturedAt);
 
   return api
-    .post<ImportPlayersResult>('/import/players', formData)
+    .post<ImportJob>('/import/players', formData)
     .then((res) => res.data);
 };

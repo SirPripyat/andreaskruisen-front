@@ -16,12 +16,14 @@ type ImportMutate<TResult> = (
 type UseImportFileScreenOptions<TResult> = {
   mutate: ImportMutate<TResult>;
   getSuccessMessage: (result: TResult) => string;
+  onSuccess?: (result: TResult) => void;
   errorMessage: string;
 };
 
 export const useImportFileScreen = <TResult>({
   mutate,
   getSuccessMessage,
+  onSuccess,
   errorMessage,
 }: UseImportFileScreenOptions<TResult>) => {
   const {
@@ -48,6 +50,7 @@ export const useImportFileScreen = <TResult>({
       {
         onSuccess: (result) => {
           toast.success(getSuccessMessage(result));
+          onSuccess?.(result);
           reset();
         },
         onError: (err) => {
