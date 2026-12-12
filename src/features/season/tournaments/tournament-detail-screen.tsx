@@ -26,6 +26,12 @@ type TabItem = {
   content: ReactNode;
 };
 
+const getGroupTabLabel = (isLeague: boolean, isChampions: boolean) => {
+  if (isLeague) return 'Tabela';
+  if (isChampions) return 'Fase de liga';
+  return 'Fase de grupos';
+};
+
 export const TournamentDetailScreen = () => {
   const { id } = useParams<{ id: string }>();
 
@@ -35,10 +41,14 @@ export const TournamentDetailScreen = () => {
 
   const { data, isPending, isError, error } = useTournament(id);
 
+  const tournamentFormat = data?.format;
+  const isLeague = tournamentFormat === 'LEAGUE';
+  const isChampions = tournamentFormat === 'CHAMPIONS';
+  const hasGroupTable =
+    tournamentFormat === 'GROUP_STAGE_KNOCKOUT' || isLeague || isChampions;
+
   const { tab, setTab } = useTournamentDetailTabs(
-    data?.format === 'GROUP_STAGE_KNOCKOUT' || data?.format === 'LEAGUE'
-      ? 'groups'
-      : 'knockout',
+    hasGroupTable ? 'groups' : 'knockout',
   );
 
   useBreadcrumbItems([
@@ -46,14 +56,11 @@ export const TournamentDetailScreen = () => {
     { label: data?.name ?? '' },
   ]);
 
-  const tournamentFormat = data?.format;
-  const isLeague = tournamentFormat === 'LEAGUE';
-
   const tabItems: TabItem[] = [
     {
       value: 'groups',
-      label: isLeague ? 'Tabela' : 'Fase de grupos',
-      visible: tournamentFormat === 'GROUP_STAGE_KNOCKOUT' || isLeague,
+      label: getGroupTabLabel(isLeague, isChampions),
+      visible: hasGroupTable,
       content: <TournamentGroupStandings />,
     },
     {
@@ -79,6 +86,10 @@ export const TournamentDetailScreen = () => {
       content: <TopAssistsTab />,
     },
   ];
+
+  const handleRegisterGoalsOpenChange = (open: boolean) => {
+    if (!open) setRegisterGoalsMatchId(null);
+  };
 
   const visibleTabItems = tabItems.filter((item) => item.visible !== false);
 
@@ -128,11 +139,7 @@ export const TournamentDetailScreen = () => {
             tournamentId={data.id}
             matchId={registerGoalsMatchId}
             open={!!registerGoalsMatchId}
-            onOpenChange={(open) => {
-              if (!open) {
-                setRegisterGoalsMatchId(null);
-              }
-            }}
+            onOpenChange={handleRegisterGoalsOpenChange}
           />
         </>
       )}

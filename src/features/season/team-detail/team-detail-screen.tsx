@@ -26,8 +26,10 @@ export const TeamDetailScreen = () => {
   const needsTransfers = tab === 'transfers';
   const needsCoinTransactions = tab === 'coins';
 
-  const { data: transfers, isPending: isTransfersPending } =
-    useTransfers(needsTransfers);
+  const { data: transfers, isPending: isTransfersPending } = useTransfers(
+    {},
+    needsTransfers,
+  );
   const { data: titles, isPending: isTitlesPending } = useClubTitles(
     id,
     needsTitles,

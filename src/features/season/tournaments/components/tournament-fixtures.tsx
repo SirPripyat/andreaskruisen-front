@@ -1,5 +1,5 @@
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { toast } from 'sonner';
 import { useIsMobile } from '@/hooks';
@@ -11,7 +11,6 @@ import {
   useTournamentAllMatches,
 } from '../hooks';
 import { BulkSimulateBar } from './bulk-simulate-bar';
-import { FixturesOwnedTeamsFilter } from './fixtures-owned-teams-filter';
 import { PhaseSection } from './phase-section';
 import { SimulateMatchesDialog } from './simulate-matches-dialog';
 
@@ -24,10 +23,15 @@ export const TournamentFixtures = ({
 }: TournamentFixturesProps) => {
   const { id } = useParams<{ id: string }>();
   const { data: tournament } = useTournament(id);
-  const [onlyOwnedTeams, setOnlyOwnedTeams] = useState(false);
-  const { phases } = useTournamentAllMatches(
-    id,
-    onlyOwnedTeams ? { onlyOwnedTeams } : undefined,
+  const { phases: allPhases } = useTournamentAllMatches(id);
+  // Bye não é jogo (o time só avança direto) — não tem o que exibir aqui.
+  const phases = useMemo(
+    () =>
+      allPhases.map(({ phase, matches }) => ({
+        phase,
+        matches: matches.filter((match) => match.awayTeam !== null),
+      })),
+    [allPhases],
   );
   const allMatches = phases.flatMap(({ matches }) => matches);
   const isMobile = useIsMobile();
@@ -75,26 +79,11 @@ export const TournamentFixtures = ({
     });
   };
 
-  const isLeague = tournament?.format === 'LEAGUE';
-
-  const ownedTeamsFilter = (
-    <FixturesOwnedTeamsFilter
-      value={onlyOwnedTeams}
-      onValueChange={setOnlyOwnedTeams}
-    />
-  );
-
   return (
     <div className={'flex flex-col gap-5'}>
-      {!isLeague && (
-        <div className={'flex justify-end'}>{ownedTeamsFilter}</div>
-      )}
-
       {allMatches.length === 0 && (
         <p className="text-center text-muted-foreground text-sm">
-          {onlyOwnedTeams
-            ? 'Nenhum jogo encontrado para o filtro selecionado.'
-            : 'Nenhum jogo gerado ainda.'}
+          {'Nenhum jogo gerado ainda.'}
         </p>
       )}
 
@@ -183,7 +172,6 @@ export const TournamentFixtures = ({
             selectedIds={selectedIds}
             onToggleSelect={toggle}
             onSimulateIds={handleSimulateIds}
-            roundNavExtra={isLeague ? ownedTeamsFilter : undefined}
           />
         ))
       )}

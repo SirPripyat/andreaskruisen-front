@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { FilterChips } from '@/components';
 import { Avatar, AvatarFallback, AvatarImage, Badge } from '@/components/ui';
 import type { RosterBySector, RosterPlayer } from '@/features/season/squads';
 import {
   calculateAge,
-  cn,
   getOverallRatingClassName,
   getPositionGroupClassName,
 } from '@/lib';
@@ -41,24 +41,16 @@ export const TeamRosterMobileList = ({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex gap-1 overflow-x-auto pb-0.5">
-        {SECTOR_FILTERS.map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={filter === value}
-            onClick={() => setFilter(value)}
-            className={cn(
-              'shrink-0 rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold',
-              filter === value
-                ? 'border-foreground bg-foreground text-background'
-                : 'text-muted-foreground hover:bg-muted/40',
-            )}
-          >
-            {SECTOR_FILTER_LABELS[value]}
-          </button>
-        ))}
-      </div>
+      <FilterChips
+        size={'sm'}
+        ariaLabel={'Filtrar por setor'}
+        value={filter}
+        onChange={setFilter}
+        options={SECTOR_FILTERS.map((value) => ({
+          value,
+          label: SECTOR_FILTER_LABELS[value],
+        }))}
+      />
 
       {visibleRoster.map(([group, players]) => (
         <div key={group} className="flex flex-col">

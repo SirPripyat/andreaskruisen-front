@@ -3,16 +3,22 @@ import { Badge } from '@/components/ui';
 import { cn } from '@/lib';
 import type { MatchDetail } from '../../types';
 import { TeamChip } from '../team-chip';
+import { GoalScorers } from './goal-scorers';
+import type { GoalRow } from './goals-form-schema';
 
 export const MatchScoreStrip = ({
   match,
   homeGoals,
   awayGoals,
+  homeRows,
+  awayRows,
   readOnly,
 }: {
   match: MatchDetail;
   homeGoals: number;
   awayGoals: number;
+  homeRows: GoalRow[];
+  awayRows: GoalRow[];
   readOnly: boolean;
 }) => {
   const { penalties } = match;
@@ -43,6 +49,21 @@ export const MatchScoreStrip = ({
           </span>
         )}
       </div>
+
+      {homeRows.length + awayRows.length > 0 && (
+        <div className={'grid w-full grid-cols-2 gap-4'}>
+          <GoalScorers team={match.homeTeam} rows={homeRows} align={'left'} />
+          {match.awayTeam ? (
+            <GoalScorers
+              team={match.awayTeam}
+              rows={awayRows}
+              align={'right'}
+            />
+          ) : (
+            <span />
+          )}
+        </div>
+      )}
 
       {readOnly && penalties && (
         <Badge

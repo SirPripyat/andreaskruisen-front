@@ -1,5 +1,5 @@
-import { api } from '@/lib';
-import type { CreateTransferPayload, Transfer } from '../types';
+import { api, parseResponse } from '@/lib';
+import { type CreateTransferPayload, createdTransferSchema } from '../types';
 
 export const createTransfer = (payload: CreateTransferPayload) =>
-  api.post<Transfer>('/transfers', payload).then((res) => res.data);
+  api.post('/transfers', payload).then(parseResponse(createdTransferSchema));

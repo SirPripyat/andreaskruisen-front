@@ -8,15 +8,16 @@ import {
 import { useState } from 'react';
 import { toast } from 'sonner';
 import {
+  BottomSheet,
+  BottomSheetBody,
+  BottomSheetHeader,
+} from '@/apps/mobile/components';
+import {
   Avatar,
   AvatarFallback,
   AvatarImage,
   Badge,
   Button,
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
   Tabs,
   TabsList,
   TabsPanel,
@@ -221,7 +222,7 @@ const SubstituteSheetBody = ({
     .sort((a, b) => byOverallAtPosition(slot.position, a, b));
 
   return (
-    <div className={'flex min-h-0 flex-1 flex-col gap-3 px-4'}>
+    <div className={'flex min-h-0 flex-1 flex-col gap-3 px-4 py-3'}>
       {slot.player && (
         <Button variant={'outline'} size={'sm'} onClick={onSendToBench}>
           Mandar {slot.player.name} para o banco
@@ -432,11 +433,12 @@ export const TeamLineupTabMobile = ({
       )}
 
       {!editMode && selectedId && (
-        <Sheet open onOpenChange={(open) => !open && onSelect(selectedId)}>
-          <SheetContent side={'bottom'} className={'h-auto max-h-[70%] gap-4'}>
-            <SheetHeader>
-              <SheetTitle>Detalhe do jogador</SheetTitle>
-            </SheetHeader>
+        <BottomSheet
+          open={true}
+          onOpenChange={(open) => !open && onSelect(selectedId)}
+        >
+          <BottomSheetHeader title={'Detalhe do jogador'} />
+          <BottomSheetBody className={'pb-4'}>
             {selectedPlayer && (
               <TeamLineupPlayerDetail
                 player={selectedPlayer}
@@ -444,87 +446,88 @@ export const TeamLineupTabMobile = ({
                 onClose={() => onSelect(selectedId)}
               />
             )}
-          </SheetContent>
-        </Sheet>
+          </BottomSheetBody>
+        </BottomSheet>
       )}
 
-      <Sheet
+      <BottomSheet
+        size={'tall'}
         open={!!substituteSlot}
         onOpenChange={(open) => !open && closeSubstituteSheet()}
       >
-        <SheetContent side={'bottom'} className={'h-[75%] gap-4'}>
-          <SheetHeader>
-            <SheetTitle>
-              {substituteSlot?.player
-                ? `Substituir ${substituteSlot.player.name}`
-                : `Escolher jogador — ${substituteSlot?.position ?? ''}`}
-            </SheetTitle>
-          </SheetHeader>
+        <BottomSheetHeader
+          title={
+            substituteSlot?.player
+              ? `Substituir ${substituteSlot.player.name}`
+              : `Escolher jogador — ${substituteSlot?.position ?? ''}`
+          }
+        />
 
-          {substituteSlot && (
-            <SubstituteSheetBody
-              slot={substituteSlot}
-              bench={bench}
-              starters={starters}
-              onSendToBench={handleSendToBench}
-              onPickCandidate={handlePickCandidate}
-            />
-          )}
-        </SheetContent>
-      </Sheet>
+        {substituteSlot && (
+          <SubstituteSheetBody
+            slot={substituteSlot}
+            bench={bench}
+            starters={starters}
+            onSendToBench={handleSendToBench}
+            onPickCandidate={handlePickCandidate}
+          />
+        )}
+      </BottomSheet>
 
-      <Sheet open={formationSheetOpen} onOpenChange={setFormationSheetOpen}>
-        <SheetContent side={'bottom'} className={'h-[70%] gap-4'}>
-          <SheetHeader>
-            <SheetTitle>Selecionar formação</SheetTitle>
-          </SheetHeader>
-          <div className={'grid grid-cols-3 gap-2 overflow-y-auto px-4'}>
-            {formationOptions.map((option) => {
-              const isSelected = option.value === formation;
+      <BottomSheet
+        size={'tall'}
+        open={formationSheetOpen}
+        onOpenChange={setFormationSheetOpen}
+      >
+        <BottomSheetHeader title={'Selecionar formação'} />
+        <BottomSheetBody
+          className={'grid grid-cols-3 content-start gap-2 pb-4'}
+        >
+          {formationOptions.map((option) => {
+            const isSelected = option.value === formation;
 
-              return (
-                <button
-                  key={option.value}
-                  type={'button'}
-                  onClick={() => {
-                    updateFormation.mutate(option.value, {
-                      onSuccess: () => toast.success('Formação atualizada.'),
-                    });
-                    setFormationSheetOpen(false);
+            return (
+              <button
+                key={option.value}
+                type={'button'}
+                onClick={() => {
+                  updateFormation.mutate(option.value, {
+                    onSuccess: () => toast.success('Formação atualizada.'),
+                  });
+                  setFormationSheetOpen(false);
+                }}
+                className={cn(
+                  'flex flex-col items-center gap-1.5 rounded-xl border p-2 text-center transition-colors hover:bg-muted/50',
+                  isSelected && 'border-accent bg-accent/10',
+                )}
+              >
+                <div
+                  className={
+                    'relative w-full overflow-hidden rounded-lg border'
+                  }
+                  style={{
+                    aspectRatio: `${PITCH_WIDTH} / ${FORMATION_PREVIEW_HEIGHT}`,
                   }}
-                  className={cn(
-                    'flex flex-col items-center gap-1.5 rounded-xl border p-2 text-center transition-colors hover:bg-muted/50',
-                    isSelected && 'border-accent bg-accent/10',
-                  )}
                 >
-                  <div
-                    className={
-                      'relative w-full overflow-hidden rounded-lg border'
-                    }
-                    style={{
-                      aspectRatio: `${PITCH_WIDTH} / ${FORMATION_PREVIEW_HEIGHT}`,
-                    }}
-                  >
-                    <FormationPreview formation={option.value} />
-                    {isSelected && (
-                      <span
-                        className={
-                          'absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-accent text-accent-foreground'
-                        }
-                      >
-                        <CheckIcon className={'size-2.5'} />
-                      </span>
-                    )}
-                  </div>
-                  <span className={'text-[11px] leading-tight'}>
-                    {option.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </SheetContent>
-      </Sheet>
+                  <FormationPreview formation={option.value} />
+                  {isSelected && (
+                    <span
+                      className={
+                        'absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-accent text-accent-foreground'
+                      }
+                    >
+                      <CheckIcon className={'size-2.5'} />
+                    </span>
+                  )}
+                </div>
+                <span className={'text-[11px] leading-tight'}>
+                  {option.label}
+                </span>
+              </button>
+            );
+          })}
+        </BottomSheetBody>
+      </BottomSheet>
 
       <TeamLineupPitchMobile
         starters={starters}

@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Skeleton } from '@/components/ui';
-import type { TeamWithRatings } from '@/features/admin/teams';
+import { type SelectOption, SelectOptions, Skeleton } from '@/components/ui';
+import { useSeasonSquads } from '@/features/season/squads';
 import { formatShortDate, getErrorMessage } from '@/lib';
 import { useTransfers } from '../hooks';
 import type { Transfer } from '../types';
-import { TeamCombobox } from './team-combobox';
+import { TeamOption } from './team-option';
 import { TransferTicket } from './transfer-ticket';
+
+const ALL_TEAMS = 'ALL';
 
 const dayKey = (date: string) => new Date(date).toDateString();
 
@@ -40,35 +42,52 @@ const groupByDay = (transfers: Transfer[]) => {
 };
 
 export const MarketTimeline = () => {
-  const { data: transfers, isPending, isError, error } = useTransfers();
-  const [teamFilter, setTeamFilter] = useState<TeamWithRatings | null>(null);
+  const [teamId, setTeamId] = useState<string>(ALL_TEAMS);
 
-  const filtered = useMemo(() => {
-    if (!transfers) return [];
-    if (!teamFilter) return transfers;
-    return transfers.filter(
-      (transfer) =>
-        transfer.fromTeam.id === teamFilter.id ||
-        transfer.toTeam.id === teamFilter.id,
-    );
-  }, [transfers, teamFilter]);
+  const hasTeam = teamId !== ALL_TEAMS;
+  const { data: squads } = useSeasonSquads();
+  const {
+    data: transfers,
+    isPending,
+    isError,
+    error,
+  } = useTransfers(hasTeam ? { teamId } : {});
 
-  const groups = useMemo(() => groupByDay(filtered), [filtered]);
+  const memberTeams = useMemo(
+    () =>
+      (squads ?? [])
+        .map((squad) => squad.team)
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [squads],
+  );
+
+  const teamOptions: SelectOption[] = [
+    { value: ALL_TEAMS, label: 'Todos os times' },
+    ...memberTeams.map((team) => ({
+      value: team.id,
+      label: <TeamOption team={team} />,
+    })),
+  ];
+
+  const selectedTeam = memberTeams.find((team) => team.id === teamId);
+
+  const groups = useMemo(() => groupByDay(transfers ?? []), [transfers]);
+  const count = transfers?.length ?? 0;
 
   return (
     <div className={'flex flex-col gap-4'}>
       <div className={'flex flex-wrap items-center gap-3'}>
-        <TeamCombobox
-          value={teamFilter}
-          onValueChange={setTeamFilter}
-          placeholder={'Filtrar por time...'}
-          className={'w-full sm:w-auto'}
+        <SelectOptions
+          value={teamId}
+          onValueChange={setTeamId}
+          options={teamOptions}
+          triggerClassName={'w-full sm:w-56'}
         />
         {!isPending && !isError && (
           <span className={'text-muted-foreground text-xs'}>
-            {teamFilter
-              ? `${filtered.length} de ${transfers?.length ?? 0} transferências envolvendo ${teamFilter.name}`
-              : `${transfers?.length ?? 0} transferências nesta janela`}
+            {selectedTeam
+              ? `${count} transferências envolvendo ${selectedTeam.name}`
+              : `${count} transferências nesta janela`}
           </span>
         )}
       </div>
@@ -88,7 +107,7 @@ export const MarketTimeline = () => {
         </p>
       ) : groups.length === 0 ? (
         <p className={'p-6 text-center text-muted-foreground text-sm'}>
-          {teamFilter
+          {hasTeam
             ? 'Nenhuma transferência encontrada para esse time.'
             : 'Nenhuma transferência registrada ainda.'}
         </p>
@@ -111,7 +130,7 @@ export const MarketTimeline = () => {
               <div className={'flex flex-col gap-2'}>
                 {group.map((transfer) => (
                   <TransferTicket
-                    key={`${transfer.transferId}-${transfer.player.id}`}
+                    key={transfer.transferId}
                     transfer={transfer}
                   />
                 ))}

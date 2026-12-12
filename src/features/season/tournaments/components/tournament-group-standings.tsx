@@ -1,8 +1,8 @@
 import { useParams } from 'react-router';
 import { cn } from '@/lib';
 import {
+  useQualificationZones,
   useTournament,
-  useTournamentAllMatches,
   useTournamentSituation,
 } from '../hooks';
 import { GroupStandingsTable } from './group-standings-table';
@@ -15,39 +15,27 @@ export const TournamentGroupStandings = () => {
   // Liga não tem grupos de fato — é uma única tabela, sem zona de
   // classificação pra uma fase eliminatória que não existe.
   const isLeague = tournament?.format === 'LEAGUE';
+  // CHAMPIONS também é uma tabela única (grupo "A" com os 24), mas com
+  // três faixas: 1º–4º direto às quartas, 5º–12º playoff, 13º–24º fora.
+  const isChampions = tournament?.format === 'CHAMPIONS';
+  const isSingleTable = isLeague || isChampions;
 
   const { data: groupSituation } = useTournamentSituation(id, {
     round: GROUP_PHASE_ORDER,
   });
 
-  // Mesma query usada pelo stepper de fases (cache compartilhado) — usamos
-  // só pra achar o primeiro mata-mata já gerado e descobrir quem pegou bye
-  // (awayTeam null, ver MatchListItem). Enquanto o mata-mata não existe
-  // ainda, byeTeamIds fica vazio e a zona de classificação é só verde.
-  const { phases } = useTournamentAllMatches(id);
-  const firstKnockoutPhase = phases.find(
-    ({ phase }) => phase.type === 'KNOCKOUT',
-  );
-  const byeTeamIds = new Set(
-    firstKnockoutPhase?.matches
-      .filter((match) => match.awayTeam === null)
-      .map((match) => match.homeTeam.id) ?? [],
-  );
+  // Enquanto o mata-mata não existe ainda, byeTeamIds fica vazio e a zona
+  // de classificação é só verde (exceto o corte fixo do CHAMPIONS).
+  const { qualifyCount, directCount, byeTeamIds } = useQualificationZones(id);
 
   const entries = Object.entries(groupSituation?.groups ?? {}).sort(
     ([a], [b]) => a.localeCompare(b),
   );
 
-  // null = sem zona de classificação (liga, ou torneio sem groupStageConfig
-  // carregado ainda).
-  const qualifyCount = isLeague
-    ? null
-    : (tournament?.qualifiersPerGroup ?? null);
-
   if (entries.length === 0) {
     return (
       <p className="text-center text-muted-foreground text-sm">
-        {isLeague
+        {isSingleTable
           ? 'Nenhum jogo gerado ainda.'
           : 'Nenhuma fase de grupos ativa neste torneio.'}
       </p>
@@ -58,7 +46,9 @@ export const TournamentGroupStandings = () => {
     <div className={'flex flex-col gap-4'}>
       <div className={'flex flex-wrap items-center justify-between gap-2'}>
         <span className={'font-medium text-muted-foreground text-xs uppercase'}>
-          {isLeague ? 'Classificação' : 'Classificação final · fase de grupos'}
+          {isLeague && 'Classificação'}
+          {isChampions && 'Classificação · fase de liga'}
+          {!isSingleTable && 'Classificação final · fase de grupos'}
         </span>
 
         {!isLeague && qualifyCount !== null && (
@@ -68,12 +58,12 @@ export const TournamentGroupStandings = () => {
             }
           >
             <span className={'flex items-center gap-1.5'}>
-              <span className={'size-1.5 shrink-0 rounded-full bg-success'} />
-              {'Classificado'}
+              <span className={'size-1.5 shrink-0 rounded-full bg-info'} />
+              {isChampions ? 'Direto às quartas' : 'Bye — avança direto'}
             </span>
             <span className={'flex items-center gap-1.5'}>
-              <span className={'size-1.5 shrink-0 rounded-full bg-info'} />
-              {'Bye — avança direto'}
+              <span className={'size-1.5 shrink-0 rounded-full bg-success'} />
+              {isChampions ? 'Playoff' : 'Classificado'}
             </span>
           </div>
         )}
@@ -85,10 +75,10 @@ export const TournamentGroupStandings = () => {
             key={groupLabel}
             className={cn(
               'w-full overflow-hidden rounded-xl border bg-card',
-              isLeague && 'md:col-span-2',
+              isSingleTable && 'md:col-span-2',
             )}
           >
-            {!isLeague && (
+            {!isSingleTable && (
               <div
                 className={
                   'flex items-center gap-2 border-b bg-muted/40 px-4 py-3'
@@ -104,6 +94,7 @@ export const TournamentGroupStandings = () => {
                 standings={standings}
                 qualifyCount={qualifyCount}
                 byeTeamIds={byeTeamIds}
+                directCount={directCount}
               />
             </div>
           </div>

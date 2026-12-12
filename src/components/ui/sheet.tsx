@@ -6,11 +6,20 @@ import { XIcon } from 'lucide-react';
 import type * as React from 'react';
 import { Button } from '@/components/ui/button';
 
-const Sheet = ({ ...props }: SheetPrimitive.Root.Props) => {
+const Sheet = <Payload,>({ ...props }: SheetPrimitive.Root.Props<Payload>) => {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 };
 
-const SheetTrigger = ({ ...props }: SheetPrimitive.Trigger.Props) => {
+// Handle pra abrir/fechar o sheet de fora sem state: `handle.open(null)`,
+// `handle.openWithPayload(data)`, `handle.close()`.
+const createSheetHandle = <Payload = void>() =>
+  SheetPrimitive.createHandle<Payload>();
+
+type SheetHandle<Payload = void> = SheetPrimitive.Handle<Payload>;
+
+const SheetTrigger = <Payload,>({
+  ...props
+}: SheetPrimitive.Trigger.Props<Payload>) => {
   return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />;
 };
 
@@ -152,7 +161,9 @@ const SheetDescription = ({
   );
 };
 
+export type { SheetHandle };
 export {
+  createSheetHandle,
   Sheet,
   SheetClose,
   SheetContent,

@@ -1,4 +1,4 @@
-import { AwardIcon, MedalIcon, TrophyIcon } from 'lucide-react';
+import { AwardIcon, MedalIcon, StarIcon, TrophyIcon } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { TournamentFormat } from '../types';
 
@@ -9,6 +9,7 @@ export const TOURNAMENT_FORMAT_ICONS: Record<
   LEAGUE: TrophyIcon,
   KNOCKOUT: MedalIcon,
   GROUP_STAGE_KNOCKOUT: AwardIcon,
+  CHAMPIONS: StarIcon,
 };
 
 export const TournamentFormatIcon = ({

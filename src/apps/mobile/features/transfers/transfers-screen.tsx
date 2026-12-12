@@ -1,123 +1,93 @@
-import { Cpu as CpuIcon, HandshakeIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useHeaderAction } from '@/apps/mobile/components';
+import { FilterChips } from '@/components';
+import { createSheetHandle } from '@/components/ui';
 import {
-  Button,
-  PageHeader,
-  Tabs,
-  TabsList,
-  TabsPanel,
-  TabsTab,
-} from '@/components';
-import {
-  MARKET_TABS,
-  MarketNegotiations,
-  MarketStats,
   type MarketTab,
-  MarketTimeline,
   useMarketTabs,
   useTransfersScreen,
 } from '@/shared/features/transfers';
 import {
   CpuTransferWizard,
   DirectNegotiationWizard,
-  MarketScoreboard,
+  MarketActionsSheet,
+  MarketNegotiationList,
+  MarketTimelineList,
+  MarketWindowCard,
 } from './components';
+
+const actionsHandle = createSheetHandle();
+const directHandle = createSheetHandle();
+const cpuHandle = createSheetHandle();
+
+const openActions = () => actionsHandle.open(null);
+
+const TAB_CONTENT: Record<MarketTab, ReactNode> = {
+  timeline: <MarketTimelineList />,
+  negotiations: <MarketNegotiationList />,
+};
 
 export const TransfersScreen = () => {
   const { tab, setTab } = useMarketTabs('timeline');
 
   const {
     selectedSeason,
-    myTeamId,
-    isWindowStatusPending,
     isWindowClosed,
+    isWindowStatusPending,
     windowStatus,
     timelineCount,
     negotiationsCount,
   } = useTransfersScreen();
 
-  const tabContent: Record<MarketTab, ReactNode> = {
-    timeline: <MarketTimeline />,
-    negotiations: <MarketNegotiations myTeamId={myTeamId} />,
-  };
-
-  const tabCount: Record<MarketTab, number> = {
-    timeline: timelineCount,
-    negotiations: negotiationsCount,
-  };
+  useHeaderAction({ label: 'Nova operação', onClick: openActions });
 
   return (
     <>
-      <PageHeader
-        title={'Mercado'}
-        description={`Trocas de mercado e negociações diretas na temporada "${selectedSeason?.name}".`}
-        actions={
-          <div className={'flex flex-wrap gap-2'}>
-            <DirectNegotiationWizard
-              seasonId={selectedSeason?.id}
-              windowClosed={isWindowClosed}
-              trigger={
-                <Button
-                  variant={'outline'}
-                  disabled={!selectedSeason?.id || isWindowClosed}
-                >
-                  <HandshakeIcon />
-                  {'Nova negociação'}
-                </Button>
-              }
-            />
-            <CpuTransferWizard
-              seasonId={selectedSeason?.id}
-              windowClosed={isWindowClosed}
-              trigger={
-                <Button disabled={!selectedSeason?.id || isWindowClosed}>
-                  <CpuIcon />
-                  {'Transferência de mercado'}
-                </Button>
-              }
-            />
-          </div>
-        }
+      <MarketActionsSheet
+        handle={actionsHandle}
+        windowStatus={windowStatus}
+        isDisabled={!selectedSeason?.id || isWindowClosed}
+        onDirectNegotiation={() => directHandle.open(null)}
+        onCpuTransfer={() => cpuHandle.open(null)}
+      />
+      <DirectNegotiationWizard
+        seasonId={selectedSeason?.id}
+        windowClosed={isWindowClosed}
+        handle={directHandle}
+      />
+      <CpuTransferWizard
+        seasonId={selectedSeason?.id}
+        windowClosed={isWindowClosed}
+        handle={cpuHandle}
       />
 
-      <MarketScoreboard data={windowStatus} isPending={isWindowStatusPending} />
+      <MarketWindowCard
+        windowStatus={windowStatus}
+        isPending={isWindowStatusPending}
+        onRespond={() => setTab('negotiations')}
+      />
 
-      <MarketStats myTeamId={myTeamId} />
-
-      <Tabs
+      <FilterChips
+        size={'lg'}
+        ariaLabel={'Visão do mercado'}
         value={tab}
-        onValueChange={(value) => setTab(value as MarketTab)}
-        className={'w-full items-center'}
-      >
-        <TabsList>
-          <TabsTab value={'timeline'}>
-            {'Linha do tempo'}
-            <span
-              className={
-                'rounded-full bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground'
-              }
-            >
-              {tabCount.timeline}
-            </span>
-          </TabsTab>
-          <TabsTab value={'negotiations'}>
-            {'Negociações'}
-            <span
-              className={
-                'rounded-full bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground'
-              }
-            >
-              {tabCount.negotiations}
-            </span>
-          </TabsTab>
-        </TabsList>
+        onChange={setTab}
+        options={[
+          {
+            value: 'timeline',
+            label: 'Transferências',
+            count: timelineCount,
+          },
+          {
+            value: 'negotiations',
+            label: 'Negociações',
+            count: negotiationsCount,
+          },
+        ]}
+        className={'-mx-4 px-4'}
+      />
 
-        {MARKET_TABS.map((marketTab) => (
-          <TabsPanel key={marketTab} value={marketTab}>
-            {tabContent[marketTab]}
-          </TabsPanel>
-        ))}
-      </Tabs>
+      {TAB_CONTENT[tab]}
     </>
   );
 };

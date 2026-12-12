@@ -1,5 +1,4 @@
 import { useTournament } from './use-tournament';
-import { useTournamentAllMatches } from './use-tournament-all-matches';
 
 export type PhaseStepState = 'done' | 'now' | 'pending' | 'crowned';
 
@@ -15,7 +14,6 @@ export const useTournamentPhaseStepper = (
   tournamentId: string | undefined,
 ): PhaseStep[] => {
   const { data: tournament } = useTournament(tournamentId);
-  const { phases } = useTournamentAllMatches(tournamentId);
 
   if (!tournament || tournament.format === 'LEAGUE') return [];
 
@@ -26,25 +24,25 @@ export const useTournamentPhaseStepper = (
     ? undefined
     : tournament.currentPhase?.id;
 
-  const groupPhases = phases.filter(({ phase }) => phase.type === 'GROUP');
-  const knockoutPhases = phases.filter(
-    ({ phase }) => phase.type === 'KNOCKOUT',
+  const groupPhases = tournament.phases.filter(
+    (phase) => phase.type === 'GROUP',
+  );
+  const knockoutPhases = tournament.phases.filter(
+    (phase) => phase.type === 'KNOCKOUT',
   );
 
   const steps: PhaseStep[] = [];
 
   if (groupPhases.length > 0) {
-    const isCurrent = groupPhases.some(
-      ({ phase }) => phase.id === currentPhaseId,
-    );
+    const isCurrent = groupPhases.some((phase) => phase.id === currentPhaseId);
     steps.push({
       id: 'groups',
-      label: 'Grupos',
+      label: tournament.format === 'CHAMPIONS' ? 'Fase de liga' : 'Grupos',
       state: isCurrent ? 'now' : 'done',
     });
   }
 
-  for (const { phase } of knockoutPhases) {
+  for (const phase of knockoutPhases) {
     steps.push({
       id: phase.id,
       label: phase.name,

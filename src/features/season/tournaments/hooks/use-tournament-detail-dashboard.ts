@@ -1,6 +1,6 @@
 import { formatDate } from '@/lib';
-import type { GoalLeader, NextMatchSummary } from '../types';
-import { useTournamentDashboard } from './use-tournament-dashboard';
+import type { GoalLeader, NextMatchSummary, TournamentFormat } from '../types';
+import { useTournament } from './use-tournament';
 
 const getGamesInThisPhase = (playedMatches: number, totalMatches: number) => {
   const value = `${playedMatches}/${totalMatches}`;
@@ -27,15 +27,33 @@ const getTopScorer = (topScorer?: GoalLeader | null) => {
   };
 };
 
-const getNextMatch = (nextMatch?: NextMatchSummary | null) => {
+// CHAMPIONS tem um único grupo ("A") na fase de liga — "Grupo A" não
+// diz nada, então mostramos o nome da fase no lugar.
+const getNextMatchContext = (
+  nextMatch: NextMatchSummary,
+  format: TournamentFormat | undefined,
+) => {
+  if (!nextMatch.groupLabel) return nextMatch.phaseName;
+
+  const roundSuffix = nextMatch.round ? ` · Rodada ${nextMatch.round}` : '';
+  const groupName =
+    format === 'CHAMPIONS'
+      ? nextMatch.phaseName
+      : `Grupo ${nextMatch.groupLabel}`;
+
+  return `${groupName}${roundSuffix}`;
+};
+
+const getNextMatch = (
+  nextMatch: NextMatchSummary | null | undefined,
+  format: TournamentFormat | undefined,
+) => {
   const value = nextMatch
     ? `${nextMatch.homeTeam.name} x ${nextMatch.awayTeam?.name ?? 'Bye'}`
     : '-';
 
   const nextMatchContext = nextMatch
-    ? nextMatch.groupLabel
-      ? `Grupo ${nextMatch.groupLabel}${nextMatch.round ? ` · Rodada ${nextMatch.round}` : ''}`
-      : nextMatch.phaseName
+    ? getNextMatchContext(nextMatch, format)
     : null;
 
   return {
@@ -45,14 +63,14 @@ const getNextMatch = (nextMatch?: NextMatchSummary | null) => {
 };
 
 export const useTournamentDetailDashboard = (id?: string) => {
-  const { data: dashboard } = useTournamentDashboard(id);
+  const { data: dashboard } = useTournament(id);
 
   const totalMatches = dashboard?.totalMatches ?? 0;
   const playedMatches = dashboard?.playedMatches ?? 0;
 
   const gamesInThisPhase = getGamesInThisPhase(playedMatches, totalMatches);
   const topScorer = getTopScorer(dashboard?.topScorer);
-  const nextMatch = getNextMatch(dashboard?.nextMatch);
+  const nextMatch = getNextMatch(dashboard?.nextMatch, dashboard?.format);
 
   const getCreatedAt = () => {
     if (!dashboard?.createdAt) return '-';

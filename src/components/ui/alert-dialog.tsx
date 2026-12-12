@@ -5,9 +5,18 @@ import { cn } from 'cn';
 import type * as React from 'react';
 import { Button } from '@/components/ui/button';
 
-const AlertDialog = ({ ...props }: AlertDialogPrimitive.Root.Props) => {
+const AlertDialog = <Payload,>({
+  ...props
+}: AlertDialogPrimitive.Root.Props<Payload>) => {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;
 };
+
+// Handle pra abrir/fechar o dialog de fora sem state: `handle.open(null)`,
+// `handle.openWithPayload(data)`, `handle.close()`.
+const createAlertDialogHandle = <Payload = void>() =>
+  AlertDialogPrimitive.createHandle<Payload>();
+
+type AlertDialogHandle<Payload = void> = AlertDialogPrimitive.Handle<Payload>;
 
 const AlertDialogTrigger = ({
   ...props
@@ -139,6 +148,7 @@ const AlertDialogCancel = ({
   );
 };
 
+export type { AlertDialogHandle };
 export {
   AlertDialog,
   AlertDialogAction,
@@ -149,4 +159,5 @@ export {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
+  createAlertDialogHandle,
 };

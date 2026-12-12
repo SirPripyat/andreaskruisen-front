@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useDebouncedValue } from '@/hooks';
 import type { GoalLeader, TeamSummary } from '../types';
 
-const ALL_TEAMS = 'all';
+export const ALL_TEAMS = 'all';
 
 const getTeams = (leaders: GoalLeader[]) => {
   const map = new Map<string, TeamSummary>();
@@ -12,7 +12,10 @@ const getTeams = (leaders: GoalLeader[]) => {
   return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
 };
 
-export const useGoalLeadersList = (leaders: GoalLeader[]) => {
+// Genérico pra preservar campos extras (ex.: HallOfFameLeader) no filtrado.
+export const useGoalLeadersList = <Leader extends GoalLeader>(
+  leaders: Leader[],
+) => {
   const [search, setSearch] = useState('');
   const [teamFilter, setTeamFilter] = useState<string>(ALL_TEAMS);
 

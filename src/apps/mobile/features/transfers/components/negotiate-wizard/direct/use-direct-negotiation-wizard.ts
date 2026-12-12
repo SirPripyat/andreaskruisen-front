@@ -44,14 +44,12 @@ const findRosterPlayers = (
 };
 
 type UseDirectNegotiationWizardParams = {
-  open: boolean;
   initialTargetTeamId?: string;
   initialOutgoingPlayerId?: string;
   initialIncomingPlayerId?: string;
 };
 
 export const useDirectNegotiationWizard = ({
-  open,
   initialTargetTeamId,
   initialOutgoingPlayerId,
   initialIncomingPlayerId,
@@ -60,16 +58,15 @@ export const useDirectNegotiationWizard = ({
   const [isSent, setIsSent] = useState(false);
 
   const { data: me } = useMe();
-  const { data: myTeam } = useClub(me?.teamId ?? undefined, open);
-  const { data: squads } = useSeasonSquads(open);
-  const { data: targetTeam } = useClub(targetSquad?.team.id, open);
+  const { data: myTeam } = useClub(me?.teamId ?? undefined);
+  const { data: squads } = useSeasonSquads();
+  const { data: targetTeam } = useClub(targetSquad?.team.id);
 
   const { mutateAsync, isPending: isSending } = useProposeNegotiation();
 
   const {
     control,
     handleSubmit,
-    reset,
     setValue,
     trigger,
     formState: { errors },
@@ -89,7 +86,6 @@ export const useDirectNegotiationWizard = ({
     goToStep,
     goBack,
     goNext,
-    resetSteps,
     isFirstStep,
     isLastStep,
   } = useStepNavigation(DIRECT_STEPS, (step) => trigger(STEP_FIELDS[step]));
@@ -99,46 +95,36 @@ export const useDirectNegotiationWizard = ({
   const isIncomingLocked = Boolean(initialIncomingPlayerId);
 
   useEffect(() => {
-    if (!open || !initialTargetTeamId || !squads) return;
+    if (!initialTargetTeamId || !squads) return;
     const squad = squads.find(
       (candidate) => candidate.team.id === initialTargetTeamId,
     );
     if (!squad) return;
     setTargetSquad(squad);
     setValue('targetTeamId', squad.team.id);
-  }, [open, squads, initialTargetTeamId, setValue]);
+  }, [squads, initialTargetTeamId, setValue]);
 
   useEffect(() => {
-    if (!open) return;
     setValue(
       'outgoingPlayerIds',
       initialOutgoingPlayerId ? [initialOutgoingPlayerId] : [],
     );
-  }, [open, initialOutgoingPlayerId, setValue]);
+  }, [initialOutgoingPlayerId, setValue]);
 
   useEffect(() => {
-    if (!open) return;
     setValue(
       'incomingPlayerIds',
       initialIncomingPlayerId ? [initialIncomingPlayerId] : [],
     );
-  }, [open, initialIncomingPlayerId, setValue]);
+  }, [initialIncomingPlayerId, setValue]);
 
   // Time já vem pronto de fora (ver NegotiateButton) — pula o passo 1
   // automaticamente assim que o targetTeamId pré-preenchido fica válido.
   useEffect(() => {
-    if (!open || !isOpponentLocked || currentStep !== 'opponent') return;
+    if (!isOpponentLocked || currentStep !== 'opponent') return;
     if (!targetSquad) return;
     goNext();
-  }, [open, isOpponentLocked, currentStep, targetSquad, goNext]);
-
-  useEffect(() => {
-    if (open) return;
-    reset();
-    setTargetSquad(null);
-    setIsSent(false);
-    resetSteps();
-  }, [open, reset, resetSteps]);
+  }, [isOpponentLocked, currentStep, targetSquad, goNext]);
 
   const outgoingPlayerIds = useWatch({ control, name: 'outgoingPlayerIds' });
   const incomingPlayerIds = useWatch({ control, name: 'incomingPlayerIds' });
@@ -147,11 +133,9 @@ export const useDirectNegotiationWizard = ({
 
   const { data: myRoster, isPending: isMyRosterPending } = useRoster(
     myTeam?.id,
-    open,
   );
   const { data: targetRoster, isPending: isTargetRosterPending } = useRoster(
     targetTeam?.id,
-    open,
   );
 
   const outgoingPlayers = findRosterPlayers(myRoster, outgoingPlayerIds);
@@ -164,7 +148,7 @@ export const useDirectNegotiationWizard = ({
     outgoingPlayerIds,
     incomingPlayerIds,
     false,
-    open && canEstimateBaseCost,
+    canEstimateBaseCost,
   );
 
   useEffect(() => {

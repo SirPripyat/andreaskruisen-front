@@ -1,11 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { queryKeys } from '@/lib';
 import { listTransfers } from '../api';
+import type { ListTransfersQuery } from '../types';
 
-export const useTransfers = (enabled = true) => {
-  return useQuery({
-    queryKey: queryKeys.transfers.all,
-    queryFn: () => listTransfers(),
+export const useTransfers = (query: ListTransfersQuery = {}, enabled = true) =>
+  useQuery({
+    queryKey: queryKeys.transfers.list(query),
+    queryFn: () => listTransfers(query),
     enabled: enabled,
+    placeholderData: keepPreviousData,
   });
-};

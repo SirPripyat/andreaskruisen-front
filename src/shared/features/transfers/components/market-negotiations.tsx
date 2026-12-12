@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FilterChips } from '@/components';
 import { Skeleton } from '@/components/ui';
 import {
   type Negotiation,
@@ -6,7 +7,7 @@ import {
   type NegotiationDirection,
   useNegotiations,
 } from '@/features/season/negotiations';
-import { cn, getErrorMessage } from '@/lib';
+import { getErrorMessage } from '@/lib';
 
 const FILTERS = ['all', 'received', 'sent', 'pending'] as const;
 type NegotiationFilter = (typeof FILTERS)[number];
@@ -67,36 +68,17 @@ export const MarketNegotiations = ({ myTeamId }: MarketNegotiationsProps) => {
 
   return (
     <div className={'flex flex-col gap-4'}>
-      <div
-        role={'toolbar'}
-        aria-label={'Filtrar negociações'}
-        className={'flex flex-wrap gap-2'}
-      >
-        {FILTERS.map((candidate) => (
-          <button
-            key={candidate}
-            type={'button'}
-            aria-pressed={filter === candidate}
-            onClick={() => setFilter(candidate)}
-            className={cn(
-              'flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-medium text-muted-foreground text-xs',
-              filter === candidate
-                ? 'border-foreground bg-foreground text-background'
-                : 'hover:bg-muted/40',
-            )}
-          >
-            {FILTER_LABELS[candidate]}
-            <span
-              className={cn(
-                'font-mono text-[10.5px] opacity-70',
-                filter === candidate && 'opacity-80',
-              )}
-            >
-              {counts[candidate]}
-            </span>
-          </button>
-        ))}
-      </div>
+      <FilterChips
+        wrap={true}
+        ariaLabel={'Filtrar negociações'}
+        value={filter}
+        onChange={setFilter}
+        options={FILTERS.map((candidate) => ({
+          value: candidate,
+          label: FILTER_LABELS[candidate],
+          count: counts[candidate],
+        }))}
+      />
 
       {isPending ? (
         <div className={'grid gap-3 sm:grid-cols-2'}>

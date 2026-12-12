@@ -5,6 +5,7 @@ import { useSelectedSeason } from '@/features/admin/seasons';
 import { useMe } from '@/features/auth';
 import { useSeasonSquads } from '@/features/season/squads';
 import { useIsMobile } from '@/hooks';
+import { cn } from '@/lib';
 import { NegotiateDrawer } from '@/shared/features/transfers';
 
 const MobileDirectNegotiationWizard = lazy(() =>
@@ -23,6 +24,7 @@ type NegotiateButtonProps = {
   teamId: string;
   compact?: boolean;
   fullWidth?: boolean;
+  className?: string;
 };
 
 export const NegotiateButton = ({
@@ -30,6 +32,7 @@ export const NegotiateButton = ({
   teamId,
   compact = false,
   fullWidth = false,
+  className,
 }: NegotiateButtonProps) => {
   const { selectedSeason } = useSelectedSeason();
   const { data: me } = useMe();
@@ -55,7 +58,7 @@ export const NegotiateButton = ({
   ) : (
     <Button
       variant={fullWidth ? 'default' : 'outline'}
-      className={fullWidth ? 'w-full' : undefined}
+      className={cn(fullWidth && 'w-full', className)}
       disabled={!selectedSeason?.id}
     >
       <HandshakeIcon />

@@ -1,7 +1,11 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { SelectOptions, toSelectOptions } from '@/components';
 import { type League, LeagueCell } from '@/features/admin/leagues';
-import { PREFERRED_FOOT_LABELS } from '@/lib';
+import {
+  PREFERRED_FOOT_LABELS,
+  RATING_FILTER_MAX,
+  RATING_FILTER_MIN,
+} from '@/lib';
 import { ClubSelect } from './club-select';
 import type { DraftFilters, DraftStringField } from './draft-filters';
 import { NationalityMultiSelect } from './nationality-multi-select';
@@ -155,6 +159,8 @@ export const PlayersFilterFields = ({
           maxValue={draft.overallMax}
           onMinChange={(value) => setField('overallMin', value)}
           onMaxChange={(value) => setField('overallMax', value)}
+          min={RATING_FILTER_MIN}
+          max={RATING_FILTER_MAX}
           zones
         />
       </div>

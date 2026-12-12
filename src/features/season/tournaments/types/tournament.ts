@@ -2,6 +2,7 @@ export const TOURNAMENT_FORMATS = [
   'LEAGUE',
   'KNOCKOUT',
   'GROUP_STAGE_KNOCKOUT',
+  'CHAMPIONS',
 ] as const;
 
 export type TournamentFormat = (typeof TOURNAMENT_FORMATS)[number];
@@ -10,7 +11,45 @@ export const TOURNAMENT_FORMAT_LABELS: Record<TournamentFormat, string> = {
   LEAGUE: 'Liga',
   KNOCKOUT: 'Mata-mata',
   GROUP_STAGE_KNOCKOUT: 'Fase de grupos + mata-mata',
+  CHAMPIONS: 'Champions',
 };
+
+// Enum fixo do backend — usado nas cotas por confederação da criação de
+// torneio (ver CreateTournamentPayload.confederationQuotas).
+export const CONFEDERATIONS = [
+  'UEFA',
+  'CONMEBOL',
+  'CONCACAF',
+  'CAF',
+  'AFC',
+  'OFC',
+] as const;
+
+export type Confederation = (typeof CONFEDERATIONS)[number];
+
+// Confederações oferecidas nas cotas da criação — CAF e OFC ficam de fora
+// porque a base não tem times delas (a cota nunca fecharia).
+export const QUOTA_CONFEDERATIONS = [
+  'UEFA',
+  'CONMEBOL',
+  'CONCACAF',
+  'AFC',
+] as const satisfies readonly Confederation[];
+
+export type QuotaConfederation = (typeof QUOTA_CONFEDERATIONS)[number];
+
+export const CONFEDERATION_LABELS: Record<Confederation, string> = {
+  UEFA: 'Europa',
+  CONMEBOL: 'América do Sul',
+  CONCACAF: 'América do Norte, Central e Caribe',
+  CAF: 'África',
+  AFC: 'Ásia (inclui Austrália)',
+  OFC: 'Oceania',
+};
+
+// Quantos times de cada confederação o torneio terá. Confederação sem vaga
+// é omitida (o backend rejeita 0); a soma precisa bater com maxTeams.
+export type ConfederationQuotas = Partial<Record<Confederation, number>>;
 
 // Obrigatório só pra format = GROUP_STAGE_KNOCKOUT (ver isValidGroupStageSetup
 // em api/format-rules.ts). Espelha GroupStageConfigSchema no backend.
@@ -62,9 +101,16 @@ export type Tournament = {
   currentPhase: PhaseSummary | null;
   // null enquanto o torneio não foi encerrado.
   champion: TournamentChampion | null;
-  // Quantos times de cada grupo avançam pro mata-mata — null pra formatos
-  // que não são GROUP_STAGE_KNOCKOUT.
+  // Quantos times de cada grupo avançam pro mata-mata — null pra LEAGUE e
+  // KNOCKOUT. Em CHAMPIONS vem 12 (os 12 primeiros da fase de liga seguem
+  // vivos: 1º–4º direto às quartas, 5º–12º no playoff).
   qualifiersPerGroup: number | null;
+  // Todas as fases já criadas, em ordem — fases seguintes só aparecem
+  // depois que a atual termina.
+  phases: PhaseSummary[];
+  // Times que pegaram bye no primeiro mata-mata já gerado. Vazio enquanto
+  // o mata-mata não existe.
+  byeTeamIds: string[];
 };
 
 export type GroupStanding = {
@@ -123,7 +169,8 @@ export type MatchPenalties = {
 export type MatchListItem = {
   id: string;
   groupLabel: string | null;
-  // Rodada do turno único dentro do grupo (1 a 3). Só em fases GROUP.
+  // Rodada dentro do grupo (em CHAMPIONS, 1 a 4 na fase de liga). Só em
+  // fases GROUP.
   round: number | null;
   // null = partida ainda não jogada.
   homeScore: number | null;
@@ -209,17 +256,37 @@ export type NextMatchSummary = {
   awayTeam: TeamSummary | null;
 };
 
-export type TournamentDashboard = Tournament & {
+// Estatísticas da fase atual — vêm junto no GET /tournaments/:id.
+export type TournamentStats = {
   totalMatches: number;
   playedMatches: number;
+  remainingMatches: number;
   topScorer: GoalLeader | null;
+  topAssist: GoalLeader | null;
   nextMatch: NextMatchSummary | null;
+  // Maior rodada já disputada / total de rodadas da fase atual. null quando
+  // a fase não tem rodada (mata-mata) ou ainda não há partidas.
+  currentRound: number | null;
+  totalRounds: number | null;
 };
 
-export type MyStanding = Pick<
-  GroupStanding,
-  'position' | 'points' | 'goalDifference' | 'last5'
->;
+// GET /tournaments/:id — o torneio com as estatísticas da fase atual.
+export type TournamentDetail = Tournament & TournamentStats;
+
+export type MyStandingStatus = 'ALIVE' | 'ELIMINATED' | 'CHAMPION' | 'FINISHED';
+
+export type MyStanding =
+  | ({
+      type: 'GROUP';
+      phaseName: string;
+      groupLabel: string;
+      status: MyStandingStatus;
+    } & Pick<GroupStanding, 'position' | 'points' | 'goalDifference' | 'last5'>)
+  | {
+      type: 'KNOCKOUT';
+      phaseName: string;
+      status: MyStandingStatus;
+    };
 
 // GET /tournaments/mine — torneios da temporada que o time do usuário
 // disputa, com a classificação e o próximo jogo dele na fase vigente.
@@ -227,3 +294,7 @@ export type MyTournament = Tournament & {
   myStanding: MyStanding | null;
   nextMatch: NextMatchSummary | null;
 };
+
+// Origem de um time preenchido automaticamente na etapa de elenco da
+// criação — sem origem = escolhido à mão (fica fixo ao sortear/completar).
+export type RosterAutoOrigin = 'draw' | 'best';

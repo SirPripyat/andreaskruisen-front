@@ -9,11 +9,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui';
 import { cn } from '@/lib';
 import { isDecisivePhase } from '../api';
-import {
-  useAdvancePhase,
-  useTournament,
-  useTournamentDashboard,
-} from '../hooks';
+import { useAdvancePhase, useTournament } from '../hooks';
 import { FinishTournamentButton } from './finish-tournament-button';
 
 type PhaseActionBarProps = {
@@ -21,18 +17,21 @@ type PhaseActionBarProps = {
 };
 
 export const PhaseActionBar = ({ tournamentId }: PhaseActionBarProps) => {
-  // O endpoint de dashboard não garante `finishedAt`/`champion` — só o
-  // detalhe "cru" do torneio é confiável pra esses dois campos.
   const { data: tournament } = useTournament(tournamentId);
-  const { data: dashboard } = useTournamentDashboard(tournamentId);
 
   const { mutate: advancePhase, isPending: isAdvancing } =
     useAdvancePhase(tournamentId);
 
-  if (!tournament || !dashboard) return null;
+  if (!tournament) return null;
 
-  const { format, currentPhase, finishedAt, champion } = tournament;
-  const { totalMatches, playedMatches } = dashboard;
+  const {
+    format,
+    currentPhase,
+    finishedAt,
+    champion,
+    totalMatches,
+    playedMatches,
+  } = tournament;
 
   if (finishedAt) {
     return (

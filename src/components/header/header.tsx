@@ -1,6 +1,5 @@
 import { Fragment } from 'react';
 import { useMatches } from 'react-router';
-import { NotificationsBell } from '@/apps/desktop/features/notifications';
 import { UserMenu } from '@/apps/desktop/features/user-menu';
 import {
   Breadcrumb,
@@ -75,7 +74,6 @@ export const Header = ({ user, isCompact }: HeaderProps) => {
       <div className="ml-auto flex shrink-0 items-center gap-2">
         <NegotiationWindowIndicator />
         <SeasonSwitcher />
-        <NotificationsBell />
         <UserMenu user={user} />
       </div>
     </header>

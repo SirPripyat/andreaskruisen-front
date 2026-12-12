@@ -10,6 +10,7 @@ export const useRejectNegotiation = () => {
     meta: { errorMessage: 'Não foi possível rejeitar a negociação.' },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.negotiations.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.me.dashboard });
     },
   });
 };

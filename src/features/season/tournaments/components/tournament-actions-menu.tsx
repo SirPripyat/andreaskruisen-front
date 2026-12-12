@@ -1,9 +1,4 @@
-import {
-  EyeIcon,
-  MoreHorizontalIcon,
-  PencilIcon,
-  Trash2Icon,
-} from 'lucide-react';
+import { EyeIcon, MoreHorizontalIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import {
@@ -15,14 +10,12 @@ import {
 } from '@/components/ui';
 import type { Tournament } from '../types';
 import { DeleteTournamentDialog } from './delete-tournament-dialog';
-import { EditTournamentDrawer } from './edit-tournament-drawer';
 
 export const TournamentActionsMenu = ({
   tournament,
 }: {
   tournament: Tournament;
 }) => {
-  const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   return (
@@ -47,10 +40,6 @@ export const TournamentActionsMenu = ({
             <EyeIcon />
             Ver detalhes
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setEditOpen(true)}>
-            <PencilIcon />
-            Editar
-          </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
             onClick={() => setDeleteOpen(true)}
@@ -61,11 +50,6 @@ export const TournamentActionsMenu = ({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <EditTournamentDrawer
-        id={tournament.id}
-        open={editOpen}
-        onOpenChange={setEditOpen}
-      />
       <DeleteTournamentDialog
         tournamentId={tournament.id}
         tournamentName={tournament.name}

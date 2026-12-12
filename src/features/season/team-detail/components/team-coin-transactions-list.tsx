@@ -20,7 +20,7 @@ import type {
 } from '@/features/season/squads';
 import { formatDateTime, formatNumber } from '@/lib';
 
-const TYPE_LABEL: Record<CoinTransactionType, string> = {
+export const COIN_TRANSACTION_LABELS: Record<CoinTransactionType, string> = {
   WIN: 'Vitória',
   DRAW: 'Empate',
   LOSS: 'Derrota',
@@ -34,7 +34,10 @@ const TYPE_LABEL: Record<CoinTransactionType, string> = {
   ADJUSTMENT: 'Ajuste',
 };
 
-const TYPE_ICON: Record<CoinTransactionType, typeof CoinsIcon> = {
+export const COIN_TRANSACTION_ICONS: Record<
+  CoinTransactionType,
+  typeof CoinsIcon
+> = {
   WIN: CheckCircle2Icon,
   DRAW: EqualIcon,
   LOSS: XCircleIcon,
@@ -48,7 +51,9 @@ const TYPE_ICON: Record<CoinTransactionType, typeof CoinsIcon> = {
   ADJUSTMENT: SlidersHorizontalIcon,
 };
 
-const getContext = (transaction: SquadCoinTransaction) => {
+export const getCoinTransactionContext = (
+  transaction: SquadCoinTransaction,
+) => {
   if (transaction.match) return `vs ${transaction.match.opponentTeam.name}`;
   if (transaction.phase) return transaction.phase.name;
   if (transaction.transferId) return 'Movimentação de elenco';
@@ -83,8 +88,8 @@ export const TeamCoinTransactionsList = ({
   return (
     <div className={'flex flex-col'}>
       {transactions.map((transaction) => {
-        const Icon = TYPE_ICON[transaction.type];
-        const context = getContext(transaction);
+        const Icon = COIN_TRANSACTION_ICONS[transaction.type];
+        const context = getCoinTransactionContext(transaction);
 
         return (
           <div
@@ -99,7 +104,9 @@ export const TeamCoinTransactionsList = ({
               <Icon className={'size-4'} />
             </span>
             <div className={'flex min-w-0 flex-col'}>
-              <span className={'text-sm'}>{TYPE_LABEL[transaction.type]}</span>
+              <span className={'text-sm'}>
+                {COIN_TRANSACTION_LABELS[transaction.type]}
+              </span>
               {context && (
                 <span className={'truncate text-muted-foreground text-xs'}>
                   {context}

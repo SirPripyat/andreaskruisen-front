@@ -7,6 +7,11 @@ import {
   ADVANCED_FILTER_PARSERS,
   listSeasonPlayers,
 } from '@/shared/features/players';
+import {
+  getSectorFilter,
+  getSectorPositions,
+  type SectorFilterValue,
+} from '../utils';
 
 const PAGE_SIZE = 10;
 
@@ -71,7 +76,19 @@ export const useMobilePlayersScreen = () => {
     setFilters(resetAdvancedFilters());
   };
 
+  const sectorFilter = getSectorFilter(query.positions ?? []);
+
+  const setSectorFilter = (value: SectorFilterValue) => {
+    if (value === 'custom') return;
+    setFilters({
+      positions: value === 'all' ? null : getSectorPositions(value),
+    });
+  };
+
   return {
+    name,
+    sectorFilter,
+    setSectorFilter,
     players,
     total,
     draftName,

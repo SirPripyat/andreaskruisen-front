@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { SearchInput } from '@/components';
+import { FilterChips, SearchInput } from '@/components';
 import type { RosterBySector } from '@/features/season/squads';
-import { cn, getPositionGroup } from '@/lib';
+import { getPositionGroup } from '@/lib';
 import { PlayerOption } from '@/shared/features/transfers';
 
 const POSITION_FILTERS = ['ALL', 'GOL', 'DEF', 'MID', 'ATT'] as const;
@@ -73,24 +73,16 @@ export const PlayerPickerList = ({
 
   return (
     <div className={'flex flex-col gap-3'}>
-      <div className={'flex gap-1 overflow-x-auto pb-0.5'}>
-        {POSITION_FILTERS.map((value) => (
-          <button
-            key={value}
-            type={'button'}
-            aria-pressed={filter === value}
-            onClick={() => setFilter(value)}
-            className={cn(
-              'shrink-0 rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold',
-              filter === value
-                ? 'border-foreground bg-foreground text-background'
-                : 'text-muted-foreground hover:bg-muted/40',
-            )}
-          >
-            {POSITION_FILTER_LABELS[value]}
-          </button>
-        ))}
-      </div>
+      <FilterChips
+        size={'sm'}
+        ariaLabel={'Filtrar por posição'}
+        value={filter}
+        onChange={setFilter}
+        options={POSITION_FILTERS.map((value) => ({
+          value,
+          label: POSITION_FILTER_LABELS[value],
+        }))}
+      />
 
       <SearchInput
         value={search}

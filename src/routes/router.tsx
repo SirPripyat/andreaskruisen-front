@@ -10,17 +10,17 @@ import { UsersScreen } from '@/features/admin/users/users-screen';
 import { LoginScreen } from '@/features/auth/login-screen';
 import { ProfileScreen } from '@/features/auth/profile-screen';
 import { FavoritesScreen } from '@/features/season/favorites/favorites-screen';
-import { TeamDetailScreen } from '@/features/season/team-detail/team-detail-screen';
-import { HallOfFameScreen } from '@/features/season/tournaments/hall-of-fame-screen';
-import { TournamentDetailScreen } from '@/features/season/tournaments/tournament-detail-screen';
-import { TournamentsScreen } from '@/features/season/tournaments/tournaments-screen';
 import { AppLayoutRoute } from './app-layout-route';
+import { ClubDetailRoute } from './club-detail-route';
 import { ClubsRoute } from './clubs-route';
 import { ProtectedRoute, RequireRole, RequireSeason } from './guards';
+import { HallOfFameRoute } from './hall-of-fame-route';
 import { HomeRoute } from './home-route';
 import { RootLayout, RouteErrorBoundary } from './layouts';
 import { PlayerDetailRoute } from './player-detail-route';
 import { PlayersRoute } from './players-route';
+import { TournamentDetailRoute } from './tournament-detail-route';
+import { TournamentsRoute } from './tournaments-route';
 import { TransfersRoute } from './transfers-route';
 
 export const router = createBrowserRouter([
@@ -101,26 +101,35 @@ export const router = createBrowserRouter([
                   {
                     path: 'players/:id',
                     element: <PlayerDetailRoute />,
-                    handle: { breadcrumb: 'Jogador' },
+                    handle: {
+                      breadcrumb: 'Jogador',
+                      back: { label: 'Jogadores', to: '/players/season' },
+                    },
                   },
                   {
                     path: 'clubs/:id',
-                    element: <TeamDetailScreen />,
-                    handle: { breadcrumb: 'Time' },
+                    element: <ClubDetailRoute />,
+                    handle: {
+                      breadcrumb: 'Time',
+                      back: { label: 'Times', to: '/clubs' },
+                    },
                   },
                   {
                     path: 'tournaments',
-                    element: <TournamentsScreen />,
+                    element: <TournamentsRoute />,
                     handle: { breadcrumb: 'Torneios' },
                   },
                   {
                     path: 'tournaments/:id',
-                    element: <TournamentDetailScreen />,
-                    handle: { breadcrumb: 'Torneio' },
+                    element: <TournamentDetailRoute />,
+                    handle: {
+                      breadcrumb: 'Torneio',
+                      back: { label: 'Torneios', to: '/tournaments' },
+                    },
                   },
                   {
                     path: 'hall-of-fame',
-                    element: <HallOfFameScreen />,
+                    element: <HallOfFameRoute />,
                     handle: { breadcrumb: 'Hall da Fama' },
                   },
                   {

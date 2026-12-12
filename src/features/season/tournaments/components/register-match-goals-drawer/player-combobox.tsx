@@ -24,9 +24,11 @@ const POSITION_GROUPS: { label: string; positions: string[] }[] = [
   { label: 'Goleiro', positions: ['GOL'] },
 ];
 
-type PlayerGroup = { label: string; items: MatchPlayerOption[] };
+export type PlayerGroup = { label: string; items: MatchPlayerOption[] };
 
-const groupPlayersByPosition = (players: MatchPlayerOption[]): PlayerGroup[] =>
+export const groupPlayersByPosition = (
+  players: MatchPlayerOption[],
+): PlayerGroup[] =>
   POSITION_GROUPS.map((group) => ({
     label: group.label,
     items: players.filter((player) =>

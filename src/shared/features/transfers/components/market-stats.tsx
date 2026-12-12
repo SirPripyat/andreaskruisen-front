@@ -75,7 +75,7 @@ const StatCard = ({
   >
     <span
       className={cn(
-        'absolute inset-x-3.5 top-0 h-[3px] rounded-b',
+        'absolute inset-x-3.5 top-0 h-0.75 rounded-b',
         barClassName,
       )}
     />

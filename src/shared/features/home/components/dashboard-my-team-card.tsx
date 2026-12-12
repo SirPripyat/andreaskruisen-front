@@ -1,141 +1,149 @@
-import {
-  ChevronRightIcon,
-  CoinsIcon,
-  ShieldIcon,
-  TicketPercentIcon,
-} from 'lucide-react';
+import { ChevronRightIcon, ShieldIcon } from 'lucide-react';
 import { Link } from 'react-router';
-import { Card, Skeleton } from '@/components/ui';
-import type { TeamDetails } from '@/features/admin/teams';
-import { TeamRecentFormChips } from '@/features/season/team-detail';
-import { formatNumber } from '@/lib';
+import { Skeleton } from '@/components/ui';
+import { cn } from '@/lib';
+import type { DashboardTeam } from '../types';
+import { DashboardRecentFormChips } from './dashboard-recent-form-chips';
 
 type DashboardMyTeamCardProps = {
-  team: TeamDetails | undefined;
+  team?: DashboardTeam;
   isPending: boolean;
+  className?: string;
 };
+
+const ROOT_CLASS =
+  'flex flex-col gap-5 p-5 text-foreground border border-foreground/10 md:gap-7 md:p-8';
 
 export const DashboardMyTeamCard = ({
   team,
   isPending,
+  className,
 }: DashboardMyTeamCardProps) => {
   if (isPending) {
     return (
-      <Card className={'col-span-2 gap-4 p-4'}>
-        <Skeleton className={'h-9 w-40'} />
-        <Skeleton className={'h-16 w-full'} />
-        <Skeleton className={'h-10 w-full'} />
-      </Card>
+      <section className={cn(ROOT_CLASS, className)}>
+        <Skeleton className={'h-12 w-48'} />
+        <Skeleton className={'h-20 w-full'} />
+        <Skeleton className={'h-8 w-full'} />
+      </section>
     );
   }
 
   if (!team) return null;
 
-  const campaign = team.seasonCampaign;
+  const { campaign } = team;
+
+  const stats = [
+    { label: 'J', value: campaign.games },
+    { label: 'V', value: campaign.wins },
+    { label: 'E', value: campaign.draws },
+    { label: 'D', value: campaign.losses },
+    { label: 'GP', value: campaign.goalsFor },
+    { label: 'GC', value: campaign.goalsAgainst },
+  ];
 
   return (
-    <Card className={'col-span-2 gap-6 p-4'}>
-      <div className={'flex items-center justify-between gap-2'}>
-        <div className={'flex items-center gap-1'}>
-          <span
-            className={
-              'flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md'
-            }
-          >
-            {team.crestUrl ? (
-              <img
-                src={team.crestUrl}
-                alt={team.name}
-                className={'size-full object-contain p-1'}
-              />
-            ) : (
-              <ShieldIcon className={'size-4 text-accent'} />
-            )}
-          </span>
-          <div>
-            <p className={'font-display text-base font-bold leading-tight'}>
-              {team.name}
-            </p>
-            <p className={'text-muted-foreground text-xs'}>
-              {team.league.name}
-              {team.formation ? ` · formação ${team.formation}` : ''}
-            </p>
-          </div>
-        </div>
+    <section className={cn(ROOT_CLASS, className)}>
+      <div className={'flex items-center gap-3 md:gap-4'}>
         <span
           className={
-            'shrink-0 rounded-full border px-2.5 py-0.5 text-muted-foreground text-xs font-medium'
+            'flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl md:size-16 md:rounded-2xl'
           }
         >
-          Seu time
+          {team.crestUrl ? (
+            <img
+              src={team.crestUrl}
+              alt={team.name}
+              className={'size-full object-contain p-1.5'}
+            />
+          ) : (
+            <ShieldIcon className={'size-6 text-accent'} />
+          )}
         </span>
-      </div>
 
-      <div className={'flex flex-wrap items-baseline gap-4'}>
-        <div>
-          <p
+        <div className={'flex min-w-0 flex-col gap-0.5 md:gap-1'}>
+          <span
             className={
-              'font-display text-2xl font-extrabold leading-none tabular-nums'
+              'truncate font-display text-[26px] font-extrabold uppercase leading-none md:text-[34px]'
             }
           >
-            {`${campaign?.points} pts`}
-          </p>
-
-          <p className={'text-muted-foreground text-xs'}>
-            {campaign && campaign.games !== 0
-              ? `${Math.round(campaign.pointsPercentage)}% de aproveitamento`
-              : 'Nenhuma partida disputada'}
-          </p>
-        </div>
-        {campaign && (
-          <div
-            className={
-              'flex gap-3 font-mono text-muted-foreground text-xs tabular-nums'
-            }
-          >
-            <span>{`J${campaign.games}`}</span>
-            <span>{`V${campaign.wins}`}</span>
-            <span>{`E${campaign.draws}`}</span>
-            <span>{`D${campaign.losses}`}</span>
-            <span>{`GP${campaign.goalsFor}`}</span>
-            <span>{`GC${campaign.goalsAgainst}`}</span>
-          </div>
-        )}
-      </div>
-
-      <div className={'flex flex-wrap items-center justify-between gap-3'}>
-        <TeamRecentFormChips matches={team.lastMatches} />
-
-        <div className={'flex gap-4'}>
-          {team.coins !== null && (
-            <div className={'flex items-center gap-1.5 text-sm'}>
-              <CoinsIcon className={'size-3.5 text-value'} />
-              <span className={'font-semibold tabular-nums'}>
-                {formatNumber(team.coins)}
-              </span>
-              <span className={'text-muted-foreground'}>coins</span>
-            </div>
-          )}
-          {team.couponBalance !== null && team.couponBalance > 0 && (
-            <div className={'flex items-center gap-1.5 text-sm'}>
-              <TicketPercentIcon className={'size-3.5 text-muted-foreground'} />
-              <span className={'font-semibold tabular-nums'}>
-                {team.couponBalance}
-              </span>
-            </div>
-          )}
+            {team.name}
+          </span>
+          <span className={'text-muted-foreground text-xs md:text-[13px]'}>
+            {team.leagueName}
+            {team.formation ? ` · ${team.formation}` : ''}
+          </span>
         </div>
       </div>
 
-      <Link
-        to={`/clubs/${team.id}`}
+      <div
         className={
-          'flex items-center justify-between gap-2 border-t pt-3 font-semibold text-accent text-xs hover:underline'
+          'flex items-end justify-between gap-6 md:flex-wrap md:justify-start md:gap-10'
         }
       >
-        Ver time completo
-        <ChevronRightIcon className={'size-3.5'} />
-      </Link>
-    </Card>
+        <div className={'flex flex-col gap-1.5'}>
+          <span
+            className={
+              'font-display text-[72px] font-black leading-[0.8] tabular-nums md:text-[96px]'
+            }
+          >
+            {campaign.points}
+            <span
+              className={'ml-1.5 text-muted-foreground text-2xl md:text-[32px]'}
+            >
+              {'pts'}
+            </span>
+          </span>
+          <span className={'text-muted-foreground text-xs md:text-[13px]'}>
+            {campaign.games !== 0
+              ? `${team.pointsPercentage}% de aproveitamento`
+              : 'Nenhuma partida disputada'}
+          </span>
+        </div>
+
+        <dl
+          className={
+            'grid grid-flow-col grid-rows-[auto_auto] gap-x-3.5 gap-y-0.5 text-center tabular-nums md:gap-x-5 md:text-left'
+          }
+        >
+          {stats.map((stat) => (
+            <div key={stat.label} className={'flex flex-col-reverse gap-0.5'}>
+              <dd className={'font-semibold text-lg md:text-[22px]'}>
+                {stat.value}
+              </dd>
+              <dt
+                className={
+                  'font-mono text-muted-foreground text-[10px] md:text-[11px]'
+                }
+              >
+                {stat.label}
+              </dt>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div
+        className={
+          'flex flex-wrap items-center justify-between gap-3 border-t pt-4 md:pt-5'
+        }
+      >
+        <DashboardRecentFormChips
+          matches={team.lastMatches}
+          label={'Últimos jogos'}
+          labelClassName={'hidden text-muted-foreground md:inline'}
+        />
+
+        <Link
+          to={`/clubs/${team.id}`}
+          className={
+            'ml-auto inline-flex min-h-11 items-center gap-1.5 font-semibold text-accent text-[13px] hover:underline'
+          }
+        >
+          {'Ver time completo'}
+          <ChevronRightIcon className={'size-3.5'} />
+        </Link>
+      </div>
+    </section>
   );
 };

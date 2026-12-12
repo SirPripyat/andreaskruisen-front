@@ -4,7 +4,11 @@ import { useLeague } from '@/features/admin/leagues';
 import { useNationality } from '@/features/admin/nationalities';
 import type { PlayersAdvancedFilters } from '@/features/admin/players';
 import { useClub } from '@/features/season/clubs';
-import { PREFERRED_FOOT_LABELS } from '@/lib';
+import {
+  PREFERRED_FOOT_LABELS,
+  RATING_FILTER_MAX,
+  RATING_FILTER_MIN,
+} from '@/lib';
 import { SKILL_FILTER_CATEGORIES } from '@/shared/features/players';
 
 const SKILL_FIELD_LABELS: Record<string, string> = Object.fromEntries(
@@ -21,12 +25,19 @@ type ChipProps = {
 const Chip = ({ children, onRemove }: ChipProps) => (
   <span
     className={
-      'flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-accent/10 px-2.5 py-1 font-medium text-accent text-xs'
+      'flex h-7 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-accent-surface pr-0.5 pl-2.5 font-semibold text-accent text-xs'
     }
   >
     {children}
-    <button type={'button'} onClick={onRemove} aria-label={'Remover filtro'}>
-      <XIcon className={'size-3'} />
+    <button
+      type={'button'}
+      onClick={onRemove}
+      aria-label={'Remover filtro'}
+      className={
+        'grid size-6 place-items-center rounded-full active:bg-accent/20'
+      }
+    >
+      <XIcon className={'size-3'} strokeWidth={2.5} />
     </button>
   </span>
 );
@@ -58,11 +69,14 @@ const NationalityChip = ({ nationalityId, onRemove }: NationalityChipProps) => {
 type ActiveFilterChipsProps = {
   filters: PlayersAdvancedFilters;
   onApply: (values: PlayersAdvancedFilters) => void;
+  // As posições já aparecem como chip de setor na tela (ex.: "Atacantes").
+  hidePositions?: boolean;
 };
 
 export const ActiveFilterChips = ({
   filters,
   onApply,
+  hidePositions = false,
 }: ActiveFilterChipsProps) => {
   const remove = (patch: Partial<PlayersAdvancedFilters>) =>
     onApply({ ...filters, ...patch });
@@ -75,8 +89,8 @@ export const ActiveFilterChips = ({
       return [];
     }
 
-    const min = filters[minKey] ?? 0;
-    const max = filters[maxKey] ?? 99;
+    const min = filters[minKey] ?? RATING_FILTER_MIN;
+    const max = filters[maxKey] ?? RATING_FILTER_MAX;
 
     return [
       {
@@ -100,7 +114,7 @@ export const ActiveFilterChips = ({
     Boolean(filters.leagueId) ||
     Boolean(filters.clubId) ||
     (filters.nationalityIds?.length ?? 0) > 0 ||
-    (filters.positions?.length ?? 0) > 0 ||
+    (!hidePositions && (filters.positions?.length ?? 0) > 0) ||
     Boolean(filters.preferredFoot) ||
     hasAgeRange ||
     hasOverallRange ||
@@ -109,7 +123,11 @@ export const ActiveFilterChips = ({
   if (!hasAnyFilter) return null;
 
   return (
-    <div className={'flex gap-1.5 overflow-x-auto pb-1'}>
+    <div
+      className={
+        'flex min-w-0 gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+      }
+    >
       {filters.leagueId && (
         <LeagueChip
           leagueId={filters.leagueId}
@@ -138,20 +156,21 @@ export const ActiveFilterChips = ({
         />
       ))}
 
-      {filters.positions?.map((code) => (
-        <Chip
-          key={code}
-          onRemove={() =>
-            remove({
-              positions: filters.positions?.filter(
-                (position) => position !== code,
-              ),
-            })
-          }
-        >
-          {code}
-        </Chip>
-      ))}
+      {!hidePositions &&
+        filters.positions?.map((code) => (
+          <Chip
+            key={code}
+            onRemove={() =>
+              remove({
+                positions: filters.positions?.filter(
+                  (position) => position !== code,
+                ),
+              })
+            }
+          >
+            {code}
+          </Chip>
+        ))}
 
       {filters.preferredFoot && (
         <Chip onRemove={() => remove({ preferredFoot: undefined })}>
@@ -171,7 +190,7 @@ export const ActiveFilterChips = ({
             remove({ overallMin: undefined, overallMax: undefined })
           }
         >
-          {`Overall ${filters.overallMin ?? 0}–${filters.overallMax ?? 99}`}
+          {`Overall ${filters.overallMin ?? RATING_FILTER_MIN}–${filters.overallMax ?? RATING_FILTER_MAX}`}
         </Chip>
       )}
 

@@ -21,15 +21,19 @@ type GroupStandingsTableProps = {
   // sem zona de classificação (ver TournamentGroupStandings).
   qualifyCount: number | null;
   // Times classificados que já têm bye garantido na 1ª rodada do mata-mata
-  // (ver TournamentGroupStandings) — marcados com uma cor diferente do resto
+  // (ver useQualificationZones) — marcados com uma cor diferente do resto
   // da zona de classificação.
   byeTeamIds: Set<string>;
+  // Quantos primeiros colocados avançam direto sem jogar (CHAMPIONS: 1º–4º
+  // direto às quartas) — mesma cor do bye. null = sem corte fixo.
+  directCount?: number | null;
 };
 
 export const GroupStandingsTable = ({
   standings,
   qualifyCount,
   byeTeamIds,
+  directCount = null,
 }: GroupStandingsTableProps) => {
   const { data: me } = useMe();
   const isMobile = useIsMobile();
@@ -47,6 +51,7 @@ export const GroupStandingsTable = ({
         standings={standings}
         qualifyCount={qualifyCount}
         byeTeamIds={byeTeamIds}
+        directCount={directCount}
       />
     );
 
@@ -82,7 +87,10 @@ export const GroupStandingsTable = ({
                 <span
                   className={cn(
                     'absolute inset-y-1 left-0 w-1 rounded-full',
-                    byeTeamIds.has(standing.teamId) ? 'bg-info' : 'bg-success',
+                    byeTeamIds.has(standing.teamId) ||
+                      (directCount !== null && index < directCount)
+                      ? 'bg-info'
+                      : 'bg-success',
                   )}
                 />
               )}

@@ -1,8 +1,10 @@
 import type { Control, FieldErrors, UseFormSetValue } from 'react-hook-form';
 import { Controller, useWatch } from 'react-hook-form';
 import { Field, FieldLabel } from '@/components';
+import { CHAMPIONS_MAX_TEAMS } from '../../api';
 import type { CreateTournamentFormValues } from '../../types';
 import { TournamentFormatPicker } from '../tournament-format-picker';
+import { ConfederationQuotasFields } from './confederation-quotas-fields';
 import { GroupStageConfigFields } from './group-stage-config-fields';
 
 const GROUP_STAGE_CONFIG_DEFAULTS = {
@@ -41,7 +43,10 @@ export const FormatStep = ({
               format={field.value}
               onFormatChange={(value) => {
                 field.onChange(value);
-                onMaxTeamsChange('');
+                // CHAMPIONS não tem escolha de quantidade — trava em 24.
+                onMaxTeamsChange(
+                  value === 'CHAMPIONS' ? String(CHAMPIONS_MAX_TEAMS) : '',
+                );
                 setValue(
                   'groupStageConfig',
                   value === 'GROUP_STAGE_KNOCKOUT'
@@ -65,6 +70,12 @@ export const FormatStep = ({
           setValue={setValue}
         />
       )}
+
+      <ConfederationQuotasFields
+        control={control}
+        errors={errors}
+        maxTeamsValue={maxTeamsValue}
+      />
     </>
   );
 };

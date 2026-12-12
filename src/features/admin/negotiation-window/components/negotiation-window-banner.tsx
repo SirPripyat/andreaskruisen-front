@@ -31,8 +31,8 @@ export const NegotiationWindowBanner = ({
     <Badge variant={'outline'} className={'gap-1.5'}>
       <TicketPercentIcon className={'size-3.5'} />
       {data.open.feeEnabled
-        ? 'Janela aberta — taxa de negociação ativada'
-        : 'Janela aberta — sem taxa de negociação'}
+        ? `Janela #${data.open.sequence} aberta — taxa de negociação ativada`
+        : `Janela #${data.open.sequence} aberta — sem taxa de negociação`}
     </Badge>
   );
 };

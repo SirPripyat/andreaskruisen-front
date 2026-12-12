@@ -1,9 +1,11 @@
 import { Cpu as CpuIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
-import { useState } from 'react';
-import { Button } from '@/components/ui';
-import { WizardShell } from '../wizard-shell';
-import { WizardStepDots } from '../wizard-step-dots';
+import {
+  WizardSheet,
+  WizardShell,
+  WizardStepDots,
+} from '@/apps/mobile/components';
+import { Button, type SheetHandle } from '@/components/ui';
 import { ConfirmStep } from './confirm-step';
 import { IncomingStep } from './incoming-step';
 import { OutgoingStep } from './outgoing-step';
@@ -13,23 +15,25 @@ type CpuTransferWizardProps = {
   seasonId: string | undefined;
   windowClosed?: boolean;
   trigger?: ReactElement;
+  // Abre de fora sem state (`handle.open(null)`); sem handle nem trigger,
+  // renderiza o botão padrão.
+  handle?: SheetHandle;
   incomingTeamId?: string;
   outgoingPlayerId?: string;
   incomingPlayerId?: string;
 };
 
-export const CpuTransferWizard = ({
-  seasonId,
-  windowClosed,
-  trigger,
+type CpuTransferWizardContentProps = Pick<
+  CpuTransferWizardProps,
+  'incomingTeamId' | 'outgoingPlayerId' | 'incomingPlayerId'
+>;
+
+const CpuTransferWizardContent = ({
   incomingTeamId,
   outgoingPlayerId,
   incomingPlayerId,
-}: CpuTransferWizardProps) => {
-  const [open, setOpen] = useState(false);
-
+}: CpuTransferWizardContentProps) => {
   const wizard = useCpuTransferWizard({
-    open,
     initialIncomingTeamId: incomingTeamId,
     initialOutgoingPlayerId: outgoingPlayerId,
     initialIncomingPlayerId: incomingPlayerId,
@@ -75,21 +79,12 @@ export const CpuTransferWizard = ({
 
   return (
     <WizardShell
-      open={open}
-      onOpenChange={setOpen}
-      trigger={
-        trigger ?? (
-          <Button disabled={!seasonId || windowClosed}>
-            <CpuIcon />
-            {'Transferência de mercado'}
-          </Button>
-        )
-      }
       title={'Transferência de mercado'}
       isFirstStep={isFirstStep}
       onBack={goBack}
       stepDots={
         <WizardStepDots
+          ariaLabel={'Passos da negociação'}
           steps={CPU_STEPS}
           currentStepId={currentStep}
           isStepDone={isStepDone}
@@ -105,3 +100,26 @@ export const CpuTransferWizard = ({
     </WizardShell>
   );
 };
+
+export const CpuTransferWizard = ({
+  seasonId,
+  windowClosed,
+  trigger,
+  handle,
+  ...initialValues
+}: CpuTransferWizardProps) => (
+  <WizardSheet
+    handle={handle}
+    trigger={
+      trigger ??
+      (handle ? undefined : (
+        <Button disabled={!seasonId || windowClosed}>
+          <CpuIcon />
+          {'Transferência de mercado'}
+        </Button>
+      ))
+    }
+  >
+    <CpuTransferWizardContent {...initialValues} />
+  </WizardSheet>
+);

@@ -1,21 +1,38 @@
 import type { GroupStageConfig, TournamentFormat } from '../types/tournament';
 
+// Fase de liga do CHAMPIONS (LEAGUE_PHASE.teamsCount no backend).
+export const CHAMPIONS_MAX_TEAMS = 24;
+
 type TeamCountRule = {
   allowed: number[];
 };
 
 // Espelha src/tournaments/utils/tournament-format-rules.utils.ts no backend:
-// liga e mata-mata aceitam só uma lista fixa de valores. GROUP_STAGE_KNOCKOUT
+// liga e mata-mata aceitam só uma lista fixa de valores, e CHAMPIONS é fixo
+// em 24 (4 potes de 6). GROUP_STAGE_KNOCKOUT
 // não tem lista fixa — groupSize/qualifiersPerGroup/quantidade de grupos são
 // escolhidos livremente (ver GroupStageConfigFields), e a validação é feita
 // por isValidGroupStageSetup.
-export const TEAM_COUNT_RULES: Record<'LEAGUE' | 'KNOCKOUT', TeamCountRule> = {
+export type FixedTeamCountFormat = Exclude<
+  TournamentFormat,
+  'GROUP_STAGE_KNOCKOUT'
+>;
+
+export const TEAM_COUNT_RULES: Record<FixedTeamCountFormat, TeamCountRule> = {
   LEAGUE: { allowed: [4, 8, 12, 16, 20, 24] },
   KNOCKOUT: { allowed: [2, 4, 8, 16, 32, 64] },
+  CHAMPIONS: { allowed: [CHAMPIONS_MAX_TEAMS] },
 };
 
+// Corte "direto às quartas" da fase de liga do CHAMPIONS — o backend só
+// expõe o corte de 12 (qualifiersPerGroup), então o de 4 fica fixo aqui.
+export const CHAMPIONS_DIRECT_QUALIFIERS = 4;
+
+// Potes de força da fase de liga (LEAGUE_PHASE.potsCount no backend).
+export const CHAMPIONS_POTS_COUNT = 4;
+
 export const isValidMaxTeams = (
-  format: 'LEAGUE' | 'KNOCKOUT',
+  format: FixedTeamCountFormat,
   maxTeams: number,
 ): boolean => TEAM_COUNT_RULES[format].allowed.includes(maxTeams);
 

@@ -31,3 +31,13 @@ const POSITION_GROUP_SURFACE_CLASS: Record<PositionGroup, string> = {
 
 export const getPositionGroupClassName = (position: string): string =>
   POSITION_GROUP_SURFACE_CLASS[getPositionGroup(position)];
+
+const POSITION_GROUP_TEXT_CLASS: Record<PositionGroup, string> = {
+  GOL: 'text-warning',
+  DEF: 'text-info',
+  MID: 'text-success',
+  ATT: 'text-accent',
+};
+
+export const getPositionGroupTextClassName = (position: string): string =>
+  POSITION_GROUP_TEXT_CLASS[getPositionGroup(position)];

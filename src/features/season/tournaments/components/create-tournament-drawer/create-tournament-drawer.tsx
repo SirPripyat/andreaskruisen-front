@@ -1,5 +1,4 @@
 import { PlusIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
 import {
   Button,
   FieldGroup,
@@ -13,39 +12,24 @@ import {
   StatusLine,
   Stepper,
 } from '@/components';
-import {
-  CREATE_TOURNAMENT_STEPS,
-  type CreateTournamentStepId,
-  useCreateTournamentDrawer,
-} from '../../hooks';
-import { FormatStep } from './format-step';
-import { InfoStep } from './info-step';
-import { RosterStep } from './roster-step';
+import { useCreateTournamentDrawer } from '../../hooks';
+import { CreateTournamentStepContent } from './create-tournament-step-content';
+
+export const CREATE_TOURNAMENT_FORM_ID = 'create-tournament-form';
 
 type CreateTournamentDrawerProps = {
   seasonId?: string;
-  seasonName?: string;
 };
+
 export const CreateTournamentDrawer = ({
   seasonId,
-  seasonName = '',
 }: CreateTournamentDrawerProps) => {
+  const wizard = useCreateTournamentDrawer();
   const {
     open,
     onOpenChange,
-    register,
-    control,
-    setValue,
-    errors,
     onSubmit,
-    selectedTeams,
-    selectTeam,
-    removeTeam,
-    changeOwner,
-    seedFromSquads,
-    maxTeamsValue,
-    maxTeamsNumber,
-    teamsCountMismatch,
+    steps,
     currentStep,
     goToStep,
     goBack,
@@ -55,31 +39,7 @@ export const CreateTournamentDrawer = ({
     footStatus,
     submitLabel,
     isSubmitDisabled,
-  } = useCreateTournamentDrawer();
-
-  const stepContent: Record<CreateTournamentStepId, ReactNode> = {
-    info: <InfoStep register={register} errors={errors} />,
-    format: (
-      <FormatStep
-        control={control}
-        errors={errors}
-        maxTeamsValue={maxTeamsValue}
-        onMaxTeamsChange={(value) => setValue('maxTeams', value)}
-        setValue={setValue}
-      />
-    ),
-    roster: (
-      <RosterStep
-        selectedTeams={selectedTeams}
-        onSelect={selectTeam}
-        onRemove={removeTeam}
-        onOwnerChange={changeOwner}
-        onSeed={seedFromSquads}
-        maxTeams={maxTeamsNumber}
-        isMismatch={teamsCountMismatch}
-      />
-    ),
-  };
+  } = wizard;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -93,14 +53,6 @@ export const CreateTournamentDrawer = ({
       />
       <SheetContent className={'data-[side=right]:sm:max-w-3xl'}>
         <SheetHeader className={'gap-2'}>
-          <span
-            className={
-              'font-semibold text-accent text-xs uppercase tracking-wide'
-            }
-          >
-            {seasonName}
-          </span>
-
           <SheetTitle className={'font-display text-2xl'}>
             Novo torneio
           </SheetTitle>
@@ -110,7 +62,7 @@ export const CreateTournamentDrawer = ({
 
           <Stepper
             className={'mt-1'}
-            steps={CREATE_TOURNAMENT_STEPS}
+            steps={steps}
             currentStepId={currentStep}
             isStepDone={(stepId) => stepCompletion[stepId]}
             isStepUnlocked={(index) => index <= furthestStepIndex}
@@ -119,11 +71,13 @@ export const CreateTournamentDrawer = ({
         </SheetHeader>
 
         <form
-          id={'create-tournament-form'}
+          id={CREATE_TOURNAMENT_FORM_ID}
           onSubmit={onSubmit}
           className={'flex-1 overflow-y-auto px-4'}
         >
-          <FieldGroup>{stepContent[currentStep]}</FieldGroup>
+          <FieldGroup>
+            <CreateTournamentStepContent wizard={wizard} />
+          </FieldGroup>
         </form>
 
         <SheetFooter className={'flex-row items-center justify-between gap-3'}>
@@ -138,7 +92,7 @@ export const CreateTournamentDrawer = ({
 
             <Button
               type={'submit'}
-              form={'create-tournament-form'}
+              form={CREATE_TOURNAMENT_FORM_ID}
               className={'w-fit'}
               disabled={isSubmitDisabled}
             >

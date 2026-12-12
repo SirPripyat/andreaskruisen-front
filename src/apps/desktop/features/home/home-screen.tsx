@@ -1,92 +1,103 @@
-import { NegotiationWindowBanner } from '@/features/admin/negotiation-window';
 import {
   DashboardMarketCard,
   DashboardMyTeamCard,
   DashboardNegotiationsCard,
+  DashboardNextMatchesCard,
+  DashboardNextMatchHighlight,
   DashboardSeasonPicker,
   DashboardSquadCard,
+  DashboardStatusPills,
   DashboardTournamentCard,
   Greeting,
   useDashboard,
 } from '@/shared/features/home';
 
 export const HomeScreen = () => {
-  const {
-    hasSeason,
-    hasTeam,
-    seasons,
-    isSeasonsPending,
-    selectSeason,
-    isSelectingSeason,
-    windowStatus,
-    isWindowStatusPending,
-    team,
-    isTeamPending,
-    roster,
-    isRosterPending,
-    receivedNegotiations,
-    isNegotiationsPending,
-    myTournaments,
-    isTournamentsPending,
-    transfers,
-    isTransfersPending,
-    user,
-  } = useDashboard();
+  const { season, windowStatus, isWindowStatusPending, dashboard } =
+    useDashboard();
 
-  if (!hasSeason) {
+  if (!season.isSelected) {
     return (
       <div className={'flex flex-1 flex-col gap-6'}>
         <DashboardSeasonPicker
-          seasons={seasons}
-          isPending={isSeasonsPending}
-          onSelect={selectSeason}
-          isSelecting={isSelectingSeason}
+          seasons={season.data}
+          isPending={season.isLoading}
+          onSelect={season.onSelect}
+          isSelecting={season.isSelecting}
         />
       </div>
     );
   }
 
-  return (
-    <div className={'flex flex-1 flex-col gap-6'}>
-      <Greeting />
+  const data = dashboard.data?.hasTeam ? dashboard.data : undefined;
 
-      {!hasTeam ? (
+  return (
+    <div className={'mx-auto flex w-full max-w-336 flex-1 flex-col gap-6'}>
+      <header className={'flex flex-wrap items-end justify-between gap-4'}>
+        <Greeting />
+
+        <DashboardStatusPills
+          windowStatus={windowStatus}
+          isWindowStatusPending={isWindowStatusPending}
+          coins={data?.team.coins}
+          couponBalance={data?.team.couponBalance}
+        />
+      </header>
+
+      {!dashboard.isLoading && !data ? (
         <p className={'text-muted-foreground text-sm'}>
           Você ainda não foi vinculado a um time nesta temporada. Peça pro admin
           te adicionar a uma equipe.
         </p>
       ) : (
         <>
-          <NegotiationWindowBanner
-            data={windowStatus}
-            isPending={isWindowStatusPending}
-          />
-
-          <div className={'grid gap-4 grid-cols-4'}>
-            <DashboardMyTeamCard team={team} isPending={isTeamPending} />
-
-            <DashboardNegotiationsCard
-              negotiations={receivedNegotiations}
-              isPending={isNegotiationsPending}
+          <div className={'flex flex-wrap overflow-hidden'}>
+            <DashboardMyTeamCard
+              className={'min-w-0 flex-2/3 rounded-l-2xl'}
+              team={data?.team}
+              isPending={dashboard.isLoading}
             />
 
-            <DashboardSquadCard
-              teamId={user?.teamId ?? undefined}
-              roster={roster}
-              isPending={isRosterPending}
+            <DashboardNextMatchHighlight
+              className={'min-w-0 flex-1/3 rounded-r-2xl'}
+              team={data?.team}
+              match={data?.nextMatches[0]}
+              isPending={dashboard.isLoading}
             />
+          </div>
 
+          <div
+            className={
+              'grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-4'
+            }
+          >
             <DashboardTournamentCard
-              tournaments={myTournaments}
-              teamId={user?.teamId ?? undefined}
-              isPending={isTournamentsPending}
+              tournament={data?.tournament}
+              isPending={dashboard.isLoading}
             />
+            <DashboardSquadCard
+              teamId={data?.team.id}
+              squad={data?.squad}
+              isPending={dashboard.isLoading}
+            />
+            <DashboardNegotiationsCard
+              negotiations={data?.negotiations}
+              isPending={dashboard.isLoading}
+            />
+          </div>
 
+          <div
+            className={
+              'grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-4'
+            }
+          >
+            <DashboardNextMatchesCard
+              matches={data?.nextMatches}
+              isPending={dashboard.isLoading}
+            />
             <DashboardMarketCard
-              teamId={user?.teamId ?? undefined}
-              transfers={transfers}
-              windowStatus={windowStatus}
-              isPending={isTransfersPending}
+              transfers={data?.market}
+              isPending={dashboard.isLoading}
             />
           </div>
         </>

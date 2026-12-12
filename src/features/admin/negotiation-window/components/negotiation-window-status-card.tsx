@@ -32,7 +32,7 @@ export const NegotiationWindowStatusCard = ({
         <CardHeader>
           <CardTitle className={'flex items-center gap-2'}>
             <DoorOpenIcon className={'size-4 text-success'} />
-            {'Janela aberta'}
+            {`Janela #${open.sequence} aberta`}
           </CardTitle>
 
           <CardAction>

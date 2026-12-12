@@ -115,12 +115,7 @@ export const TournamentsScreen = () => {
       <PageHeader
         title="Torneios"
         description={`Torneios disputados na temporada "${selectedSeason?.name}".`}
-        actions={
-          <CreateTournamentDrawer
-            seasonId={selectedSeason?.id}
-            seasonName={selectedSeason?.name}
-          />
-        }
+        actions={<CreateTournamentDrawer seasonId={selectedSeason?.id} />}
       />
 
       <DataTable

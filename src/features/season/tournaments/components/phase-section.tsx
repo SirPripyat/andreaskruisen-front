@@ -1,5 +1,4 @@
 import { ChevronDownIcon, DicesIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { useState } from 'react';
 import {
   Badge,
@@ -24,9 +23,6 @@ type PhaseSectionProps = {
   selectedIds?: Set<string>;
   onToggleSelect?: (matchId: string) => void;
   onSimulateIds?: (matchIds: string[]) => void;
-  // Ação extra renderizada na mesma linha dos chips de rodada (ex.: filtro
-  // "Meus times") — só faz sentido quando a fase usa navegação por rodada.
-  roundNavExtra?: ReactNode;
   // No carrossel de fases do mobile, quem decide qual fase aparece é o
   // carrossel — o próprio cabeçalho (nome da fase, "Encerrada", chevron de
   // colapsar) fica redundante e some.
@@ -58,7 +54,6 @@ export const PhaseSection = ({
   selectedIds,
   onToggleSelect,
   onSimulateIds,
-  roundNavExtra,
   hideHeader,
 }: PhaseSectionProps) => {
   const pendingInPhase = matches
@@ -93,18 +88,36 @@ export const PhaseSection = ({
     ? rounds.filter(([round]) => round === activeRound)
     : rounds;
 
+  // Fase de grupos simula por rodada: com a navegação por chips, o botão do
+  // cabeçalho age só sobre a rodada ativa; com as rodadas empilhadas, cada
+  // uma já tem o seu "Simular rodada" no título. Só o mata-mata simula a
+  // fase inteira de uma vez.
+  const pendingInActiveRound = (
+    rounds.find(([round]) => round === activeRound)?.[1] ?? []
+  )
+    .filter((match) => match.awayTeam !== null && match.homeScore === null)
+    .map((match) => match.id);
+
+  const simulateTarget =
+    phase.type !== 'GROUP'
+      ? { ids: pendingInPhase, label: 'Simular pendentes (' }
+      : showRoundNav
+        ? { ids: pendingInActiveRound, label: 'Simular rodada (' }
+        : null;
+
   const simulateButton = isLatestPhase &&
     onSimulateIds &&
-    pendingInPhase.length > 0 && (
+    simulateTarget &&
+    simulateTarget.ids.length > 0 && (
       <Button
         type={'button'}
         variant={'outline'}
         size={'sm'}
-        onClick={() => onSimulateIds(pendingInPhase)}
+        onClick={() => onSimulateIds(simulateTarget.ids)}
       >
         <DicesIcon />
-        {'Simular pendentes ('}
-        {pendingInPhase.length}
+        {simulateTarget.label}
+        {simulateTarget.ids.length}
         {')'}
       </Button>
     );
@@ -148,10 +161,7 @@ export const PhaseSection = ({
         })}
       </div>
 
-      <div className={'flex shrink-0 items-center gap-2'}>
-        {simulateButton}
-        {roundNavExtra}
-      </div>
+      <div className={'flex shrink-0 items-center gap-2'}>{simulateButton}</div>
     </div>
   ) : collapsible ? (
     <CollapsibleTrigger

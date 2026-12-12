@@ -1,28 +1,21 @@
-import { SlidersHorizontalIcon } from 'lucide-react';
+import { CheckIcon } from 'lucide-react';
 import { useState } from 'react';
-import { Button, SelectOptions } from '@/components';
 import {
-  Combobox,
-  ComboboxClear,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxInputGroup,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxPopup,
-  ComboboxTrigger,
-  Sheet,
-  SheetContent,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui';
+  BottomSheet,
+  BottomSheetBody,
+  BottomSheetFooter,
+  BottomSheetHeader,
+} from '@/apps/mobile/components';
+import { FilterChips, SearchInput } from '@/components';
+import { Button, type SheetHandle } from '@/components/ui';
 import { type League, LeagueCell } from '@/features/admin/leagues';
-import { ALL_LEAGUES, type ClubSortField } from '@/features/season/clubs';
-import { cn, type SortOrder } from '@/lib';
-
-const isSameLeague = (a: League, b: League) => a.id === b.id;
+import {
+  ALL_LEAGUES,
+  type ClubSortField,
+  useClubs,
+} from '@/features/season/clubs';
+import { useDebouncedValue } from '@/hooks';
+import { cn, formatNumber, type SortOrder } from '@/lib';
 
 type SortValue = 'overall-desc' | 'overall-asc' | 'name-asc';
 
@@ -36,17 +29,17 @@ type SortOption = {
 const SORT_OPTIONS: SortOption[] = [
   {
     value: 'overall-desc',
-    label: 'Overall (maior)',
+    label: 'Overall · maior',
     sortBy: 'averageOverallRating',
     sortOrder: 'desc',
   },
   {
     value: 'overall-asc',
-    label: 'Overall (menor)',
+    label: 'Overall · menor',
     sortBy: 'averageOverallRating',
     sortOrder: 'asc',
   },
-  { value: 'name-asc', label: 'Nome (A-Z)', sortBy: 'name', sortOrder: 'asc' },
+  { value: 'name-asc', label: 'Nome A–Z', sortBy: 'name', sortOrder: 'asc' },
 ];
 
 const toSortValue = (sortBy: ClubSortField, sortOrder: SortOrder): SortValue =>
@@ -54,46 +47,110 @@ const toSortValue = (sortBy: ClubSortField, sortOrder: SortOrder): SortValue =>
     (option) => option.sortBy === sortBy && option.sortOrder === sortOrder,
   )?.value ?? 'overall-desc';
 
+const normalize = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLocaleLowerCase();
+
 export type ClubsFilterValues = {
   leagueId: string;
   sortBy: ClubSortField;
   sortOrder: SortOrder;
 };
 
-type ClubsFilterSheetProps = {
+// Quantos times a liga do rascunho retornaria — alimenta o botão do rodapé.
+const useDraftTotal = (name: string, leagueId: string) => {
+  const debouncedLeagueId = useDebouncedValue(leagueId, 350);
+
+  const { data } = useClubs({
+    name: name || undefined,
+    leagueId: debouncedLeagueId || undefined,
+    page: 1,
+    pageSize: 1,
+    sortBy: 'name',
+    sortOrder: 'asc',
+  });
+
+  return data?.total;
+};
+
+type LeagueOptionButtonProps = {
+  league?: League;
+  isSelected: boolean;
+  onClick: () => void;
+};
+
+const LeagueOptionButton = ({
+  league,
+  isSelected,
+  onClick,
+}: LeagueOptionButtonProps) => (
+  <button
+    type={'button'}
+    aria-pressed={isSelected}
+    onClick={onClick}
+    className={cn(
+      'flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left font-medium text-[15px] active:bg-muted',
+      isSelected && 'bg-muted/60',
+    )}
+  >
+    <span className={'min-w-0 flex-1 truncate'}>
+      {league ? (
+        <LeagueCell logoUrl={league.logoUrl} name={league.name} />
+      ) : (
+        'Todas as ligas'
+      )}
+    </span>
+    {isSelected && (
+      <CheckIcon aria-hidden={true} className={'size-4.5 text-accent'} />
+    )}
+  </button>
+);
+
+const FieldLabel = ({ children }: { children: string }) => (
+  <span
+    className={
+      'font-mono font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.08em]'
+    }
+  >
+    {children}
+  </span>
+);
+
+type ClubsFilterContentProps = {
+  name: string;
   leagueId: string;
   leagues: League[];
   sortBy: ClubSortField;
   sortOrder: SortOrder;
-  activeFilterCount: number;
   onApply: (values: ClubsFilterValues) => void;
   onClear: () => void;
+  onClose: () => void;
 };
 
-export const ClubsFilterSheet = ({
+// Monta só com o sheet aberto, então o rascunho nasce dos filtros aplicados.
+const ClubsFilterContent = ({
+  name,
   leagueId,
   leagues,
   sortBy,
   sortOrder,
-  activeFilterCount,
   onApply,
   onClear,
-}: ClubsFilterSheetProps) => {
-  const [open, setOpen] = useState(false);
-  const [draftLeague, setDraftLeague] = useState<League | null>(
-    leagues.find((league) => league.id === leagueId) ?? null,
-  );
-  const [draftSort, setDraftSort] = useState<SortValue>(
+  onClose,
+}: ClubsFilterContentProps) => {
+  const [draftLeagueId, setDraftLeagueId] = useState(leagueId);
+  const [draftSort, setDraftSort] = useState<SortValue>(() =>
     toSortValue(sortBy, sortOrder),
   );
+  const [leagueSearch, setLeagueSearch] = useState('');
+  const total = useDraftTotal(name, draftLeagueId);
 
-  const onOpenChange = (nextOpen: boolean) => {
-    if (nextOpen) {
-      setDraftLeague(leagues.find((league) => league.id === leagueId) ?? null);
-      setDraftSort(toSortValue(sortBy, sortOrder));
-    }
-    setOpen(nextOpen);
-  };
+  const search = normalize(leagueSearch.trim());
+  const visibleLeagues = search
+    ? leagues.filter((league) => normalize(league.name).includes(search))
+    : leagues;
 
   const handleApply = () => {
     const sort =
@@ -101,120 +158,107 @@ export const ClubsFilterSheet = ({
       SORT_OPTIONS[0];
 
     onApply({
-      leagueId: draftLeague?.id ?? ALL_LEAGUES,
+      leagueId: draftLeagueId || ALL_LEAGUES,
       sortBy: sort.sortBy,
       sortOrder: sort.sortOrder,
     });
-    setOpen(false);
+    onClose();
   };
 
   const handleClear = () => {
-    setDraftLeague(null);
-    setDraftSort('overall-desc');
     onClear();
-    setOpen(false);
+    onClose();
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetTrigger
-        render={
-          <Button
-            variant={activeFilterCount > 0 ? 'default' : 'outline'}
-            size={'icon-lg'}
-            aria-label={'Filtros'}
-            className={'relative shrink-0'}
+    <>
+      <BottomSheetHeader
+        title={'Filtros'}
+        action={
+          <button
+            type={'button'}
+            onClick={handleClear}
+            className={
+              'h-11 px-2 font-semibold text-[15px] text-accent active:opacity-70'
+            }
           >
-            <SlidersHorizontalIcon />
-            {activeFilterCount > 0 && (
-              <span
-                className={
-                  'absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-accent font-mono text-[10px] text-accent-foreground'
-                }
-              >
-                {activeFilterCount}
-              </span>
-            )}
-          </Button>
+            {'Limpar'}
+          </button>
         }
       />
 
-      <SheetContent side={'bottom'} className={'h-[60%] gap-4'}>
-        <SheetHeader>
-          <SheetTitle>Filtros</SheetTitle>
-        </SheetHeader>
-
-        <div className={'flex flex-1 flex-col gap-5 overflow-y-auto px-4'}>
-          <div className={'flex flex-col gap-2'}>
-            <span className={'font-medium text-sm'}>Liga</span>
-            <Combobox<League>
-              items={leagues}
-              value={draftLeague}
-              onValueChange={setDraftLeague}
-              isItemEqualToValue={isSameLeague}
-              itemToStringLabel={(league) => league.name}
-            >
-              <ComboboxInputGroup>
-                {draftLeague?.logoUrl && (
-                  <img
-                    src={draftLeague.logoUrl}
-                    alt={''}
-                    className={
-                      'absolute top-1/2 left-1.5 size-4 shrink-0 -translate-y-1/2 object-contain'
-                    }
-                    onError={(event) => {
-                      event.currentTarget.style.visibility = 'hidden';
-                    }}
-                  />
-                )}
-                <ComboboxInput
-                  placeholder={'Todas as ligas'}
-                  className={cn(draftLeague?.logoUrl && 'pl-7')}
-                />
-                <ComboboxClear aria-label={'Limpar seleção'} />
-                <ComboboxTrigger />
-              </ComboboxInputGroup>
-
-              <ComboboxPopup>
-                <ComboboxEmpty>Nenhuma liga encontrada.</ComboboxEmpty>
-                <ComboboxList>
-                  {(league: League) => (
-                    <ComboboxItem key={league.id} value={league}>
-                      <LeagueCell logoUrl={league.logoUrl} name={league.name} />
-                    </ComboboxItem>
-                  )}
-                </ComboboxList>
-              </ComboboxPopup>
-            </Combobox>
-          </div>
-
-          <div className={'flex flex-col gap-2'}>
-            <span className={'font-medium text-sm'}>Ordenar por</span>
-            <SelectOptions
-              value={draftSort}
-              onValueChange={(value) => setDraftSort(value as SortValue)}
-              options={SORT_OPTIONS.map((option) => ({
-                value: option.value,
-                label: option.label,
-              }))}
-              triggerClassName={'w-full'}
-            />
-          </div>
+      <BottomSheetBody className={'flex flex-col gap-5.5 py-4'}>
+        <div className={'flex flex-col gap-2'}>
+          <FieldLabel>{'Ordenar por'}</FieldLabel>
+          <FilterChips
+            size={'lg'}
+            wrap
+            ariaLabel={'Ordenar times'}
+            value={draftSort}
+            onChange={setDraftSort}
+            options={SORT_OPTIONS}
+          />
         </div>
 
-        <SheetFooter className={'flex-row'}>
-          <Button
-            variant={'outline'}
-            className={'flex-1'}
-            onClick={handleClear}
-          >
-            Limpar filtros
-          </Button>
-          <Button className={'flex-1'} onClick={handleApply}>
-            Aplicar filtros
-          </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        <div className={'flex flex-col gap-2'}>
+          <FieldLabel>{'Liga'}</FieldLabel>
+          <SearchInput
+            value={leagueSearch}
+            onChange={setLeagueSearch}
+            placeholder={'Buscar liga…'}
+            className={
+              'max-w-none [&_input]:h-11 [&_input]:rounded-xl [&_input]:bg-background/60 [&_input]:text-[15px]'
+            }
+          />
+
+          <div className={'flex flex-col gap-1'}>
+            {!search && (
+              <LeagueOptionButton
+                isSelected={!draftLeagueId}
+                onClick={() => setDraftLeagueId('')}
+              />
+            )}
+            {visibleLeagues.map((league) => (
+              <LeagueOptionButton
+                key={league.id}
+                league={league}
+                isSelected={league.id === draftLeagueId}
+                onClick={() => setDraftLeagueId(league.id)}
+              />
+            ))}
+            {visibleLeagues.length === 0 && (
+              <p className={'px-3 py-2 text-muted-foreground text-sm'}>
+                {'Nenhuma liga encontrada.'}
+              </p>
+            )}
+          </div>
+        </div>
+      </BottomSheetBody>
+
+      <BottomSheetFooter>
+        <Button
+          className={'h-12 flex-1 rounded-xl font-bold text-[15px]'}
+          onClick={handleApply}
+        >
+          {total === undefined
+            ? 'Aplicar filtros'
+            : `Ver ${formatNumber(total)} time${total === 1 ? '' : 's'}`}
+        </Button>
+      </BottomSheetFooter>
+    </>
   );
 };
+
+type ClubsFilterSheetProps = Omit<ClubsFilterContentProps, 'onClose'> & {
+  // Abre com `handle.open(null)` (ação do header).
+  handle: SheetHandle;
+};
+
+export const ClubsFilterSheet = ({
+  handle,
+  ...props
+}: ClubsFilterSheetProps) => (
+  <BottomSheet handle={handle} size={'tall'}>
+    <ClubsFilterContent {...props} onClose={() => handle.close()} />
+  </BottomSheet>
+);

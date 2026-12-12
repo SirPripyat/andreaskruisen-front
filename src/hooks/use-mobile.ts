@@ -1,21 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 const MOBILE_BREAKPOINT = 768;
 
-export const useIsMobile = () => {
-  const [isMobile, setIsMobile] = useState<boolean | undefined>(undefined);
+const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
 
-  useEffect(() => {
-    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
+const subscribe = (onChange: () => void) => {
+  mql.addEventListener('change', onChange);
 
-    const onChange = () => setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-
-    mql.addEventListener('change', onChange);
-
-    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-
-    return () => mql.removeEventListener('change', onChange);
-  }, []);
-
-  return !!isMobile;
+  return () => mql.removeEventListener('change', onChange);
 };
+
+const getSnapshot = () => mql.matches;
+
+export const useIsMobile = () => useSyncExternalStore(subscribe, getSnapshot);

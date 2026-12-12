@@ -23,6 +23,7 @@ const METRIC_LABELS: Record<Metric, string> = {
 const FORMAT_TAB_LABELS: Record<TournamentFormat, string> = {
   ...TOURNAMENT_FORMAT_LABELS,
   GROUP_STAGE_KNOCKOUT: 'Grupos + mata-mata',
+  CHAMPIONS: 'Champions',
 };
 
 const COUNT_LABELS: Record<Metric, string> = {

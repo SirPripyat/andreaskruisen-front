@@ -4,64 +4,35 @@ import {
   useSelectedSeason,
   useSelectSeason,
 } from '@/features/admin/seasons';
-import { useClub } from '@/features/season/clubs';
-import { useNegotiations } from '@/features/season/negotiations';
-import { useRoster } from '@/features/season/squads';
-import { useMyTournaments } from '@/features/season/tournaments';
-import { useTransfers } from '@/shared/features/transfers';
-import { useUserStore } from '@/stores';
+import { useGetDashboard } from './use-get-dashboard';
 
 export const useDashboard = () => {
-  const user = useUserStore((state) => state.user);
   const { selectedSeason, isPending: isSeasonPending } = useSelectedSeason();
 
   const hasSeason = Boolean(selectedSeason);
-  const teamId = user?.teamId ?? undefined;
+
+  const { data, isLoading } = useGetDashboard();
 
   const { data: seasons, isPending: isSeasonsPending } = useSeasons();
   const { mutate: selectSeason, isPending: isSelectingSeason } =
     useSelectSeason();
 
-  const { data: windowStatus, isPending: isWindowStatusPending } =
+  const { data: windowStatus, isLoading: isWindowStatusPending } =
     useNegotiationWindowStatus(hasSeason);
 
-  const { data: team, isPending: isTeamPending } = useClub(teamId, hasSeason);
-
-  const { data: roster, isPending: isRosterPending } = useRoster(
-    teamId,
-    hasSeason,
-  );
-
-  const { data: receivedNegotiations, isPending: isNegotiationsPending } =
-    useNegotiations({ direction: 'received' }, hasSeason);
-
-  const { data: myTournaments, isPending: isTournamentsPending } =
-    useMyTournaments(hasSeason);
-
-  const { data: transfers, isPending: isTransfersPending } =
-    useTransfers(hasSeason);
-
   return {
-    user,
-    selectedSeason,
-    isSeasonPending,
-    hasSeason,
-    hasTeam: Boolean(teamId),
-    seasons: seasons ?? [],
-    isSeasonsPending,
-    selectSeason,
-    isSelectingSeason,
+    season: {
+      isSelected: hasSeason,
+      data: seasons ?? [],
+      isLoading: isSeasonPending || isSeasonsPending,
+      onSelect: selectSeason,
+      isSelecting: isSelectingSeason,
+    },
+    dashboard: {
+      data,
+      isLoading,
+    },
     windowStatus,
     isWindowStatusPending,
-    team,
-    isTeamPending,
-    roster,
-    isRosterPending,
-    receivedNegotiations: receivedNegotiations ?? [],
-    isNegotiationsPending,
-    myTournaments: myTournaments ?? [],
-    isTournamentsPending,
-    transfers: transfers ?? [],
-    isTransfersPending,
   };
 };

@@ -171,7 +171,7 @@ export const DirectNegotiationForm = ({
       >
         <div
           className={
-            'grid grid-cols-1 gap-3 sm:min-h-[28rem] sm:flex-1 sm:grid-cols-[1fr_auto_1fr]'
+            'grid grid-cols-1 gap-3 sm:min-h-112 sm:flex-1 sm:grid-cols-[1fr_auto_1fr]'
           }
         >
           <NegotiationSidePanel

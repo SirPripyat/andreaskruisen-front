@@ -72,6 +72,7 @@ export const useMobileClubsScreen = () => {
   };
 
   return {
+    name,
     clubs,
     total,
     draftName,

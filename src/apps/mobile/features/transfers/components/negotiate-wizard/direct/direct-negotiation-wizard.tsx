@@ -1,9 +1,11 @@
 import { HandshakeIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
-import { useState } from 'react';
-import { Button } from '@/components/ui';
-import { WizardShell } from '../wizard-shell';
-import { WizardStepDots } from '../wizard-step-dots';
+import {
+  WizardSheet,
+  WizardShell,
+  WizardStepDots,
+} from '@/apps/mobile/components';
+import { Button, type SheetHandle } from '@/components/ui';
 import { MyPlayerStep } from './my-player-step';
 import { OpponentStep } from './opponent-step';
 import { SendStep } from './send-step';
@@ -18,23 +20,25 @@ type DirectNegotiationWizardProps = {
   seasonId: string | undefined;
   windowClosed?: boolean;
   trigger?: ReactElement;
+  // Abre de fora sem state (`handle.open(null)`); sem handle nem trigger,
+  // renderiza o botão padrão.
+  handle?: SheetHandle;
   targetTeamId?: string;
   outgoingPlayerId?: string;
   incomingPlayerId?: string;
 };
 
-export const DirectNegotiationWizard = ({
-  seasonId,
-  windowClosed,
-  trigger,
+type DirectNegotiationWizardContentProps = Pick<
+  DirectNegotiationWizardProps,
+  'targetTeamId' | 'outgoingPlayerId' | 'incomingPlayerId'
+>;
+
+const DirectNegotiationWizardContent = ({
   targetTeamId,
   outgoingPlayerId,
   incomingPlayerId,
-}: DirectNegotiationWizardProps) => {
-  const [open, setOpen] = useState(false);
-
+}: DirectNegotiationWizardContentProps) => {
   const wizard = useDirectNegotiationWizard({
-    open,
     initialTargetTeamId: targetTeamId,
     initialOutgoingPlayerId: outgoingPlayerId,
     initialIncomingPlayerId: incomingPlayerId,
@@ -76,21 +80,12 @@ export const DirectNegotiationWizard = ({
 
   return (
     <WizardShell
-      open={open}
-      onOpenChange={setOpen}
-      trigger={
-        trigger ?? (
-          <Button disabled={!seasonId || windowClosed}>
-            <HandshakeIcon />
-            {'Nova negociação'}
-          </Button>
-        )
-      }
       title={'Negociar'}
       isFirstStep={isFirstStep}
       onBack={goBack}
       stepDots={
         <WizardStepDots
+          ariaLabel={'Passos da negociação'}
           steps={DIRECT_STEPS}
           currentStepId={currentStep}
           isStepDone={isStepDone}
@@ -108,3 +103,26 @@ export const DirectNegotiationWizard = ({
     </WizardShell>
   );
 };
+
+export const DirectNegotiationWizard = ({
+  seasonId,
+  windowClosed,
+  trigger,
+  handle,
+  ...initialValues
+}: DirectNegotiationWizardProps) => (
+  <WizardSheet
+    handle={handle}
+    trigger={
+      trigger ??
+      (handle ? undefined : (
+        <Button disabled={!seasonId || windowClosed}>
+          <HandshakeIcon />
+          {'Nova negociação'}
+        </Button>
+      ))
+    }
+  >
+    <DirectNegotiationWizardContent {...initialValues} />
+  </WizardSheet>
+);

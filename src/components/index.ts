@@ -1,3 +1,4 @@
+export * from './filter-chips';
 export * from './header';
 export * from './overall-rating-badge';
 export * from './page-header';

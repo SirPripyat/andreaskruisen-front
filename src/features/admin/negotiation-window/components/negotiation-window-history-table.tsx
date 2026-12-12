@@ -16,6 +16,11 @@ type NegotiationWindowHistoryTableProps = {
 
 const columns: ColumnDef<NegotiationWindow>[] = [
   {
+    id: 'sequence',
+    header: '#',
+    cell: ({ row }) => `#${row.original.sequence}`,
+  },
+  {
     id: 'status',
     header: 'Status',
     cell: ({ row }) => (

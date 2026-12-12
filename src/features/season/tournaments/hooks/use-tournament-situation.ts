@@ -3,7 +3,7 @@ import { queryKeys } from '@/lib';
 import { getTournamentSituation } from '../api';
 
 export const useTournamentSituation = (
-  tournamentId: string | undefined,
+  tournamentId?: string,
   query?: { onlyOwnedTeams?: boolean; round?: number },
 ) => {
   return useQuery({

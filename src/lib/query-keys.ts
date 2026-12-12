@@ -9,12 +9,12 @@ import type {
   ListTournamentMatchesQuery,
 } from '@/features/season/tournaments/api';
 import type { TournamentFormat } from '@/features/season/tournaments/types';
-import type { ListNotificationsQuery } from '@/shared/features/notifications';
 
 export const queryKeys = {
   me: {
     detail: ['me'] as const,
     activeSeason: ['me', 'seasons', 'active'] as const,
+    dashboard: ['me', 'dashboard'] as const,
   },
 
   avatar: ['avatar'] as const,
@@ -82,11 +82,6 @@ export const queryKeys = {
 
   favorites: ['favorites'] as const,
 
-  notifications: {
-    all: ['notifications'] as const,
-    list: (query: ListNotificationsQuery) => ['notifications', query] as const,
-  },
-
   negotiations: {
     all: ['negotiations'] as const,
     list: (query: ListNegotiationsQuery) => ['negotiations', query] as const,
@@ -98,6 +93,7 @@ export const queryKeys = {
 
   transfers: {
     all: ['transfers'] as const,
+    list: (query: { teamId?: string }) => ['transfers', 'list', query] as const,
     quote: (
       outgoingPlayerIds: string[],
       incomingPlayerIds: string[],
@@ -134,8 +130,6 @@ export const queryKeys = {
     mine: ['tournaments', 'mine'] as const,
     detail: (tournamentId: string | undefined) =>
       ['tournament', tournamentId] as const,
-    dashboard: (tournamentId: string | undefined) =>
-      ['tournament', tournamentId, 'dashboard'] as const,
     fixtures: (
       tournamentId: string | undefined,
       query?: GetTournamentFixturesQuery,

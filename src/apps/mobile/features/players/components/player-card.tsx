@@ -1,80 +1,112 @@
+import { ChevronRightIcon, EllipsisVerticalIcon, StarIcon } from 'lucide-react';
 import { Link } from 'react-router';
-import { OverallRatingBadge, TeamCell } from '@/components';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui';
+import { PlayerPhoto, TeamCrest } from '@/apps/mobile/components';
+import type { PlayerListItem } from '@/features/admin/players';
 import {
-  type PlayerListItem,
-  PlayerPositionCell,
-} from '@/features/admin/players';
-import { FavoriteButton } from '@/features/season/favorites';
-import { calculateAge, getInitials, PREFERRED_FOOT_LABELS } from '@/lib';
-import { ActionCell, NegotiateButton } from '@/shared/features/players';
+  calculateAge,
+  cn,
+  getPositionGroupTextClassName,
+  PREFERRED_FOOT_LABELS,
+} from '@/lib';
+import { useUserStore } from '@/stores';
 
 type PlayerCardProps = {
   player: PlayerListItem;
+  onOpenActions: (player: PlayerListItem) => void;
 };
 
-export const PlayerCard = ({ player }: PlayerCardProps) => {
+export const PlayerCard = ({ player, onOpenActions }: PlayerCardProps) => {
+  const { user } = useUserStore();
+  const isMine = Boolean(user?.teamId) && user?.teamId === player.team.id;
+
+  const positions = player.positions.map(({ position }) => position);
+  const primaryPosition = positions[0];
+
   return (
-    <div className={'rounded-xl border bg-card p-3'}>
-      <div className={'flex items-start justify-between gap-2'}>
+    <article
+      className={
+        'relative overflow-hidden rounded-2xl border bg-card transition-colors active:bg-accent/5'
+      }
+    >
+      <div className={'flex items-center gap-3.5 py-3.5 pr-1 pl-3.5'}>
+        <PlayerPhoto
+          name={player.name}
+          photoUrl={player.photoUrl}
+          overall={player.latestRating?.overallRating}
+        />
+
         <Link
           to={`/players/${player.id}`}
-          className={'flex min-w-0 items-center gap-2.5'}
-        >
-          <Avatar size={'lg'} className={'shrink-0'}>
-            <AvatarImage src={player.photoUrl} alt={player.name} />
-            <AvatarFallback>{getInitials(player.name)}</AvatarFallback>
-          </Avatar>
-
-          <div className={'min-w-0'}>
-            <p className={'truncate font-medium text-sm'}>{player.name}</p>
-
-            <div className={'mt-0.5'}>
-              <PlayerPositionCell positions={player.positions} />
-            </div>
-
-            <div
-              className={
-                'mt-1 flex items-center gap-1.5 truncate text-muted-foreground text-xs'
-              }
-            >
-              <TeamCell
-                crestUrl={player.team.crestUrl}
-                name={player.team.name}
-                size={'sm'}
-              />
-              <span>·</span>
-              <span className={'truncate'}>{player.nationality.name}</span>
-            </div>
-          </div>
-        </Link>
-
-        <OverallRatingBadge
-          rating={player.latestRating?.overallRating ?? null}
-        />
-      </div>
-
-      <div className={'mt-2 flex items-center justify-between border-t pt-2'}>
-        <div
           className={
-            'flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground'
+            'flex min-w-0 flex-1 flex-col gap-0.5 after:absolute after:inset-0'
           }
         >
-          <span>{calculateAge(player.birthdate)} anos</span>
-          <span>·</span>
-          <span>{PREFERRED_FOOT_LABELS[player.preferredFoot]}</span>
-        </div>
+          <span className={'truncate font-semibold text-base leading-tight'}>
+            {player.name}
+          </span>
+          <span className={'truncate font-mono text-muted-foreground text-xs'}>
+            {primaryPosition && (
+              <span
+                className={cn(
+                  'font-semibold',
+                  getPositionGroupTextClassName(primaryPosition),
+                )}
+              >
+                {positions.join(' ')}
+              </span>
+            )}
+            {primaryPosition && ' · '}
+            {calculateAge(player.birthdate)} anos ·{' '}
+            {PREFERRED_FOOT_LABELS[player.preferredFoot]}
+          </span>
+        </Link>
 
-        <div className={'flex items-center'}>
-          <FavoriteButton playerId={player.id} isFavorite={player.isFavorite} />
-          <NegotiateButton
-            playerId={player.id}
-            teamId={player.team.id}
-            compact
-          />
-          <ActionCell id={player.id} />
-        </div>
+        <button
+          type={'button'}
+          aria-label={`Ações para ${player.name}`}
+          onClick={() => onOpenActions(player)}
+          className={
+            'relative z-10 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-muted'
+          }
+        >
+          <EllipsisVerticalIcon className={'size-5'} />
+        </button>
       </div>
-    </div>
+
+      <div
+        className={cn(
+          'flex items-center gap-2.5 border-t px-3.5 py-2.5',
+          isMine ? 'bg-accent/5' : 'bg-background/60',
+        )}
+      >
+        {isMine && (
+          <span
+            className={
+              'inline-flex h-6 shrink-0 items-center rounded-full bg-accent-surface px-2.5 font-semibold text-[11px] text-accent'
+            }
+          >
+            {'Seu elenco'}
+          </span>
+        )}
+        <TeamCrest crestUrl={player.team.crestUrl} className={'size-6.5'} />
+        <span className={'min-w-0 flex-1 truncate text-[13px]'}>
+          <span className={'font-semibold'}>{player.team.name}</span>
+          <span className={'text-muted-foreground'}>
+            {' · '}
+            {player.nationality.name}
+          </span>
+        </span>
+        {player.isFavorite && (
+          <StarIcon
+            aria-label={'Favorito'}
+            className={'size-4 shrink-0 fill-value text-value'}
+          />
+        )}
+        <ChevronRightIcon
+          aria-hidden={true}
+          className={'size-4 shrink-0 text-muted-foreground'}
+        />
+      </div>
+    </article>
   );
 };

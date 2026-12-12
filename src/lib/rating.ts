@@ -57,3 +57,8 @@ export const RATING_TIER_ZONES: {
   { from: 80, to: 90, className: 'bg-success/50' },
   { from: 90, to: 100, className: 'bg-info/50' },
 ];
+
+// Faixa dos filtros por nota (overall e atributos): abaixo de 40 não há
+// jogador relevante, então os sliders começam daí.
+export const RATING_FILTER_MIN = 40;
+export const RATING_FILTER_MAX = 99;

@@ -35,7 +35,9 @@ export const NegotiationWindowIndicator = () => {
             ) : (
               <DoorClosedIcon className={'size-3.5 text-muted-foreground'} />
             )}
-            <span>{open ? 'Janela aberta' : 'Janela fechada'}</span>
+            <span>
+              {open ? `Janela #${open.sequence} aberta` : 'Janela fechada'}
+            </span>
           </Badge>
         }
       />

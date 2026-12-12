@@ -1,11 +1,26 @@
-import { ArrowRightIcon } from 'lucide-react';
+import {
+  ArrowLeftIcon,
+  ArrowLeftRightIcon,
+  ArrowRightIcon,
+} from 'lucide-react';
+import { OverallRatingBadge } from '@/components';
 import { formatNumber, formatTime } from '@/lib';
-import type { Transfer } from '../types';
+import type { Transfer, TransferPlayer } from '../types';
 import { PlayerCell } from './player-cell';
 import { TeamCell } from './team-cell';
 import { TransferOriginBadge } from './transfer-origin-badge';
 
+// Cada lado lista os jogadores que o time ENTREGOU. Numa compra/venda pura
+// um dos lados vem vazio, e a seta aponta só pra direção do movimento.
+const getDirectionIcon = (transfer: Transfer) => {
+  if (transfer.incomingPlayers.length === 0) return ArrowRightIcon;
+  if (transfer.outgoingPlayers.length === 0) return ArrowLeftIcon;
+  return ArrowLeftRightIcon;
+};
+
 export const TransferTicket = ({ transfer }: { transfer: Transfer }) => {
+  const DirectionIcon = getDirectionIcon(transfer);
+
   return (
     <div
       className={
@@ -15,12 +30,22 @@ export const TransferTicket = ({ transfer }: { transfer: Transfer }) => {
       <div className={'flex min-w-0 flex-1 flex-col gap-2.5 p-3.5'}>
         <TransferOriginBadge originType={transfer.originType} />
 
-        <PlayerCell player={transfer.player} />
-
-        <div className={'flex min-w-0 items-center gap-2'}>
-          <TeamCell team={transfer.fromTeam} />
-          <ArrowRightIcon className={'size-3.5 shrink-0 text-border-strong'} />
-          <TeamCell team={transfer.toTeam} />
+        <div
+          className={
+            'grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-3'
+          }
+        >
+          <TransferSide
+            team={transfer.fromTeam}
+            players={transfer.outgoingPlayers}
+          />
+          <DirectionIcon
+            className={'mt-0.5 size-3.5 shrink-0 text-border-strong'}
+          />
+          <TransferSide
+            team={transfer.toTeam}
+            players={transfer.incomingPlayers}
+          />
         </div>
       </div>
 
@@ -75,3 +100,27 @@ export const TransferTicket = ({ transfer }: { transfer: Transfer }) => {
     </div>
   );
 };
+
+const TransferSide = ({
+  team,
+  players,
+}: {
+  team: Transfer['fromTeam'];
+  players: TransferPlayer[];
+}) => (
+  <div className={'flex min-w-0 flex-col gap-2'}>
+    <TeamCell team={team} />
+    {players.length === 0 ? (
+      <span className={'text-muted-foreground text-xs'}>
+        {'Nenhum jogador'}
+      </span>
+    ) : (
+      players.map((player) => (
+        <div key={player.id} className={'flex min-w-0 items-center gap-2'}>
+          <PlayerCell player={player} />
+          <OverallRatingBadge rating={player.overall} />
+        </div>
+      ))
+    )}
+  </div>
+);

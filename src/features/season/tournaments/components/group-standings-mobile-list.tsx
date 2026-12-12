@@ -9,9 +9,12 @@ type GroupStandingsMobileListProps = {
   // sem zona de classificação (ver TournamentGroupStandings).
   qualifyCount: number | null;
   // Times classificados que já têm bye garantido na 1ª rodada do mata-mata
-  // (ver TournamentGroupStandings) — marcados com uma cor diferente do resto
+  // (ver useQualificationZones) — marcados com uma cor diferente do resto
   // da zona de classificação.
   byeTeamIds: Set<string>;
+  // Quantos primeiros colocados avançam direto sem jogar (CHAMPIONS: 1º–4º
+  // direto às quartas) — mesma cor do bye. null = sem corte fixo.
+  directCount?: number | null;
 };
 
 const RESULT_CLASS: Record<'W' | 'D' | 'L', string> = {
@@ -24,6 +27,7 @@ export const GroupStandingsMobileList = ({
   standings,
   qualifyCount,
   byeTeamIds,
+  directCount = null,
 }: GroupStandingsMobileListProps) => {
   const { data: me } = useMe();
 
@@ -32,6 +36,9 @@ export const GroupStandingsMobileList = ({
       {standings.map((standing, index) => {
         const qualified = qualifyCount !== null && index < qualifyCount;
         const isMine = standing.teamId === me?.teamId;
+        const advancesDirectly =
+          byeTeamIds.has(standing.teamId) ||
+          (directCount !== null && index < directCount);
 
         return (
           <div
@@ -52,9 +59,7 @@ export const GroupStandingsMobileList = ({
                   <span
                     className={cn(
                       'absolute inset-y-0.5 left-0 w-0.5 rounded-full',
-                      byeTeamIds.has(standing.teamId)
-                        ? 'bg-info'
-                        : 'bg-success',
+                      advancesDirectly ? 'bg-info' : 'bg-success',
                     )}
                   />
                 )}

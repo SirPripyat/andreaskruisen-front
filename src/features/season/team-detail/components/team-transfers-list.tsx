@@ -4,28 +4,49 @@ import { formatDate, formatNumber } from '@/lib';
 import {
   type Transfer,
   TransferOriginBadge,
+  type TransferPlayer,
 } from '@/shared/features/transfers';
 
-type TeamTransferView = {
+export type TeamTransferView = {
   transfer: Transfer;
-  direction: 'in' | 'out';
   partnerTeam: Transfer['fromTeam'];
+  sent: TransferPlayer[];
+  received: TransferPlayer[];
 };
 
-// Cada Transfer é a saída de um jogador de fromTeam para toTeam; o lado do
-// time atual (chegada ou saída) depende de qual dos dois ele era.
-const toTeamPerspective = (
+// outgoingPlayers saíram de fromTeam e incomingPlayers saíram de toTeam; o que
+// o time atual entregou/recebeu depende de qual dos dois lados ele é.
+export const toTeamPerspective = (
   transfer: Transfer,
   teamId: string,
 ): TeamTransferView | null => {
-  if (transfer.fromTeam.id === teamId) {
-    return { transfer, direction: 'out', partnerTeam: transfer.toTeam };
-  }
-  if (transfer.toTeam.id === teamId) {
-    return { transfer, direction: 'in', partnerTeam: transfer.fromTeam };
-  }
+  if (transfer.fromTeam.id === teamId)
+    return {
+      transfer,
+      partnerTeam: transfer.toTeam,
+      sent: transfer.outgoingPlayers,
+      received: transfer.incomingPlayers,
+    };
+  if (transfer.toTeam.id === teamId)
+    return {
+      transfer,
+      partnerTeam: transfer.fromTeam,
+      sent: transfer.incomingPlayers,
+      received: transfer.outgoingPlayers,
+    };
   return null;
 };
+
+export const joinTransferPlayerNames = (players: TransferPlayer[]) =>
+  players.map((player) => player.name).join(', ');
+
+const describeMovement = ({ sent, received }: TeamTransferView) =>
+  [
+    sent.length > 0 ? `Saiu ${joinTransferPlayerNames(sent)}` : null,
+    received.length > 0 ? `Chegou ${joinTransferPlayerNames(received)}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
 export const TeamTransfersList = ({
   teamId,
@@ -59,42 +80,36 @@ export const TeamTransfersList = ({
 
   return (
     <div className="flex flex-col">
-      {views.map(({ transfer, direction, partnerTeam }) => (
+      {views.map((view) => (
         <div
-          key={transfer.transferId}
-          className="flex items-center gap-3 border-b py-3.5 last:border-0"
+          key={view.transfer.transferId}
+          className={'flex items-center gap-3 border-b py-3.5 last:border-0'}
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-            <ArrowLeftRightIcon className="size-4" />
+          <span
+            className={
+              'flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground'
+            }
+          >
+            <ArrowLeftRightIcon className={'size-4'} />
           </span>
-          <div className="flex min-w-0 flex-col">
-            <span className="text-sm">
-              {direction === 'out' ? 'Saiu' : 'Chegou'}{' '}
-              <span className="font-medium">{transfer.player.name}</span>
+          <div className={'flex min-w-0 flex-col'}>
+            <span className={'font-medium text-sm'}>
+              {describeMovement(view)}
             </span>
-            <span className="truncate text-muted-foreground text-xs">
-              {direction === 'out' ? 'para' : 'de'} {partnerTeam.name} ·
-              solicitado por {transfer.requestedBy.name}
+            <span className={'truncate text-muted-foreground text-xs'}>
+              {`com ${view.partnerTeam.name} · solicitado por ${view.transfer.requestedBy.name}`}
             </span>
           </div>
           <TransferOriginBadge
-            originType={transfer.originType}
+            originType={view.transfer.originType}
             className={'shrink-0'}
           />
-          {direction === 'out' && (
-            <Badge
-              variant={'destructive'}
-              className={'ml-auto shrink-0 gap-1.5'}
-            >
-              <CoinsIcon className={'size-3.5'} />
-              {`-${formatNumber(transfer.cost)} coins`}
-            </Badge>
-          )}
-
-          <span
-            className={`shrink-0 font-mono text-muted-foreground text-xs ${direction === 'out' ? '' : 'ml-auto'}`}
-          >
-            {formatDate(transfer.date)}
+          <Badge variant={'secondary'} className={'ml-auto shrink-0 gap-1.5'}>
+            <CoinsIcon className={'size-3.5'} />
+            {`${formatNumber(view.transfer.cost)} coins`}
+          </Badge>
+          <span className={'shrink-0 font-mono text-muted-foreground text-xs'}>
+            {formatDate(view.transfer.date)}
           </span>
         </div>
       ))}

@@ -10,8 +10,53 @@ import {
   useSimulateMatchesBulk,
   useTournamentBracket,
 } from '../hooks';
+import type { BracketRound, BracketSlot, MatchListItem } from '../types';
 import { MatchCard } from './match-card/match-card';
+import { MatchCardProjected } from './match-card/match-card-projected';
 import { SimulateMatchesDialog } from './simulate-matches-dialog';
+
+const roundMatches = (round: BracketRound): MatchListItem[] =>
+  round.slots.flatMap((slot) => (slot.kind === 'match' ? [slot.match] : []));
+
+const pendingMatchIds = (round: BracketRound): string[] =>
+  roundMatches(round)
+    .filter((match) => match.homeScore === null)
+    .map((match) => match.id);
+
+type BracketSlotCardProps = {
+  slot: BracketSlot;
+  isFinal: boolean;
+  cardRef?: (el: HTMLDivElement | null) => void;
+  onRegisterGoals?: (matchId: string) => void;
+};
+
+const BracketSlotCard = ({
+  slot,
+  isFinal,
+  cardRef,
+  onRegisterGoals,
+}: BracketSlotCardProps) => {
+  if (slot.kind === 'bye') return null;
+
+  if (slot.kind === 'projected')
+    return (
+      <MatchCardProjected
+        home={slot.home}
+        away={slot.away}
+        isFinal={isFinal}
+        cardRef={cardRef}
+      />
+    );
+
+  return (
+    <MatchCard
+      match={slot.match}
+      isFinal={isFinal}
+      cardRef={cardRef}
+      onRegisterGoals={onRegisterGoals}
+    />
+  );
+};
 
 type TournamentBracketProps = {
   onRegisterGoals?: (matchId: string) => void;
@@ -29,6 +74,8 @@ export const TournamentBracket = ({
   const [dialogIds, setDialogIds] = useState<string[] | null>(null);
   const { mutate: simulateMatches, isPending: isSimulating } =
     useSimulateMatchesBulk(id);
+
+  const allMatches = useMemo(() => rounds.flatMap(roundMatches), [rounds]);
 
   const handleSimulatePending = (matchIds: string[]) => {
     if (matchIds.length === 0) return;
@@ -60,34 +107,44 @@ export const TournamentBracket = ({
   // fixar um índice depois que a pessoa navega manualmente pelo carrossel.
   const [manualStageIndex, setManualStageIndex] = useState<number | null>(null);
 
+  // Rodada com partida pendente; senão a última já gerada pelo back (as
+  // projetadas ainda não têm o que mostrar).
   const defaultStageIndex = useMemo(() => {
-    const pendingRoundIndex = rounds.findIndex((round) =>
-      round.matches.some(
-        (match) => match.awayTeam !== null && match.homeScore === null,
-      ),
+    const pendingRoundIndex = rounds.findIndex(
+      (round) => pendingMatchIds(round).length > 0,
     );
-    return pendingRoundIndex === -1
-      ? Math.max(0, rounds.length - 1)
-      : pendingRoundIndex;
+    if (pendingRoundIndex !== -1) return pendingRoundIndex;
+
+    const lastGeneratedIndex = rounds.reduce(
+      (last, round, index) => (roundMatches(round).length > 0 ? index : last),
+      0,
+    );
+    return lastGeneratedIndex;
   }, [rounds]);
 
   const stageIndex = manualStageIndex ?? defaultStageIndex;
   const activeRound = rounds[stageIndex];
-  const pendingInActiveRound =
-    activeRound?.matches
-      .filter((match) => match.awayTeam !== null && match.homeScore === null)
-      .map((match) => match.id) ?? [];
+  const pendingInActiveRound = activeRound ? pendingMatchIds(activeRound) : [];
 
   if (rounds.length === 0)
     return (
       <p className={'text-center text-muted-foreground text-sm'}>
-        Nenhuma fase de mata-mata ativa neste torneio.
+        Nenhuma fase de mata-mata neste torneio.
       </p>
     );
 
-  if (isMobile) {
-    const stageLabels = rounds.map((round) => round.phase.name);
+  const simulateDialog = (
+    <SimulateMatchesDialog
+      open={!!dialogIds}
+      onOpenChange={(open) => !open && setDialogIds(null)}
+      matchIds={dialogIds ?? []}
+      matches={allMatches}
+      isPending={isSimulating}
+      onConfirm={handleConfirmSimulate}
+    />
+  );
 
+  if (isMobile)
     return (
       <div className={'flex flex-col gap-3'}>
         <span className={'font-medium text-muted-foreground text-xs uppercase'}>
@@ -95,9 +152,9 @@ export const TournamentBracket = ({
         </span>
 
         <div className={'flex gap-1.5 overflow-x-auto pb-1'}>
-          {stageLabels.map((label, index) => (
+          {rounds.map((round, index) => (
             <button
-              key={label}
+              key={round.key}
               type={'button'}
               onClick={() => setManualStageIndex(index)}
               className={cn(
@@ -107,7 +164,7 @@ export const TournamentBracket = ({
                   : 'border-border-strong text-muted-foreground hover:bg-background',
               )}
             >
-              {label}
+              {round.name}
             </button>
           ))}
         </div>
@@ -130,7 +187,7 @@ export const TournamentBracket = ({
               'font-display font-bold text-sm uppercase text-muted-foreground'
             }
           >
-            {stageLabels[stageIndex]}
+            {activeRound?.name}
           </span>
 
           <button
@@ -164,27 +221,19 @@ export const TournamentBracket = ({
         )}
 
         <div className={'flex flex-col gap-3'}>
-          {activeRound?.matches.map((match) => (
-            <MatchCard
-              key={match.id}
-              match={match}
-              isFinal={activeRound.phase.name === 'Final'}
+          {activeRound?.slots.map((slot) => (
+            <BracketSlotCard
+              key={slot.key}
+              slot={slot}
+              isFinal={activeRound.isFinal}
               onRegisterGoals={onRegisterGoals}
             />
           ))}
         </div>
 
-        <SimulateMatchesDialog
-          open={!!dialogIds}
-          onOpenChange={(open) => !open && setDialogIds(null)}
-          matchIds={dialogIds ?? []}
-          matches={rounds.flatMap((round) => round.matches)}
-          isPending={isSimulating}
-          onConfirm={handleConfirmSimulate}
-        />
+        {simulateDialog}
       </div>
     );
-  }
 
   return (
     <div className={'flex flex-col gap-3'}>
@@ -214,24 +263,17 @@ export const TournamentBracket = ({
           </svg>
 
           {rounds.map((round, roundIndex) => {
-            const pendingInRound = round.matches
-              .filter(
-                (match) => match.awayTeam !== null && match.homeScore === null,
-              )
-              .map((match) => match.id);
+            const pendingInRound = pendingMatchIds(round);
 
             return (
-              <div
-                key={round.phase.id}
-                className={'flex min-w-60 flex-col justify-around gap-5'}
-              >
-                <div className={'flex flex-col items-center gap-1.5'}>
+              <div key={round.key} className={'flex w-60 flex-col gap-2.5'}>
+                <div className={'flex h-16 flex-col items-center gap-1.5'}>
                   <span
                     className={
                       'text-center font-display font-bold text-muted-foreground text-xs uppercase'
                     }
                   >
-                    {round.phase.name}
+                    {round.name}
                   </span>
 
                   {pendingInRound.length > 0 && (
@@ -248,15 +290,27 @@ export const TournamentBracket = ({
                     </Button>
                   )}
                 </div>
-                <div className={'flex flex-1 flex-col justify-around gap-5'}>
-                  {round.matches.map((match) => (
-                    <MatchCard
-                      key={match.id}
-                      match={match}
-                      isFinal={round.phase.name === 'Final'}
-                      cardRef={registerCardRef(roundIndex, match.id)}
-                      onRegisterGoals={onRegisterGoals}
-                    />
+
+                {/* Cada vaga cresce pelo seu peso (ver useTournamentBracket),
+                    então o card fica centralizado entre os dois que o
+                    alimentam na rodada anterior. Bye vira espaço vazio. */}
+                <div className={'flex flex-1 flex-col'}>
+                  {round.slots.map((slot, slotIndex) => (
+                    <div
+                      key={slot.key}
+                      className={cn(
+                        'flex basis-0 flex-col justify-center',
+                        slot.kind !== 'bye' && 'py-2.5',
+                      )}
+                      style={{ flexGrow: round.weights[slotIndex] }}
+                    >
+                      <BracketSlotCard
+                        slot={slot}
+                        isFinal={round.isFinal}
+                        cardRef={registerCardRef(roundIndex, slot.key)}
+                        onRegisterGoals={onRegisterGoals}
+                      />
+                    </div>
                   ))}
                 </div>
               </div>
@@ -265,14 +319,7 @@ export const TournamentBracket = ({
         </div>
       </div>
 
-      <SimulateMatchesDialog
-        open={!!dialogIds}
-        onOpenChange={(open) => !open && setDialogIds(null)}
-        matchIds={dialogIds ?? []}
-        matches={rounds.flatMap((round) => round.matches)}
-        isPending={isSimulating}
-        onConfirm={handleConfirmSimulate}
-      />
+      {simulateDialog}
     </div>
   );
 };

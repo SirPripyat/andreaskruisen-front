@@ -41,14 +41,12 @@ const findRosterPlayers = (
 };
 
 type UseCpuTransferWizardParams = {
-  open: boolean;
   initialIncomingTeamId?: string;
   initialOutgoingPlayerId?: string;
   initialIncomingPlayerId?: string;
 };
 
 export const useCpuTransferWizard = ({
-  open,
   initialIncomingTeamId,
   initialOutgoingPlayerId,
   initialIncomingPlayerId,
@@ -59,18 +57,14 @@ export const useCpuTransferWizard = ({
   const [isDone, setIsDone] = useState(false);
 
   const { data: me } = useMe();
-  const { data: myTeam } = useClub(me?.teamId ?? undefined, open);
-  const { data: preselectedIncomingTeam } = useClub(
-    initialIncomingTeamId,
-    open,
-  );
+  const { data: myTeam } = useClub(me?.teamId ?? undefined);
+  const { data: preselectedIncomingTeam } = useClub(initialIncomingTeamId);
 
   const { mutateAsync, isPending: isCreating } = useCreateTransfer();
 
   const {
     control,
     handleSubmit,
-    reset,
     setValue,
     trigger,
     formState: { errors },
@@ -90,7 +84,6 @@ export const useCpuTransferWizard = ({
     goToStep,
     goBack,
     goNext,
-    resetSteps,
     isFirstStep,
     isLastStep,
   } = useStepNavigation(CPU_STEPS, (step) => trigger(STEP_FIELDS[step]));
@@ -99,45 +92,36 @@ export const useCpuTransferWizard = ({
   const isOutgoingLocked = Boolean(initialOutgoingPlayerId);
 
   useEffect(() => {
-    if (!open || !preselectedIncomingTeam) return;
+    if (!preselectedIncomingTeam) return;
     setIncomingTeam(preselectedIncomingTeam);
     setValue(
       'incomingPlayerIds',
       initialIncomingPlayerId ? [initialIncomingPlayerId] : [],
     );
-  }, [open, preselectedIncomingTeam, initialIncomingPlayerId, setValue]);
+  }, [preselectedIncomingTeam, initialIncomingPlayerId, setValue]);
 
   useEffect(() => {
-    if (!open) return;
     setValue(
       'outgoingPlayerIds',
       initialOutgoingPlayerId ? [initialOutgoingPlayerId] : [],
     );
-  }, [open, initialOutgoingPlayerId, setValue]);
+  }, [initialOutgoingPlayerId, setValue]);
 
   // Solicitante é sempre o próprio usuário logado no wizard mobile — a
   // reatribuição pra outro usuário é recurso de admin, só no desktop (ver
   // CpuTransferForm).
   useEffect(() => {
-    if (!open || !me) return;
+    if (!me) return;
     setValue('requestedByUserId', me.id);
-  }, [open, me, setValue]);
+  }, [me, setValue]);
 
   // Time e jogador de entrada já vêm prontos de fora (ver NegotiateButton)
   // — pula o passo 1 assim que o time pré-preenchido fica resolvido.
   useEffect(() => {
-    if (!open || !isIncomingLocked || currentStep !== 'incoming') return;
+    if (!isIncomingLocked || currentStep !== 'incoming') return;
     if (!incomingTeam) return;
     goNext();
-  }, [open, isIncomingLocked, currentStep, incomingTeam, goNext]);
-
-  useEffect(() => {
-    if (open) return;
-    reset();
-    setIncomingTeam(null);
-    setIsDone(false);
-    resetSteps();
-  }, [open, reset, resetSteps]);
+  }, [isIncomingLocked, currentStep, incomingTeam, goNext]);
 
   const outgoingPlayerIds = useWatch({ control, name: 'outgoingPlayerIds' });
   const incomingPlayerIds = useWatch({ control, name: 'incomingPlayerIds' });
@@ -145,10 +129,9 @@ export const useCpuTransferWizard = ({
 
   const { data: myRoster, isPending: isMyRosterPending } = useRoster(
     myTeam?.id,
-    open,
   );
   const { data: incomingRoster, isPending: isIncomingRosterPending } =
-    useRoster(incomingTeam?.id, open);
+    useRoster(incomingTeam?.id);
 
   const outgoingPlayers = findRosterPlayers(myRoster, outgoingPlayerIds);
   const incomingPlayers = findRosterPlayers(incomingRoster, incomingPlayerIds);
@@ -166,7 +149,7 @@ export const useCpuTransferWizard = ({
     outgoingPlayerIds,
     incomingPlayerIds,
     useCoupon,
-    open && canQuote,
+    canQuote,
   );
 
   const selectIncomingTeam = (team: TeamWithRatings | null) => {

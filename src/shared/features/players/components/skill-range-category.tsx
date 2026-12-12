@@ -6,7 +6,7 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui';
 import type { SkillRatingField } from '@/features/admin/players';
-import { cn } from '@/lib';
+import { cn, RATING_FILTER_MAX, RATING_FILTER_MIN } from '@/lib';
 import type { SkillDraftFields } from './draft-filters';
 import { RangeInputRow } from './range-input-row';
 
@@ -68,6 +68,8 @@ export const SkillRangeCategory = ({
               maxValue={values[`${field.key}Max`] ?? ''}
               onMinChange={(value) => onFieldChange(`${field.key}Min`, value)}
               onMaxChange={(value) => onFieldChange(`${field.key}Max`, value)}
+              min={RATING_FILTER_MIN}
+              max={RATING_FILTER_MAX}
               zones
               className={cn(
                 isGeneralField(field.label) &&

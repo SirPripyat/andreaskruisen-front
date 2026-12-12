@@ -1,90 +1,125 @@
-import { ArrowLeftRightIcon, ChevronRightIcon } from 'lucide-react';
+import { ArrowRightIcon } from 'lucide-react';
 import { Link } from 'react-router';
-import { Card, Skeleton } from '@/components/ui';
-import type { NegotiationWindowStatus } from '@/features/admin/negotiation-window';
-import { formatShortDate } from '@/lib';
-import type { Transfer } from '@/shared/features/transfers';
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Card,
+  Skeleton,
+} from '@/components/ui';
+import { cn, getInitials } from '@/lib';
+import type { TransferPlayer } from '@/shared/features/transfers';
+import type { DashboardMarket } from '../types';
 
 type DashboardMarketCardProps = {
-  teamId: string | undefined;
-  transfers: Transfer[];
-  windowStatus: NegotiationWindowStatus | undefined;
+  transfers?: DashboardMarket;
   isPending: boolean;
 };
 
+type DashboardTransfer = DashboardMarket['latestTransfers'][number];
+
+type TransferTeam = DashboardTransfer['fromTeam'];
+
+type PlayerMovement = {
+  key: string;
+  player: TransferPlayer;
+  from: TransferTeam;
+  to: TransferTeam;
+};
+
+const CARD_CLASS = 'gap-2 rounded-2xl p-5 md:gap-3 md:p-6';
+
+// Uma linha por jogador: outgoingPlayers vão de fromTeam para toTeam,
+// incomingPlayers fazem o caminho inverso.
+const toPlayerMovements = (transfers: DashboardTransfer[]): PlayerMovement[] =>
+  transfers.flatMap((transfer) => [
+    ...transfer.outgoingPlayers.map((player) => ({
+      key: `${transfer.transferId}-${player.id}`,
+      player,
+      from: transfer.fromTeam,
+      to: transfer.toTeam,
+    })),
+    ...transfer.incomingPlayers.map((player) => ({
+      key: `${transfer.transferId}-${player.id}`,
+      player,
+      from: transfer.toTeam,
+      to: transfer.fromTeam,
+    })),
+  ]);
+
 export const DashboardMarketCard = ({
-  teamId,
   transfers,
-  windowStatus,
   isPending,
 }: DashboardMarketCardProps) => {
-  if (isPending) {
+  if (isPending || !transfers) {
     return (
-      <Card className={'col-span-2 gap-4 p-4'}>
-        <Skeleton className={'h-6 w-32'} />
-        <Skeleton className={'h-14 w-full'} />
+      <Card className={CARD_CLASS}>
+        <Skeleton className={'h-5 w-24'} />
+        <Skeleton className={'h-12 w-full'} />
+        <Skeleton className={'h-12 w-full'} />
       </Card>
     );
   }
 
-  const myTransfers = transfers
-    .filter(
-      (transfer) =>
-        transfer.fromTeam.id === teamId || transfer.toTeam.id === teamId,
-    )
-    .slice(0, 2);
+  const movements = toPlayerMovements(transfers.latestTransfers);
 
   return (
-    <Card className={'col-span-2 gap-4 p-4'}>
-      <div className={'flex items-start justify-between gap-2'}>
-        <div className={'flex items-center gap-2 font-semibold text-sm'}>
-          <ArrowLeftRightIcon className={'size-4 text-accent'} />
-          Mercado
-        </div>
-        <span
-          className={`shrink-0 rounded-full px-2.5 py-0.5 font-semibold text-xs ${
-            windowStatus?.open
-              ? 'bg-success-surface text-success'
-              : 'bg-muted text-muted-foreground'
-          }`}
+    <Card className={CARD_CLASS}>
+      <div className={'flex items-center justify-between gap-2'}>
+        <h2 className={'font-semibold text-sm'}>{'Mercado'}</h2>
+        <Link
+          to={'/transfers'}
+          className={'font-semibold text-accent text-[13px] hover:underline'}
         >
-          {windowStatus?.open ? 'Janela aberta' : 'Janela fechada'}
-        </span>
+          {'Ver tudo'}
+        </Link>
       </div>
 
-      {myTransfers.length === 0 ? (
+      {movements.length === 0 ? (
         <p className={'text-muted-foreground text-sm'}>
-          Nenhuma troca de mercado envolvendo seu time ainda.
+          {'Nenhuma transferência ainda.'}
         </p>
       ) : (
-        <div className={'flex flex-col'}>
-          {myTransfers.map((transfer, index) => (
-            <div
-              key={`${transfer.transferId}-${transfer.player.id}`}
-              className={`flex items-center justify-between gap-2 py-2 text-sm ${index > 0 ? 'border-t' : ''}`}
+        <ul className={'flex flex-col'}>
+          {movements.map(({ key, player, from, to }, index) => (
+            <li
+              key={key}
+              className={cn(
+                'flex items-center gap-3 py-2.5',
+                index > 0 && 'border-t',
+              )}
             >
-              <span className={'min-w-0 truncate'}>
-                {`${transfer.player.name} · ${transfer.fromTeam.name} → ${transfer.toTeam.name}`}
-              </span>
-              <span
-                className={'shrink-0 font-mono text-muted-foreground text-xs'}
+              <Avatar size={'lg'}>
+                <AvatarImage src={player.photoUrl} alt={player.name} />
+                <AvatarFallback className={'font-bold text-xs'}>
+                  {getInitials(player.name)}
+                </AvatarFallback>
+              </Avatar>
+              <div
+                className={
+                  'flex min-w-0 flex-1 flex-col md:flex-row md:items-center md:gap-3'
+                }
               >
-                {formatShortDate(transfer.date)}
-              </span>
-            </div>
+                <span className={'truncate font-semibold text-sm md:flex-1'}>
+                  {player.name}
+                </span>
+                <span
+                  className={
+                    'flex min-w-0 items-center gap-1.5 text-muted-foreground text-xs'
+                  }
+                >
+                  <span className={'truncate'}>{from.name}</span>
+                  <ArrowRightIcon
+                    className={'size-3.5 shrink-0 text-accent'}
+                    aria-label={'para'}
+                  />
+                  <b className={'truncate text-foreground'}>{to.name}</b>
+                </span>
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-
-      <Link
-        to={'/transfers'}
-        className={
-          'mt-auto flex items-center justify-between gap-2 border-t pt-3 font-semibold text-accent text-xs hover:underline'
-        }
-      >
-        Ver mercado
-        <ChevronRightIcon className={'size-3.5'} />
-      </Link>
     </Card>
   );
 };

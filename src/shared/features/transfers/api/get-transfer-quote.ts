@@ -1,7 +1,7 @@
-import { api } from '@/lib';
-import type { TransferQuote, TransferQuoteQuery } from '../types';
+import { api, parseResponse } from '@/lib';
+import { type TransferQuoteQuery, transferQuoteSchema } from '../types';
 
 export const getTransferQuote = (query: TransferQuoteQuery) =>
   api
-    .get<TransferQuote>('/transfers/quote', { params: query })
-    .then((res) => res.data);
+    .get('/transfers/quote', { params: query })
+    .then(parseResponse(transferQuoteSchema));

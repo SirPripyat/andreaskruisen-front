@@ -1,6 +1,7 @@
 export type NegotiationWindow = {
   id: string;
   seasonId: string;
+  sequence: number;
   feeEnabled: boolean;
   openedAt: string;
   openedBy: { id: string; name: string };
