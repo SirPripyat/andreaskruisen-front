@@ -151,116 +151,149 @@ const buildGenericSlots = (outfield: RosterPlayer[]): PitchSlot[] => {
   });
 };
 
+const squaredDistance = (a: FormationSlot, b: FormationSlot): number =>
+  (a.line - b.line) ** 2 + (a.column - b.column) ** 2;
+
+const countBits = (mask: number): number => {
+  let count = 0;
+  for (let rest = mask; rest > 0; rest >>= 1) count += rest & 1;
+  return count;
+};
+
+// Casamento de custo total mínimo entre as linhas e as colunas de `cost`:
+// cada linha recebe no máximo uma coluna distinta e o lado menor é casado por
+// inteiro. Retorna, por linha, o índice da coluna escolhida (ou -1).
+//
+// Precisa ser ótimo no total, não guloso: escolher sempre o par mais próximo
+// que sobrou faz uma posição "quase certa" roubar o slot de outra que só
+// cabe ali — ex: no 4-3-3 conservador o slot central recuado (line 0.55)
+// fica mais perto da âncora do MC (0.6) que da do VOL (0.4), o MC pega ele e
+// o VOL vai parar num slot lateral de MC. Resolvido por DP em bitmask sobre
+// as colunas — com no máximo 10 slots de linha são ~1k estados, trivial.
+const solveAssignment = (cost: number[][]): number[] => {
+  const rows = cost.length;
+  const cols = rows > 0 ? cost[0].length : 0;
+
+  if (rows > cols) {
+    const transposed = Array.from({ length: cols }, (_, col) =>
+      cost.map((row) => row[col]),
+    );
+    const rowToCol = new Array<number>(rows).fill(-1);
+    solveAssignment(transposed).forEach((row, col) => {
+      if (row >= 0) rowToCol[row] = col;
+    });
+    return rowToCol;
+  }
+
+  const stateCount = 1 << cols;
+  const best = new Array<number>(stateCount).fill(Number.POSITIVE_INFINITY);
+  const previous = new Array<{ mask: number; col: number } | undefined>(
+    stateCount,
+  );
+  best[0] = 0;
+
+  let finalMask = 0;
+  let finalCost = Number.POSITIVE_INFINITY;
+
+  // Cada máscara com k bits = as k primeiras linhas já casadas com essas
+  // colunas; toda transição só acende bits, então a ordem crescente basta.
+  for (let mask = 0; mask < stateCount; mask++) {
+    if (best[mask] === Number.POSITIVE_INFINITY) continue;
+
+    const row = countBits(mask);
+    if (row === rows) {
+      if (best[mask] < finalCost) {
+        finalCost = best[mask];
+        finalMask = mask;
+      }
+      continue;
+    }
+
+    for (let col = 0; col < cols; col++) {
+      if (mask & (1 << col)) continue;
+      const next = mask | (1 << col);
+      const value = best[mask] + cost[row][col];
+      if (value < best[next]) {
+        best[next] = value;
+        previous[next] = { mask, col };
+      }
+    }
+  }
+
+  const rowToCol = new Array<number>(rows).fill(-1);
+  let mask = finalMask;
+  for (let row = rows - 1; row >= 0; row--) {
+    const step = previous[mask];
+    if (!step) break;
+    rowToCol[row] = step.col;
+    mask = step.mask;
+  }
+  return rowToCol;
+};
+
 // Rotula cada slot geométrico da formação (FORMATION_LAYOUTS) com a posição
 // que ele representa, usando o conjunto de posições verificado do backend
-// (FORMATION_SLOT_TEMPLATES) — mesmo casamento global de matchToFormationLayout,
+// (FORMATION_SLOT_TEMPLATES) — mesmo casamento de matchToFormationLayout,
 // só que no sentido posição -> slot em vez de titular -> slot. É o que
 // permite rotular/segmentar um slot mesmo vazio (sem titular ali) e saber
 // pra qual posição mandar o PATCH ao soltar alguém nele.
-//
-// Importante: a cada passo escolhe o par (slot, posição) mais próximo entre
-// TODOS os que sobraram, não só o mais próximo pra cada slot na ordem do
-// array — um greedy "em ordem" deixa um slot roubar a posição certa de outro
-// slot que viria depois (ex: posições repetidas como VOL/VOL, ou um slot
-// lateral avançado competindo com um slot central avançado pela mesma
-// posição), sobrando posição errada pro slot que ficou por último.
 const assignSlotPositions = (
   formation: Formation,
   template: FormationSlot[],
 ): PositionCode[] => {
-  const remainingPositions = (FORMATION_SLOT_TEMPLATES[formation] ?? [])
-    .filter((position) => position !== 'GOL')
-    .map((position) => ({ position, anchor: anchorForPosition(position) }));
-  const remainingSlots = template.map((slot, index) => ({ slot, index }));
+  const positions = (FORMATION_SLOT_TEMPLATES[formation] ?? []).filter(
+    (position) => position !== 'GOL',
+  );
+  const anchors = positions.map(anchorForPosition);
 
-  const assigned = new Map<number, PositionCode>();
+  const slotToPosition = solveAssignment(
+    template.map((slot) =>
+      anchors.map((anchor) => squaredDistance(anchor, slot)),
+    ),
+  );
 
-  while (remainingSlots.length > 0 && remainingPositions.length > 0) {
-    let bestSlot = 0;
-    let bestPosition = 0;
-    let bestDistance = Number.POSITIVE_INFINITY;
-
-    remainingSlots.forEach((slotEntry, slotIndex) => {
-      remainingPositions.forEach((positionEntry, positionIndex) => {
-        const distance =
-          (positionEntry.anchor.line - slotEntry.slot.line) ** 2 +
-          (positionEntry.anchor.column - slotEntry.slot.column) ** 2;
-        if (distance < bestDistance) {
-          bestDistance = distance;
-          bestSlot = slotIndex;
-          bestPosition = positionIndex;
-        }
-      });
-    });
-
-    assigned.set(
-      remainingSlots[bestSlot].index,
-      remainingPositions[bestPosition].position,
-    );
-    remainingSlots.splice(bestSlot, 1);
-    remainingPositions.splice(bestPosition, 1);
-  }
-
-  return template.map((_, index) => assigned.get(index) ?? 'MC');
+  return slotToPosition.map((positionIndex) =>
+    positionIndex >= 0 ? positions[positionIndex] : 'MC',
+  );
 };
 
-// Encaixa cada titular de linha no slot livre mais próximo da sua posição
-// natural dentro do layout da formação. A cada passo escolhe o par
-// (titular, slot) mais próximo entre TODOS os que sobraram — não o slot mais
-// próximo de cada titular na ordem do array (ver assignSlotPositions): um
-// greedy "em ordem" deixa o primeiro titular roubar o slot certo de outro
-// que viria depois (ex: dois titulares na mesma posição, ou um titular de
-// lateral competindo com um de ponta avançada pelo mesmo canto), fazendo o
-// cartão de um jogador aparecer no lugar geométrico de outra posição no
-// campo. O que sobra (formação pede mais slots do que a quantidade de
-// titulares de linha) vira slot vazio, nunca é descartado.
+// Encaixa cada titular de linha num slot do layout da formação, minimizando
+// a distância total entre a posição natural de cada titular e a posição do
+// slot (ver solveAssignment — guloso aqui faria o cartão de um jogador
+// aparecer no lugar geométrico de outra posição). O que sobra (formação pede
+// mais slots do que a quantidade de titulares de linha) vira slot vazio,
+// nunca é descartado.
 const matchToFormationLayout = (
   outfield: RosterPlayer[],
   template: FormationSlot[],
   slotPositions: PositionCode[],
 ): PitchSlot[] => {
-  const remainingSlots = template.map((slot, index) => {
+  const slots = template.map((slot, index) => {
     const position = slotPositions[index];
     return { slot, position, anchor: anchorForPosition(position) };
   });
-  const remainingPlayers = outfield.map((player, index) => ({
-    player,
-    hint: naturalSlot(player),
-    index,
-  }));
+
+  const playerToSlot = solveAssignment(
+    outfield.map((player) => {
+      const hint = naturalSlot(player);
+      return slots.map(({ anchor }) => squaredDistance(anchor, hint));
+    }),
+  );
 
   const placements = new Map<
     number,
     { position: PositionCode } & FormationSlot
   >();
-
-  while (remainingPlayers.length > 0 && remainingSlots.length > 0) {
-    let bestPlayer = 0;
-    let bestSlot = 0;
-    let bestDistance = Number.POSITIVE_INFINITY;
-
-    remainingPlayers.forEach((playerEntry, playerIndex) => {
-      remainingSlots.forEach((slotEntry, slotIndex) => {
-        const distance =
-          (slotEntry.anchor.line - playerEntry.hint.line) ** 2 +
-          (slotEntry.anchor.column - playerEntry.hint.column) ** 2;
-        if (distance < bestDistance) {
-          bestDistance = distance;
-          bestPlayer = playerIndex;
-          bestSlot = slotIndex;
-        }
-      });
+  playerToSlot.forEach((slotIndex, playerIndex) => {
+    if (slotIndex < 0) return;
+    placements.set(playerIndex, {
+      position: slots[slotIndex].position,
+      ...slots[slotIndex].slot,
     });
+  });
 
-    const playerEntry = remainingPlayers[bestPlayer];
-    const slotEntry = remainingSlots[bestSlot];
-    placements.set(playerEntry.index, {
-      position: slotEntry.position,
-      ...slotEntry.slot,
-    });
-    remainingPlayers.splice(bestPlayer, 1);
-    remainingSlots.splice(bestSlot, 1);
-  }
+  const usedSlots = new Set(playerToSlot);
+  const remainingSlots = slots.filter((_, index) => !usedSlots.has(index));
 
   // Elenco com titulares a mais pra formação (bug de dados — ex: 2 titulares
   // na mesma posição numa formação com 1 slot só) estoura o template: quem
