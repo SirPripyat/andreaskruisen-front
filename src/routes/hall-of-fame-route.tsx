@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { useIsMobile } from '@/hooks';
 
 const DesktopHallOfFameScreen = lazy(() =>
-  import('@/features/season/tournaments').then((module) => ({
+  import('@/apps/desktop/features/hall-of-fame').then((module) => ({
     default: module.HallOfFameScreen,
   })),
 );

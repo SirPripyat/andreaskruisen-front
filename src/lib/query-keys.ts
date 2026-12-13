@@ -160,5 +160,9 @@ export const queryKeys = {
       ['tournament', tournamentId, 'top-scorers'] as const,
     hallOfFame: (format: TournamentFormat) =>
       ['tournaments', 'hall-of-fame', format] as const,
+    hallOfFameSection: (
+      format: TournamentFormat,
+      section: 'champions' | 'titles' | 'players' | 'records' | 'campaigns',
+    ) => ['tournaments', 'hall-of-fame', format, section] as const,
   },
 } as const;

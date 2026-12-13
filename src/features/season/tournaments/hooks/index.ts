@@ -8,6 +8,7 @@ export * from './use-fill-remaining-teams';
 export * from './use-finish-tournament';
 export * from './use-goal-leaders-list';
 export * from './use-hall-of-fame';
+export * from './use-hall-of-fame-sections';
 export * from './use-league-progress';
 export * from './use-match-bulk-selection';
 export * from './use-match-detail';

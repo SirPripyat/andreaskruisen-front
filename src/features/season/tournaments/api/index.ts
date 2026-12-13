@@ -5,6 +5,7 @@ export * from './draw-tournament-teams';
 export * from './finish-tournament';
 export * from './format-rules';
 export * from './get-hall-of-fame';
+export * from './get-hall-of-fame-sections';
 export * from './get-match-detail';
 export * from './get-tournament';
 export * from './get-tournament-fixtures';

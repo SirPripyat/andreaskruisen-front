@@ -1,12 +1,9 @@
-import {
-  getLeaderRanks,
-  LeaderAvatar,
-  SectionTitle,
-} from '@/apps/mobile/components';
+import { LeaderAvatar, SectionTitle } from '@/apps/mobile/components';
 import { Skeleton } from '@/components/ui';
 import { useMe } from '@/features/auth';
 import {
   type GoalLeader,
+  getLeaderRanks,
   LeadersList,
   type Tournament,
   useGoalLeadersList,

@@ -5,6 +5,7 @@ export * from './page-header';
 export * from './pagination-wrapper';
 export * from './search-input';
 export * from './stat-tile';
+export * from './status-badge';
 export * from './status-line';
 export * from './stepper';
 export * from './team-cell';

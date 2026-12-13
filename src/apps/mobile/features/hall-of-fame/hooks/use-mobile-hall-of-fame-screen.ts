@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { getLeaderRanks } from '@/apps/mobile/components';
 import { useMe } from '@/features/auth';
 import {
   ALL_TEAMS,
+  getLeaderRanks,
   TOURNAMENT_FORMATS,
   type TournamentFormat,
   useGoalLeadersList,

@@ -1,4 +1,4 @@
-import type { GoalLeader } from '@/features/season/tournaments';
+import type { GoalLeader } from '../types';
 
 // Posição com empate: quem tem a mesma contagem divide a colocação.
 export const getLeaderRanks = (leaders: GoalLeader[]) => {
