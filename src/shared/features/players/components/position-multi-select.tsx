@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui';
 import { POSITION_CODES, type PositionCode } from '@/features/admin/players';
 import { cn, getPositionGroupClassName } from '@/lib';
 
@@ -24,7 +25,8 @@ export const PositionMultiSelect = ({
         const active = value.includes(code);
 
         return (
-          <button
+          <Button
+            variant={'unstyled'}
             key={code}
             type={'button'}
             onClick={() => toggle(code)}
@@ -36,7 +38,7 @@ export const PositionMultiSelect = ({
             )}
           >
             {code}
-          </button>
+          </Button>
         );
       })}
     </div>

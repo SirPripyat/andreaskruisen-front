@@ -7,6 +7,7 @@ import {
   PlayerPhoto,
 } from '@/apps/mobile/components';
 import type { SheetHandle } from '@/components/ui';
+import { Button } from '@/components/ui';
 import type { PlayerListItem, PlayerRating } from '@/features/admin/players';
 import { useAddFavorite, useRemoveFavorite } from '@/features/season/favorites';
 import {
@@ -45,7 +46,8 @@ const FavoriteRow = ({ player, onDone }: FavoriteRowProps) => {
   };
 
   return (
-    <button
+    <Button
+      variant={'unstyled'}
       type={'button'}
       aria-pressed={player.isFavorite}
       disabled={isAdding || isRemoving}
@@ -58,7 +60,7 @@ const FavoriteRow = ({ player, onDone }: FavoriteRowProps) => {
         )}
       />
       {player.isFavorite ? 'Remover dos favoritos' : 'Favoritar'}
-    </button>
+    </Button>
   );
 };
 
@@ -172,7 +174,7 @@ const PlayerActionsContent = ({
 
         <NegotiateButton
           playerId={player.id}
-          teamId={player.team.id}
+          team={player.team}
           fullWidth
           className={'h-12 rounded-xl font-bold text-[15px]'}
         />

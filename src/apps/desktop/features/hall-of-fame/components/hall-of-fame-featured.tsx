@@ -1,13 +1,13 @@
-import { ChevronRightIcon, ShieldIcon, TrophyIcon } from 'lucide-react';
-import { StatusBadge } from '@/components';
+import { ChevronRightIcon, TrophyIcon } from 'lucide-react';
+import { StatusBadge, TeamCrest } from '@/components';
 import type {
   HallOfFameCampaigns,
   HallOfFameChampionEdition,
   HallOfFameTeam,
   HallOfFameTitles,
   TitleCount,
-} from '@/features/season/tournaments';
-import { cn, formatDecimal } from '@/lib';
+} from '@/features/season/hall-of-fame';
+import { cn, formatDecimal, pluralize } from '@/lib';
 import {
   formatPenaltiesFor,
   formatScoreFor,
@@ -27,16 +27,16 @@ type HallOfFameFeaturedProps = {
   meId?: string;
 };
 
-const pluralize = (count: number, singular: string, plural: string) =>
-  `${count} ${count === 1 ? singular : plural}`;
+const countLabel = (count: number, singular: string, plural: string) =>
+  `${count} ${pluralize(count, singular, plural)}`;
 
 const describeMyTitles = (row: TitleCount, hasKnockout: boolean) => {
-  const titles = pluralize(row.titles, 'título', 'títulos');
-  const runnerUps = pluralize(row.runnerUps, 'vice', 'vices');
+  const titles = countLabel(row.titles, 'título', 'títulos');
+  const runnerUps = countLabel(row.runnerUps, 'vice', 'vices');
 
   if (!hasKnockout) return `${titles} e ${runnerUps}`;
 
-  return `${titles}, ${runnerUps} e ${pluralize(row.semifinals, 'semifinal', 'semifinais')}`;
+  return `${titles}, ${runnerUps} e ${countLabel(row.semifinals, 'semifinal', 'semifinais')}`;
 };
 
 // Lado do painel dourado: escudo grande num quadro escuro + nome + dono.
@@ -55,24 +55,12 @@ const ChampionSide = ({
       dimmed && 'opacity-70',
     )}
   >
-    <span
-      className={
-        'flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-black/15'
-      }
-    >
-      {side.team.crestUrl ? (
-        <img
-          src={side.team.crestUrl}
-          alt={side.team.name}
-          className={'size-full object-contain p-1.5'}
-          onError={(event) => {
-            event.currentTarget.style.visibility = 'hidden';
-          }}
-        />
-      ) : (
-        <ShieldIcon className={'size-6'} aria-hidden={true} />
-      )}
-    </span>
+    <TeamCrest
+      size={'xl'}
+      crestUrl={side.team.crestUrl}
+      name={side.team.name}
+      className={'rounded-xl bg-black/15 p-1.5 text-inherit'}
+    />
     <span
       className={
         'w-full truncate font-display font-extrabold text-[22px] uppercase leading-tight'

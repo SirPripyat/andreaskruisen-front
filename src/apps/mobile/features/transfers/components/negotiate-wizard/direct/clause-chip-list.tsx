@@ -94,22 +94,24 @@ export const ClauseChipList = ({
                 'flex items-center gap-1 rounded-full border py-1 pl-1 pr-1.5 text-muted-foreground text-xs'
               }
             >
-              <button
+              <Button
+                variant={'unstyled'}
                 type={'button'}
                 onClick={() => setEditingIndex(index)}
                 className={'flex items-center gap-1.5 px-1.5'}
               >
                 <TicketPercentIcon className={'size-3 text-info'} />
                 {describeClause(field, findPlayerName(field.playerId))}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant={'unstyled'}
                 type={'button'}
                 aria-label={'Remover cláusula'}
                 onClick={() => remove(index)}
                 className={'rounded-full p-0.5 hover:text-destructive'}
               >
                 <XIcon className={'size-3'} />
-              </button>
+              </Button>
             </div>
           ))}
         </div>

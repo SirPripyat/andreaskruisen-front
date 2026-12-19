@@ -1,5 +1,6 @@
 import { cn } from 'cn';
 import { OverallRatingBadge, TeamCell } from '@/components';
+import { Button } from '@/components/ui';
 import type { TeamWithRatings } from '@/features/admin/teams';
 import { TeamAlreadyPicked } from './team-already-picked';
 
@@ -17,7 +18,8 @@ export const SeasonTeamPickerTeams = ({
   const isTaken = excludeTeamIds.has(team.id);
 
   return (
-    <button
+    <Button
+      variant={'unstyled'}
       key={team.id}
       type={'button'}
       disabled={isTaken}
@@ -32,6 +34,6 @@ export const SeasonTeamPickerTeams = ({
       <OverallRatingBadge rating={team.averageOverallRating} />
 
       {isTaken && <TeamAlreadyPicked />}
-    </button>
+    </Button>
   );
 };

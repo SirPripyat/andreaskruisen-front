@@ -2,12 +2,16 @@ import { HandshakeIcon } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { Button } from '@/components/ui';
 import { useSelectedSeason } from '@/features/admin/seasons';
+import type { SeasonTeam } from '@/features/admin/teams';
 import { useMe } from '@/features/auth';
-import { useSeasonSquads } from '@/features/season/squads';
 import { useIsMobile } from '@/hooks';
 import { cn } from '@/lib';
-import { NegotiateDrawer } from '@/shared/features/transfers';
 
+const DesktopNegotiateDrawer = lazy(() =>
+  import('@/apps/desktop/features/transfers').then((module) => ({
+    default: module.NegotiateDrawer,
+  })),
+);
 const MobileDirectNegotiationWizard = lazy(() =>
   import('@/apps/mobile/features/transfers').then((module) => ({
     default: module.DirectNegotiationWizard,
@@ -21,7 +25,7 @@ const MobileCpuTransferWizard = lazy(() =>
 
 type NegotiateButtonProps = {
   playerId: string;
-  teamId: string;
+  team: SeasonTeam;
   compact?: boolean;
   fullWidth?: boolean;
   className?: string;
@@ -29,22 +33,20 @@ type NegotiateButtonProps = {
 
 export const NegotiateButton = ({
   playerId,
-  teamId,
+  team,
   compact = false,
   fullWidth = false,
   className,
 }: NegotiateButtonProps) => {
   const { selectedSeason } = useSelectedSeason();
   const { data: me } = useMe();
-  const { data: squads } = useSeasonSquads();
   const isMobile = useIsMobile();
 
-  const isMyTeam = me?.teamId === teamId;
-  // Time sem Squad na temporada é CPU — negociação direta com ele sempre
+  const isMyTeam = Boolean(me) && team.owner?.id === me?.id;
+  // Time sem dono na temporada é CPU — negociação direta com ele sempre
   // 404a (ver ProposeNegotiationUseCase), então o botão já abre no modo de
   // troca instantânea.
-  const isCounterpartCpu =
-    !isMyTeam && !squads?.some((squad) => squad.team.id === teamId);
+  const isCounterpartCpu = !team.owner;
 
   const trigger = compact ? (
     <Button
@@ -72,7 +74,7 @@ export const NegotiateButton = ({
         {isCounterpartCpu ? (
           <MobileCpuTransferWizard
             seasonId={selectedSeason?.id}
-            incomingTeamId={isMyTeam ? undefined : teamId}
+            incomingTeamId={isMyTeam ? undefined : team.id}
             outgoingPlayerId={isMyTeam ? playerId : undefined}
             incomingPlayerId={isMyTeam ? undefined : playerId}
             trigger={trigger}
@@ -80,7 +82,7 @@ export const NegotiateButton = ({
         ) : (
           <MobileDirectNegotiationWizard
             seasonId={selectedSeason?.id}
-            targetTeamId={isMyTeam ? undefined : teamId}
+            targetTeamId={isMyTeam ? undefined : team.id}
             outgoingPlayerId={isMyTeam ? playerId : undefined}
             incomingPlayerId={isMyTeam ? undefined : playerId}
             trigger={trigger}
@@ -91,13 +93,15 @@ export const NegotiateButton = ({
   }
 
   return (
-    <NegotiateDrawer
-      seasonId={selectedSeason?.id}
-      initialMode={isCounterpartCpu ? 'cpu' : 'direct'}
-      myPlayerId={isMyTeam ? playerId : undefined}
-      counterpartTeamId={isMyTeam ? undefined : teamId}
-      counterpartPlayerId={isMyTeam ? undefined : playerId}
-      trigger={trigger}
-    />
+    <Suspense fallback={null}>
+      <DesktopNegotiateDrawer
+        seasonId={selectedSeason?.id}
+        initialMode={isCounterpartCpu ? 'cpu' : 'direct'}
+        myPlayerId={isMyTeam ? playerId : undefined}
+        counterpartTeamId={isMyTeam ? undefined : team.id}
+        counterpartPlayerId={isMyTeam ? undefined : playerId}
+        trigger={trigger}
+      />
+    </Suspense>
   );
 };

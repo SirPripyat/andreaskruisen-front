@@ -1,9 +1,15 @@
 import { useNavigate } from 'react-router';
-import { useHeaderAction } from '@/apps/mobile/components';
-import { FilterChips } from '@/components';
-import { createSheetHandle, Skeleton } from '@/components/ui';
+import {
+  createSheetHandle,
+  Skeleton,
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTab,
+} from '@/components/ui';
 import type { Tournament } from '@/features/season/tournaments';
 import { getErrorMessage } from '@/lib';
+import { useHeaderAction } from '@/shared/layout';
 import {
   AssistsTab,
   FixturesTab,
@@ -74,30 +80,41 @@ export const TournamentDetailScreen = () => {
         onRegisterGoals={openRegisterGoals}
       />
 
-      <FilterChips
-        size={'lg'}
-        ariaLabel={'Seções do torneio'}
-        value={activeTab}
-        onChange={setTab}
-        options={tabs}
-        className={'-mx-4 px-4'}
-      />
+      <Tabs value={activeTab} onValueChange={setTab} className={'contents'}>
+        <TabsList
+          variant={'chips'}
+          aria-label={'Seções do torneio'}
+          className={'-mx-4 px-4'}
+        >
+          {tabs.map((option) => (
+            <TabsTab key={option.value} value={option.value}>
+              {option.label}
+            </TabsTab>
+          ))}
+        </TabsList>
 
-      {activeTab === 'groups' && <StandingsTab tournament={tournament} />}
-      {activeTab === 'knockout' && (
-        <KnockoutTab
-          tournament={tournament}
-          onRegisterGoals={openRegisterGoals}
-        />
-      )}
-      {activeTab === 'matches' && (
-        <FixturesTab
-          tournament={tournament}
-          onRegisterGoals={openRegisterGoals}
-        />
-      )}
-      {activeTab === 'scorers' && <ScorersTab tournament={tournament} />}
-      {activeTab === 'assists' && <AssistsTab tournament={tournament} />}
+        <TabsPanel value={'groups'}>
+          <StandingsTab tournament={tournament} />
+        </TabsPanel>
+        <TabsPanel value={'knockout'}>
+          <KnockoutTab
+            tournament={tournament}
+            onRegisterGoals={openRegisterGoals}
+          />
+        </TabsPanel>
+        <TabsPanel value={'matches'}>
+          <FixturesTab
+            tournament={tournament}
+            onRegisterGoals={openRegisterGoals}
+          />
+        </TabsPanel>
+        <TabsPanel value={'scorers'}>
+          <ScorersTab tournament={tournament} />
+        </TabsPanel>
+        <TabsPanel value={'assists'}>
+          <AssistsTab tournament={tournament} />
+        </TabsPanel>
+      </Tabs>
 
       <RegisterMatchGoalsSheet
         key={registerGoalsMatchId}

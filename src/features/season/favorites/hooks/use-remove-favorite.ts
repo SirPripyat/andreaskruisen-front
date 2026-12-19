@@ -9,7 +9,6 @@ export const useRemoveFavorite = () => {
     mutationFn: removeFavorite,
     meta: { errorMessage: 'Não foi possível remover o jogador dos favoritos.' },
     onSuccess: (_data, playerId) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.favorites });
       queryClient.invalidateQueries({ queryKey: queryKeys.seasonPlayers.all });
       queryClient.invalidateQueries({
         queryKey: queryKeys.seasonPlayers.detail(playerId),

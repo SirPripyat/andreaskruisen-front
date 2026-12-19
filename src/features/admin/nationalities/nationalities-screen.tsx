@@ -9,7 +9,7 @@ import {
   DataTableColumnHeader,
   DataTablePagination,
 } from '@/components/ui';
-import { formatNumber } from '@/lib';
+import { formatNumber, pluralize } from '@/lib';
 import { NationalityFlagCell, NationalityRowActions } from './components';
 import { useNationalitiesScreen } from './hooks';
 import type { Nationality } from './types';
@@ -78,8 +78,8 @@ export const NationalitiesScreen = () => {
         />
         {data && (
           <span className={'text-muted-foreground text-sm'}>
-            {formatNumber(data.total)} nacionalidade
-            {data.total === 1 ? '' : 's'}
+            {formatNumber(data.total)}{' '}
+            {pluralize(data.total, 'nacionalidade', 'nacionalidades')}
           </span>
         )}
       </div>

@@ -3,11 +3,13 @@ import {
   BottomSheet,
   BottomSheetBody,
   BottomSheetHeader,
-  TeamCrest,
 } from '@/apps/mobile/components';
+import { TeamCrest } from '@/components';
 import type { SheetHandle } from '@/components/ui';
-import { ALL_TEAMS, type TeamSummary } from '@/features/season/tournaments';
+import { Button } from '@/components/ui';
+import type { TeamSummary } from '@/features/season/tournaments';
 import { cn } from '@/lib';
+import { ALL_TEAMS } from '@/shared/features/tournaments';
 
 type TeamOptionButtonProps = {
   team?: TeamSummary;
@@ -20,7 +22,8 @@ const TeamOptionButton = ({
   isSelected,
   onClick,
 }: TeamOptionButtonProps) => (
-  <button
+  <Button
+    variant={'unstyled'}
     type={'button'}
     aria-pressed={isSelected}
     onClick={onClick}
@@ -36,7 +39,7 @@ const TeamOptionButton = ({
     {isSelected && (
       <CheckIcon aria-hidden={true} className={'size-4.5 text-accent'} />
     )}
-  </button>
+  </Button>
 );
 
 type TeamFilterSheetProps = {

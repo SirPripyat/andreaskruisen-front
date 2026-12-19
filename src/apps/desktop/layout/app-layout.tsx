@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import { Outlet } from 'react-router';
-import { Header } from '@/components';
-import { SidebarInset, SidebarProvider } from '@/components/ui';
-import { cn } from '@/lib';
+import { type UIEvent, useState } from 'react';
+import { SidebarInset, SidebarProvider } from '@/components';
 import { useSidebarStore, useUserStore } from '@/stores';
-import { AppSidebar } from './app-sidebar';
+import { DesktopWrapper } from './desktop-wrapper';
+import { AppSidebar } from './sidebar';
+
+const COMPACT_SCROLL_THRESHOLD = 8;
 
 export const AppLayout = () => {
   const { user } = useUserStore();
@@ -13,30 +13,18 @@ export const AppLayout = () => {
 
   if (!user) return null;
 
-  const handleScroll = (event: React.UIEvent<HTMLDivElement>) =>
-    setIsScrolled(event.currentTarget.scrollTop > 8);
+  const handleScroll = (event: UIEvent<HTMLDivElement>) =>
+    setIsScrolled(event.currentTarget.scrollTop > COMPACT_SCROLL_THRESHOLD);
 
   return (
-    <SidebarProvider open={open} onOpenChange={setOpen} className="h-svh">
+    <SidebarProvider open={open} onOpenChange={setOpen} className={'h-svh'}>
       <AppSidebar user={user} />
-      <SidebarInset className="min-h-0 overflow-hidden bg-card">
-        <div
-          className={cn(
-            'shrink-0 border-b px-4 pt-3 pb-2 transition-[padding] duration-200',
-            isScrolled && 'pt-1.5 pb-1',
-          )}
-        >
-          <Header user={user} isCompact={isScrolled} />
-        </div>
-        <div
-          data-scroll-container
-          onScroll={handleScroll}
-          className="min-h-0 flex-1 overflow-y-auto px-4 pb-12 [overflow-anchor:none]"
-        >
-          <div className="flex flex-1 flex-col gap-6">
-            <Outlet />
-          </div>
-        </div>
+      <SidebarInset
+        className={
+          'min-h-0 overflow-hidden bg-card md:peer-data-[variant=inset]:rounded-[20px] md:peer-data-[variant=inset]:border'
+        }
+      >
+        <DesktopWrapper handleScroll={handleScroll} isScrolled={isScrolled} />
       </SidebarInset>
     </SidebarProvider>
   );

@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { TeamCrest } from '@/apps/mobile/components';
+import { TeamCrest } from '@/components';
 import { Progress } from '@/components/ui';
 import type { ClubWithRatings } from '@/features/season/clubs';
 import {
@@ -65,11 +65,11 @@ export const ClubCard = ({ club }: ClubCardProps) => (
           'grid size-11 shrink-0 place-items-center rounded-xl bg-muted'
         }
       >
-        <TeamCrest crestUrl={club.crestUrl} className={'size-7.5'} />
+        <TeamCrest size={'md'} crestUrl={club.crestUrl} />
       </span>
 
       <Link
-        to={`/clubs/${club.id}`}
+        to={`/teams/${club.id}`}
         className={
           'flex min-w-0 flex-1 flex-col gap-0.5 after:absolute after:inset-0'
         }

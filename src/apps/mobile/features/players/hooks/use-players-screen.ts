@@ -1,23 +1,22 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { parseAsString, useQueryStates } from 'nuqs';
+import { parseAsBoolean, parseAsString, useQueryStates } from 'nuqs';
 import type { PlayersAdvancedFilters } from '@/features/admin/players';
 import { useDebouncedSearch } from '@/hooks';
 import { nullsToUndefined, queryKeys } from '@/lib';
 import {
   ADVANCED_FILTER_PARSERS,
-  listSeasonPlayers,
-} from '@/shared/features/players';
-import {
   getSectorFilter,
   getSectorPositions,
+  listSeasonPlayers,
   type SectorFilterValue,
-} from '../utils';
+} from '@/shared/features/players';
 
 const PAGE_SIZE = 10;
 
 export const useMobilePlayersScreen = () => {
-  const [{ name, ...advancedFilters }, setFilters] = useQueryStates({
+  const [{ name, favorites, ...advancedFilters }, setFilters] = useQueryStates({
     name: parseAsString.withDefault(''),
+    favorites: parseAsBoolean.withDefault(false),
     ...ADVANCED_FILTER_PARSERS,
   });
 
@@ -26,6 +25,10 @@ export const useMobilePlayersScreen = () => {
   });
 
   const query = nullsToUndefined(advancedFilters);
+  const favoritesOnly = favorites || undefined;
+
+  const toggleFavoritesOnly = () =>
+    setFilters({ favorites: favorites ? null : true });
 
   const {
     data,
@@ -40,6 +43,7 @@ export const useMobilePlayersScreen = () => {
       pageSize: PAGE_SIZE,
       sortBy: 'overallRating',
       sortOrder: 'desc',
+      favoritesOnly,
       ...query,
     }),
     queryFn: ({ pageParam }) =>
@@ -49,6 +53,7 @@ export const useMobilePlayersScreen = () => {
         pageSize: PAGE_SIZE,
         sortBy: 'overallRating',
         sortOrder: 'desc',
+        favoritesOnly,
         ...query,
       }),
     initialPageParam: 1,
@@ -87,6 +92,8 @@ export const useMobilePlayersScreen = () => {
 
   return {
     name,
+    favoritesOnly: favorites,
+    toggleFavoritesOnly,
     sectorFilter,
     setSectorFilter,
     players,

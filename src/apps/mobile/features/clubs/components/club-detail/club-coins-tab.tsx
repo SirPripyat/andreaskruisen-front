@@ -12,7 +12,7 @@ import {
   COIN_TRANSACTION_LABELS,
   getCoinTransactionContext,
 } from '@/features/season/team-detail';
-import { cn, formatDate, formatNumber, formatTime } from '@/lib';
+import { cn, formatDate, formatNumber, formatSigned, formatTime } from '@/lib';
 import {
   BAND_CLASSES,
   CARD_CLASSES,
@@ -40,9 +40,6 @@ const TYPE_TILE_CLASSES: Record<CoinTransactionType, string> = {
   INITIAL: 'bg-muted text-muted-foreground',
   ADJUSTMENT: 'bg-muted text-muted-foreground',
 };
-
-const formatSigned = (amount: number) =>
-  `${amount >= 0 ? '+' : '−'}${formatNumber(Math.abs(amount))}`;
 
 const getDayLabel = (date: string) =>
   new Date(date).toDateString() === new Date().toDateString()

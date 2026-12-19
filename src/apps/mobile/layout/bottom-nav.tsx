@@ -1,19 +1,13 @@
-import { ShieldIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import type { Me } from '@/features/auth';
 import { cn } from '@/lib';
-import { adminNavItems, mainNavItems, type NavItem } from '@/shared/layout';
+import { adminNavItems, isRouteActive } from '@/shared/layout';
+import { buildMobileNavItems } from './mobile-nav-items';
 import { MoreItemsNavItem } from './more-items-nav-item';
 import { MoreItemsSheet } from './more-items-sheet';
 
 const PRIMARY_ITEM_COUNT = 4;
-const MY_CLUB_INDEX = 3;
-
-const isRouteActive = (pathname: string, url: string) =>
-  url === '/'
-    ? pathname === '/'
-    : pathname === url || pathname.startsWith(`${url}/`);
 
 type BottomNavProps = {
   user: Omit<Me, 'id'>;
@@ -25,17 +19,7 @@ export const BottomNav = ({ user }: BottomNavProps) => {
 
   const toggleMoreItems = () => setIsMoreItemsOpen((prev) => !prev);
 
-  const myClubItem: NavItem | undefined = user.teamId
-    ? { title: 'Meu clube', url: `/clubs/${user.teamId}`, icon: ShieldIcon }
-    : undefined;
-
-  const navItems = myClubItem
-    ? [
-        ...mainNavItems.slice(0, MY_CLUB_INDEX),
-        myClubItem,
-        ...mainNavItems.slice(MY_CLUB_INDEX),
-      ]
-    : mainNavItems;
+  const navItems = buildMobileNavItems(user.teamId);
 
   const primaryItems = navItems.slice(0, PRIMARY_ITEM_COUNT);
   const overflowMainItems = navItems.slice(PRIMARY_ITEM_COUNT);

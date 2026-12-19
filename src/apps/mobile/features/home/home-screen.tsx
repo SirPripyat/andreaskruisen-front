@@ -44,7 +44,7 @@ export const HomeScreen = () => {
           />
 
           <DashboardNextMatchHighlight
-            className="rounded-2xl"
+            className={'rounded-2xl'}
             team={data?.team}
             match={data?.nextMatches[0]}
             isPending={dashboard.isLoading}

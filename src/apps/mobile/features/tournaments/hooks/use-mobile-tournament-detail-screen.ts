@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import {
+  getTournamentDetailTabs,
   useTournament,
-  useTournamentDetailTabs,
 } from '@/features/season/tournaments';
 import { useBreadcrumbItems } from '@/hooks';
-import { getTournamentDetailTabs } from '../utils';
+import { useTournamentDetailTabs } from '@/shared/features/tournaments';
 
 export const useMobileTournamentDetailScreen = () => {
   const { id } = useParams<{ id: string }>();

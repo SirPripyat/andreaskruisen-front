@@ -11,6 +11,7 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
+  TeamCrest,
 } from '@/components';
 import { useEditTeamDrawer } from '../hooks';
 
@@ -53,16 +54,10 @@ export const EditTeamCrestDrawer = ({
           className={'flex flex-1 flex-col gap-4 overflow-y-auto px-4'}
         >
           <div className={'flex items-center justify-center py-2'}>
-            <img
-              src={crestUrl || team?.crestUrl}
-              alt={team?.name}
-              className={'size-24 object-contain'}
-              onError={(event) =>
-                (event.currentTarget.style.visibility = 'hidden')
-              }
-              onLoad={(event) =>
-                (event.currentTarget.style.visibility = 'visible')
-              }
+            <TeamCrest
+              size={'2xl'}
+              crestUrl={crestUrl || team?.crestUrl}
+              name={team?.name}
             />
           </div>
 

@@ -1,4 +1,10 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui';
+import { RecentFormChip } from '@/components';
+import {
+  Button,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui';
 import type { RecentMatchResult } from '@/features/admin/teams';
 import { formatShortDate } from '@/lib';
 
@@ -13,7 +19,6 @@ const RESULT_META: Record<
   {
     word: string;
     points: number;
-    chipClassName: string;
     textClassName: string;
     barClassName: string;
   }
@@ -21,21 +26,18 @@ const RESULT_META: Record<
   V: {
     word: 'Vitória',
     points: 3,
-    chipClassName: 'bg-success text-white',
     textClassName: 'text-success',
     barClassName: 'bg-success',
   },
   E: {
     word: 'Empate',
     points: 1,
-    chipClassName: 'bg-warning text-white',
     textClassName: 'text-warning',
     barClassName: 'bg-warning',
   },
   D: {
     word: 'Derrota',
     points: 0,
-    chipClassName: 'bg-critical text-white',
     textClassName: 'text-critical',
     barClassName: 'border border-critical bg-critical-surface',
   },
@@ -60,27 +62,17 @@ export const TeamRecentFormChips = ({ matches }: TeamRecentFormProps) => {
   return (
     <div className={'flex items-center gap-1.5'}>
       <span className={'text-muted-foreground text-xs'}>Forma</span>
-      {recent.map((match) => {
-        const meta = RESULT_META[match.result];
-
-        return (
-          <Tooltip key={match.matchId}>
-            <TooltipTrigger
-              render={
-                <span
-                  className={`flex size-6 shrink-0 items-center justify-center rounded-full font-mono font-semibold text-xs ${meta.chipClassName}`}
-                >
-                  {match.result}
-                </span>
-              }
-            />
-            <TooltipContent>
-              {meta.word} vs {match.opponent.name} {match.goalsFor}-
-              {match.goalsAgainst}
-            </TooltipContent>
-          </Tooltip>
-        );
-      })}
+      {recent.map((match) => (
+        <RecentFormChip
+          key={match.matchId}
+          result={match.result}
+          match={{
+            opponentName: match.opponent.name,
+            goalsFor: match.goalsFor,
+            goalsAgainst: match.goalsAgainst,
+          }}
+        />
+      ))}
     </div>
   );
 };
@@ -107,7 +99,8 @@ export const TeamRecentForm = ({ matches }: TeamRecentFormProps) => {
             <Tooltip key={match.matchId}>
               <TooltipTrigger
                 render={
-                  <button
+                  <Button
+                    variant={'unstyled'}
                     type={'button'}
                     className={'flex flex-col items-stretch gap-1 outline-none'}
                   >
@@ -128,7 +121,7 @@ export const TeamRecentForm = ({ matches }: TeamRecentFormProps) => {
                     >
                       {match.result}
                     </span>
-                  </button>
+                  </Button>
                 }
               />
               <TooltipContent>
@@ -166,11 +159,7 @@ export const TeamRecentForm = ({ matches }: TeamRecentFormProps) => {
                 'flex items-center gap-3 border-b py-2.5 last:border-0'
               }
             >
-              <span
-                className={`flex size-6 shrink-0 items-center justify-center rounded-full font-mono font-semibold text-xs ${meta.chipClassName}`}
-              >
-                {match.result}
-              </span>
+              <RecentFormChip result={match.result} />
 
               <div className={'flex min-w-0 flex-1 flex-col'}>
                 <span className={'truncate font-medium text-sm'}>

@@ -1,3 +1,3 @@
 export * from './use-mobile-tournament-detail-screen';
-export * from './use-mobile-tournaments-screen';
-export * from './use-simulate-matches-dialog';
+export * from './use-tournament-detail-dashboard';
+export * from './use-tournament-phase-stepper';

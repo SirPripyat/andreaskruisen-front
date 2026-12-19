@@ -1,13 +1,12 @@
 import { UserIcon } from 'lucide-react';
-import { TeamCrest } from '@/apps/mobile/components';
+import { RecentFormChip, TeamCrest } from '@/components';
 import type { ClubDetails } from '@/features/season/clubs';
-import { cn, getOverallRatingClassName } from '@/lib';
+import { cn, getOverallRatingClassName, pluralize } from '@/lib';
 import {
   BAND_CLASSES,
   CARD_CLASSES,
   LABEL_CLASSES,
   PILL_CLASSES,
-  RESULT_META,
   sortByPlayedAtDesc,
 } from './club-detail-constants';
 
@@ -34,7 +33,7 @@ export const ClubHero = ({ club, managerName }: ClubHeroProps) => {
   return (
     <article className={CARD_CLASSES}>
       <div className={'flex items-center gap-3 p-3.5'}>
-        <TeamCrest crestUrl={club.crestUrl} className={'size-14'} />
+        <TeamCrest size={'xl'} crestUrl={club.crestUrl} />
 
         <div className={'flex min-w-0 flex-1 flex-col gap-1'}>
           <h1
@@ -94,7 +93,7 @@ export const ClubHero = ({ club, managerName }: ClubHeroProps) => {
               'shrink-0 font-mono text-muted-foreground text-xs tabular-nums'
             }
           >
-            {campaign.games} {campaign.games === 1 ? 'jogo' : 'jogos'}
+            {campaign.games} {pluralize(campaign.games, 'jogo', 'jogos')}
           </span>
         )}
       </div>
@@ -104,16 +103,15 @@ export const ClubHero = ({ club, managerName }: ClubHeroProps) => {
           <span className={LABEL_CLASSES}>{'Forma'}</span>
           <span className={'flex gap-1'}>
             {form.map((match) => (
-              <span
+              <RecentFormChip
                 key={match.matchId}
-                title={`${RESULT_META[match.result].word} vs ${match.opponent.name} ${match.goalsFor}-${match.goalsAgainst}`}
-                className={cn(
-                  'grid size-5.5 place-items-center rounded-md font-mono font-semibold text-[11px]',
-                  RESULT_META[match.result].tile,
-                )}
-              >
-                {match.result}
-              </span>
+                result={match.result}
+                match={{
+                  opponentName: match.opponent.name,
+                  goalsFor: match.goalsFor,
+                  goalsAgainst: match.goalsAgainst,
+                }}
+              />
             ))}
           </span>
         </div>

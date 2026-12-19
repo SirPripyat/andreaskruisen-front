@@ -1,15 +1,18 @@
 import {
+  DicesIcon,
   EllipsisVerticalIcon,
   PlusIcon,
   SlidersHorizontalIcon,
 } from 'lucide-react';
-import type { HeaderAction, HeaderActionIcon } from '@/apps/mobile/components';
+import { Button } from '@/components/ui';
 import { cn } from '@/lib';
+import type { HeaderAction, HeaderActionIcon } from '@/shared/layout';
 
 const ICONS: Record<HeaderActionIcon, typeof PlusIcon> = {
   plus: PlusIcon,
   more: EllipsisVerticalIcon,
   filter: SlidersHorizontalIcon,
+  dice: DicesIcon,
 };
 
 type HeaderActionButtonProps = {
@@ -27,7 +30,8 @@ export const HeaderActionButton = ({
   const hasBadge = (action.badge ?? 0) > 0;
 
   return (
-    <button
+    <Button
+      variant={'unstyled'}
       type={'button'}
       aria-label={
         hasBadge ? `${action.label} (${action.badge} ativos)` : action.label
@@ -61,6 +65,6 @@ export const HeaderActionButton = ({
           {action.badge}
         </span>
       )}
-    </button>
+    </Button>
   );
 };

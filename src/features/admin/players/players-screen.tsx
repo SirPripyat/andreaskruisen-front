@@ -12,7 +12,12 @@ import {
   SearchInput,
   TeamCell,
 } from '@/components';
-import { calculateAge, formatNumber, PREFERRED_FOOT_LABELS } from '@/lib';
+import {
+  calculateAge,
+  formatNumber,
+  PREFERRED_FOOT_LABELS,
+  pluralize,
+} from '@/lib';
 import {
   AvatarPlayer,
   NationalityCell,
@@ -124,8 +129,8 @@ export const PlayersScreen = () => {
         />
         {data && (
           <span className="text-muted-foreground text-xs">
-            {formatNumber(data.total)} jogador
-            {data.total === 1 ? '' : 'es'}
+            {formatNumber(data.total)}{' '}
+            {pluralize(data.total, 'jogador', 'jogadores')}
           </span>
         )}
       </div>

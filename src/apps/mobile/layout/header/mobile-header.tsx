@@ -1,12 +1,12 @@
 import { type RefObject, useRef } from 'react';
-import { useHeaderActionStore } from '@/apps/mobile/components';
 import { UserMenu } from '@/apps/mobile/features/user-menu';
 import type { Me } from '@/features/auth';
 import { cn } from '@/lib';
+import { useHeaderActionStore, useHeaderRoute } from '@/shared/layout';
 import { HeaderActionButton } from './header-action-button';
 import { HeaderBackButton } from './header-back-button';
 import { HeaderStatusChips } from './header-status-chips';
-import { useHeaderCollapse, useHeaderRoute } from './hooks';
+import { useHeaderCollapse } from './hooks';
 
 const formatToday = () => {
   const today = new Date();

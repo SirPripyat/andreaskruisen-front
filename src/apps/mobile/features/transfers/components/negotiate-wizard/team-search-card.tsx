@@ -1,4 +1,5 @@
-import { OverallRatingBadge } from '@/components';
+import { OverallRatingBadge, TeamCrest } from '@/components';
+import { Button } from '@/components/ui';
 import { cn } from '@/lib';
 
 type TeamSearchCardProps = {
@@ -19,7 +20,8 @@ export const TeamSearchCard = ({
   onSelect,
 }: TeamSearchCardProps) => {
   return (
-    <button
+    <Button
+      variant={'unstyled'}
       type={'button'}
       aria-pressed={selected}
       onClick={onSelect}
@@ -32,14 +34,7 @@ export const TeamSearchCard = ({
     >
       <span className={'flex items-center justify-between gap-2'}>
         <span className={'flex min-w-0 items-center gap-2'}>
-          <img
-            src={crestUrl}
-            alt={''}
-            className={'size-6 shrink-0 object-contain'}
-            onError={(event) => {
-              event.currentTarget.style.visibility = 'hidden';
-            }}
-          />
+          <TeamCrest size={'sm'} crestUrl={crestUrl} />
           <span className={'truncate font-display font-semibold text-sm'}>
             {name}
           </span>
@@ -49,6 +44,6 @@ export const TeamSearchCard = ({
       <span className={'truncate text-muted-foreground text-xs'}>
         {subtitle}
       </span>
-    </button>
+    </Button>
   );
 };

@@ -11,7 +11,7 @@ import {
   SearchInput,
 } from '@/components';
 import { NationalityCell } from '@/features/admin/players';
-import { formatNumber } from '@/lib';
+import { formatNumber, pluralize } from '@/lib';
 import { LeagueCell, LeagueRowActions } from './components';
 import { useLeaguesScreen } from './hooks';
 import type { LeagueWithCountry } from './types';
@@ -89,8 +89,7 @@ export const LeaguesScreen = () => {
         />
         {data && (
           <span className={'text-muted-foreground text-sm'}>
-            {formatNumber(data.total)} liga
-            {data.total === 1 ? '' : 's'}
+            {formatNumber(data.total)} {pluralize(data.total, 'liga', 'ligas')}
           </span>
         )}
       </div>

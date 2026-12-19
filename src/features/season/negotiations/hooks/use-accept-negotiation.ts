@@ -11,6 +11,7 @@ export const useAcceptNegotiation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.negotiations.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.me.dashboard });
+      queryClient.invalidateQueries({ queryKey: queryKeys.me.coins });
       queryClient.invalidateQueries({ queryKey: queryKeys.transfers.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.roster.all });
     },

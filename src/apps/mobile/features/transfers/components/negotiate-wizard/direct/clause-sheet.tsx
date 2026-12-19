@@ -53,7 +53,8 @@ export const ClauseSheet = ({
           <FieldLabel>{'Tipo'}</FieldLabel>
           <div className={'grid grid-cols-2 gap-1.5'}>
             {NEGOTIATION_CLAUSE_TYPES.map((type) => (
-              <button
+              <Button
+                variant={'unstyled'}
                 key={type}
                 type={'button'}
                 aria-pressed={draft.type === type}
@@ -66,7 +67,7 @@ export const ClauseSheet = ({
                 )}
               >
                 {CLAUSE_TYPE_LABELS[type]}
-              </button>
+              </Button>
             ))}
           </div>
         </Field>
@@ -75,7 +76,8 @@ export const ClauseSheet = ({
           <FieldLabel>{'Jogador'}</FieldLabel>
           <div className={'flex gap-1.5'}>
             {players.map((player) => (
-              <button
+              <Button
+                variant={'unstyled'}
                 key={player.id}
                 type={'button'}
                 aria-pressed={draft.playerId === player.id}
@@ -93,7 +95,7 @@ export const ClauseSheet = ({
                 )}
               >
                 {player.name}
-              </button>
+              </Button>
             ))}
           </div>
         </Field>

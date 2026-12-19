@@ -1,5 +1,11 @@
-import { FilterChips } from '@/components';
-import { Skeleton } from '@/components/ui';
+import {
+  Skeleton,
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTab,
+  TabsTabCount,
+} from '@/components/ui';
 import { TeamLineupTab } from '@/features/season/team-detail';
 import { getErrorMessage } from '@/lib';
 import {
@@ -56,43 +62,57 @@ export const ClubDetailScreen = () => {
 
       <ClubLastMatchCard club={club} />
 
-      {/* Com 6 abas, os chips ficam presos logo abaixo do header ao rolar. */}
-      <div
-        className={
-          'sticky top-[calc(env(safe-area-inset-top)+4rem)] z-20 -mx-4 bg-card/85 py-2 backdrop-blur-xl'
-        }
-      >
-        <FilterChips
-          size={'lg'}
-          ariaLabel={'Seções do time'}
-          value={tab}
-          onChange={setTab}
-          options={tabs}
-          className={'px-4'}
-        />
-      </div>
+      <Tabs value={tab} onValueChange={setTab} className={'contents'}>
+        {/* Com 6 abas, os chips ficam presos logo abaixo do header ao rolar. */}
+        <div
+          className={
+            'sticky top-[calc(env(safe-area-inset-top)+4rem)] z-20 -mx-4 bg-card/85 py-2 backdrop-blur-xl'
+          }
+        >
+          <TabsList
+            variant={'chips'}
+            aria-label={'Seções do time'}
+            className={'px-4'}
+          >
+            {tabs.map((option) => (
+              <TabsTab key={option.value} value={option.value}>
+                {option.label}
+                {option.count !== undefined && (
+                  <TabsTabCount>{option.count}</TabsTabCount>
+                )}
+              </TabsTab>
+            ))}
+          </TabsList>
+        </div>
 
-      {tab === 'overview' && <ClubOverviewTab club={club} />}
-      {tab === 'roster' && <ClubRosterTab teamId={club.id} />}
-      {tab === 'lineup' && <TeamLineupTab managerId={manager?.id ?? null} />}
-      {tab === 'titles' && (
-        <ClubTitlesTab titles={titles} isPending={isTitlesPending} />
-      )}
-      {tab === 'transfers' && (
-        <ClubTransfersTab
-          teamId={club.id}
-          transfers={transfers}
-          isPending={isTransfersPending}
-        />
-      )}
-      {tab === 'coins' && (
-        <ClubCoinsTab
-          balance={club.coins}
-          couponBalance={club.couponBalance}
-          transactions={coinTransactions}
-          isPending={isCoinTransactionsPending}
-        />
-      )}
+        <TabsPanel value={'overview'}>
+          <ClubOverviewTab club={club} />
+        </TabsPanel>
+        <TabsPanel value={'roster'}>
+          <ClubRosterTab teamId={club.id} />
+        </TabsPanel>
+        <TabsPanel value={'lineup'}>
+          <TeamLineupTab managerId={manager?.id ?? null} />
+        </TabsPanel>
+        <TabsPanel value={'titles'}>
+          <ClubTitlesTab titles={titles} isPending={isTitlesPending} />
+        </TabsPanel>
+        <TabsPanel value={'transfers'}>
+          <ClubTransfersTab
+            teamId={club.id}
+            transfers={transfers}
+            isPending={isTransfersPending}
+          />
+        </TabsPanel>
+        <TabsPanel value={'coins'}>
+          <ClubCoinsTab
+            balance={club.coins}
+            couponBalance={club.couponBalance}
+            transactions={coinTransactions}
+            isPending={isCoinTransactionsPending}
+          />
+        </TabsPanel>
+      </Tabs>
     </>
   );
 };

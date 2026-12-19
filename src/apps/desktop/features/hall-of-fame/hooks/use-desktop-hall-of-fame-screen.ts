@@ -2,16 +2,19 @@ import { useState } from 'react';
 import { useSelectedSeason } from '@/features/admin/seasons';
 import { useMe } from '@/features/auth';
 import {
-  TOURNAMENT_FORMAT_SHORT_LABELS,
-  TOURNAMENT_FORMATS,
-  type TournamentFormat,
   useHallOfFame,
   useHallOfFameCampaigns,
   useHallOfFameChampions,
   useHallOfFamePlayers,
   useHallOfFameRecords,
   useHallOfFameTitles,
+} from '@/features/season/hall-of-fame';
+import {
+  TOURNAMENT_FORMAT_SHORT_LABELS,
+  TOURNAMENT_FORMATS,
+  type TournamentFormat,
 } from '@/features/season/tournaments';
+import { pluralize } from '@/lib';
 
 // Cada seção tem seu próprio endpoint, então carrega (e falha) sozinha;
 // só a galeria de campeões segura a página, porque sem edição encerrada
@@ -33,7 +36,7 @@ export const useDesktopHallOfFameScreen = () => {
   const kicker = [
     selectedSeason?.name && `Temporada ${selectedSeason.name}`,
     champions.data &&
-      `${editionsCount} ${editionsCount === 1 ? 'edição encerrada' : 'edições encerradas'}`,
+      `${editionsCount} ${pluralize(editionsCount, 'edição encerrada', 'edições encerradas')}`,
   ]
     .filter(Boolean)
     .join(' · ');

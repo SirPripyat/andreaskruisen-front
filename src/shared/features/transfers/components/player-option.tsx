@@ -6,6 +6,7 @@ import {
   AvatarFallback,
   AvatarImage,
   Badge,
+  Button,
 } from '@/components/ui';
 import type { RosterPlayer } from '@/features/season/squads';
 import { cn, getPositionGroupClassName } from '@/lib';
@@ -20,7 +21,8 @@ export const PlayerOption = ({
   onSelect: () => void;
 }) => {
   return (
-    <button
+    <Button
+      variant={'unstyled'}
       type={'button'}
       aria-pressed={selected}
       onClick={onSelect}
@@ -62,6 +64,6 @@ export const PlayerOption = ({
       </span>
 
       <OverallRatingBadge rating={player.overallRating} />
-    </button>
+    </Button>
   );
 };

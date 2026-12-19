@@ -1,7 +1,7 @@
 import { CoinsIcon, TicketPercentIcon } from 'lucide-react';
 import { Skeleton } from '@/components/ui';
 import type { NegotiationWindowStatus } from '@/features/admin/negotiation-window';
-import { cn, formatNumber } from '@/lib';
+import { cn, formatNumber, pluralize } from '@/lib';
 
 type DashboardStatusPillsProps = {
   windowStatus?: NegotiationWindowStatus;
@@ -77,7 +77,7 @@ export const DashboardStatusPills = ({
             />
             <b className={'tabular-nums'}>{couponBalance}</b>
             <span className={'text-muted-foreground'}>
-              {couponBalance === 1 ? 'cupom' : 'cupons'}
+              {pluralize(couponBalance, 'cupom', 'cupons')}
             </span>
           </span>
         )}

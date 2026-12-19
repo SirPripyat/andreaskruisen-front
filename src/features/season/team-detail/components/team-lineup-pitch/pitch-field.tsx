@@ -18,7 +18,9 @@ const CORNER_RADIUS = 12;
 
 const GOAL_BOX_X = CENTER_X - GOAL_BOX_WIDTH / 2;
 const SIX_YARD_X = CENTER_X - SIX_YARD_WIDTH / 2;
-const ARC_HALF_WIDTH = CIRCLE_RADIUS;
+// Meia-lua: só o trecho do círculo (raio do círculo central) que sobra fora
+// da grande área — corda de 70% do raio, saliência de ~30% do raio.
+const ARC_HALF_WIDTH = CIRCLE_RADIUS * 0.7;
 
 const TOP_GOAL_BOX_BOTTOM = MARGIN + GOAL_BOX_HEIGHT;
 const BOTTOM_GOAL_BOX_TOP = PITCH_HEIGHT - MARGIN - GOAL_BOX_HEIGHT;
@@ -26,7 +28,16 @@ const BOTTOM_GOAL_BOX_TOP = PITCH_HEIGHT - MARGIN - GOAL_BOX_HEIGHT;
 const STRIPE_ROWS = [0, 1, 2, 3, 4, 5, 6];
 const STRIPE_HEIGHT = PITCH_HEIGHT / STRIPE_ROWS.length;
 
-export const PitchField = () => {
+type PitchFieldTone = 'default' | 'dark';
+
+type PitchFieldProps = {
+  // dark: gramado chapado e linhas discretas (detalhe do time no desktop).
+  tone?: PitchFieldTone;
+};
+
+export const PitchField = ({ tone = 'default' }: PitchFieldProps) => {
+  const isDark = tone === 'dark';
+
   return (
     <>
       <defs>
@@ -37,7 +48,11 @@ export const PitchField = () => {
         </linearGradient>
       </defs>
 
-      <rect width={PITCH_WIDTH} height={PITCH_HEIGHT} fill="url(#pitch-turf)" />
+      <rect
+        width={PITCH_WIDTH}
+        height={PITCH_HEIGHT}
+        fill={isDark ? '#12251b' : 'url(#pitch-turf)'}
+      />
       {STRIPE_ROWS.map((row) => (
         <rect
           key={row}
@@ -45,10 +60,20 @@ export const PitchField = () => {
           y={row * STRIPE_HEIGHT}
           width={PITCH_WIDTH}
           height={STRIPE_HEIGHT}
-          className={row % 2 === 0 ? 'fill-white/5' : 'fill-transparent'}
+          className={
+            row % 2 === 0
+              ? isDark
+                ? 'fill-white/[0.025]'
+                : 'fill-white/5'
+              : 'fill-transparent'
+          }
         />
       ))}
-      <g className="stroke-white/40" strokeWidth={2} fill="none">
+      <g
+        className={isDark ? 'stroke-white/15' : 'stroke-white/40'}
+        strokeWidth={2}
+        fill="none"
+      >
         <rect x={MARGIN} y={MARGIN} width={PLAY_WIDTH} height={PLAY_HEIGHT} />
         <line
           x1={MARGIN}

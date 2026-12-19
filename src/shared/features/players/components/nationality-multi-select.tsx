@@ -2,6 +2,7 @@ import { XIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
   Badge,
+  Button,
   Combobox,
   ComboboxEmpty,
   ComboboxInput,
@@ -62,13 +63,14 @@ export const NationalityMultiSelect = ({
           {value.map((id) => (
             <Badge key={id} variant={'outline'} className={'gap-1 pr-1'}>
               {knownRef.current[id]?.name ?? id}
-              <button
+              <Button
+                variant={'unstyled'}
                 type={'button'}
                 onClick={() => remove(id)}
                 aria-label={'Remover nacionalidade'}
               >
                 <XIcon className={'size-3'} />
-              </button>
+              </Button>
             </Badge>
           ))}
         </div>

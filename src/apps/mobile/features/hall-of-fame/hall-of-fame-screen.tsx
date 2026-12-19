@@ -1,13 +1,10 @@
 import { ListFilterIcon } from 'lucide-react';
 import { SectionTitle } from '@/apps/mobile/components';
 import { FilterChips, SearchInput } from '@/components';
-import { createSheetHandle, Skeleton } from '@/components/ui';
-import {
-  ALL_TEAMS,
-  TOURNAMENT_FORMATS,
-  TournamentFormatIcon,
-} from '@/features/season/tournaments';
+import { Button, createSheetHandle, Skeleton } from '@/components/ui';
+import { TOURNAMENT_FORMATS } from '@/features/season/tournaments';
 import { cn, getErrorMessage } from '@/lib';
+import { ALL_TEAMS, TournamentFormatIcon } from '@/shared/features/tournaments';
 import {
   ChampionCard,
   HallOfFameEmptyState,
@@ -137,7 +134,8 @@ export const HallOfFameScreen = () => {
                     'max-w-none flex-1 [&_input]:h-11 [&_input]:rounded-full [&_input]:bg-card [&_input]:text-[15px]'
                   }
                 />
-                <button
+                <Button
+                  variant={'unstyled'}
                   type={'button'}
                   aria-label={'Filtrar por time'}
                   aria-pressed={isTeamFiltered}
@@ -150,7 +148,7 @@ export const HallOfFameScreen = () => {
                   )}
                 >
                   <ListFilterIcon className={'size-4.5'} />
-                </button>
+                </Button>
               </div>
 
               <section className={'flex flex-col gap-2.5'}>

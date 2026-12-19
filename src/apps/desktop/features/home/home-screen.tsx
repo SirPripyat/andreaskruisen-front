@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components';
 import {
   DashboardMarketCard,
   DashboardMyTeamCard,
@@ -6,50 +7,40 @@ import {
   DashboardNextMatchHighlight,
   DashboardSeasonPicker,
   DashboardSquadCard,
-  DashboardStatusPills,
   DashboardTournamentCard,
-  Greeting,
   useDashboard,
 } from '@/shared/features/home';
 
 export const HomeScreen = () => {
-  const { season, windowStatus, isWindowStatusPending, dashboard } =
-    useDashboard();
+  const { season, dashboard, userName } = useDashboard();
 
   if (!season.isSelected) {
     return (
-      <div className={'flex flex-1 flex-col gap-6'}>
-        <DashboardSeasonPicker
-          seasons={season.data}
-          isPending={season.isLoading}
-          onSelect={season.onSelect}
-          isSelecting={season.isSelecting}
-        />
-      </div>
+      <DashboardSeasonPicker
+        seasons={season.data}
+        isPending={season.isLoading}
+        onSelect={season.onSelect}
+        isSelecting={season.isSelecting}
+      />
     );
   }
 
   const data = dashboard.data?.hasTeam ? dashboard.data : undefined;
 
+  const hasTeam = !dashboard.isLoading && data;
+
   return (
-    <div className={'mx-auto flex w-full max-w-336 flex-1 flex-col gap-6'}>
-      <header className={'flex flex-wrap items-end justify-between gap-4'}>
-        <Greeting />
+    <>
+      <PageHeader title={userName} />
 
-        <DashboardStatusPills
-          windowStatus={windowStatus}
-          isWindowStatusPending={isWindowStatusPending}
-          coins={data?.team.coins}
-          couponBalance={data?.team.couponBalance}
-        />
-      </header>
-
-      {!dashboard.isLoading && !data ? (
+      {!hasTeam && (
         <p className={'text-muted-foreground text-sm'}>
           Você ainda não foi vinculado a um time nesta temporada. Peça pro admin
           te adicionar a uma equipe.
         </p>
-      ) : (
+      )}
+
+      {hasTeam && (
         <>
           <div className={'flex flex-wrap overflow-hidden'}>
             <DashboardMyTeamCard
@@ -75,11 +66,13 @@ export const HomeScreen = () => {
               tournament={data?.tournament}
               isPending={dashboard.isLoading}
             />
+
             <DashboardSquadCard
               teamId={data?.team.id}
               squad={data?.squad}
               isPending={dashboard.isLoading}
             />
+
             <DashboardNegotiationsCard
               negotiations={data?.negotiations}
               isPending={dashboard.isLoading}
@@ -102,6 +95,6 @@ export const HomeScreen = () => {
           </div>
         </>
       )}
-    </div>
+    </>
   );
 };

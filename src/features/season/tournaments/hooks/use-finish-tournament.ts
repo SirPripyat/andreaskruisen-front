@@ -15,6 +15,9 @@ export const useFinishTournament = (tournamentId: string | undefined) => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.tournaments.detail(tournamentId),
       });
+      // Banner "sua campanha / próximo jogo" e os cards da listagem vêm do
+      // GET /tournaments e dependem do resultado.
+      queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.all });
     },
   });
 };

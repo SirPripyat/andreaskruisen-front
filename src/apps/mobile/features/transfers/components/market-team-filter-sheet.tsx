@@ -3,9 +3,9 @@ import {
   BottomSheet,
   BottomSheetBody,
   BottomSheetHeader,
-  TeamCrest,
 } from '@/apps/mobile/components';
-import { createSheetHandle } from '@/components/ui';
+import { TeamCrest } from '@/components';
+import { Button, createSheetHandle } from '@/components/ui';
 import { cn } from '@/lib';
 import { ALL_TEAMS } from '../hooks';
 
@@ -32,7 +32,8 @@ const TeamOptionButton = ({
   isSelected,
   onClick,
 }: TeamOptionButtonProps) => (
-  <button
+  <Button
+    variant={'unstyled'}
     type={'button'}
     aria-pressed={isSelected}
     onClick={onClick}
@@ -41,14 +42,12 @@ const TeamOptionButton = ({
       isSelected && 'bg-muted/60',
     )}
   >
-    {crestUrl !== undefined && (
-      <TeamCrest crestUrl={crestUrl} className={'size-6'} />
-    )}
+    {crestUrl !== undefined && <TeamCrest size={'sm'} crestUrl={crestUrl} />}
     <span className={'min-w-0 flex-1 truncate'}>{label}</span>
     {isSelected && (
       <CheckIcon aria-hidden={true} className={'size-4.5 text-accent'} />
     )}
-  </button>
+  </Button>
 );
 
 // Chip que abre a lista de times num sheet `tall`, no lugar do select.
@@ -67,7 +66,8 @@ export const MarketTeamFilterSheet = ({
       handle={handle}
       size={'tall'}
       trigger={
-        <button
+        <Button
+          variant={'unstyled'}
           type={'button'}
           className={cn(
             'inline-flex h-9 min-w-0 items-center gap-1.5 rounded-full border border-dashed pr-2.5 pl-3.5 font-medium text-[13px] active:scale-95',
@@ -77,7 +77,7 @@ export const MarketTeamFilterSheet = ({
           )}
         >
           {selectedTeam && (
-            <TeamCrest crestUrl={selectedTeam.crestUrl} className={'size-4'} />
+            <TeamCrest size={'xs'} crestUrl={selectedTeam.crestUrl} />
           )}
           <span className={'truncate'}>
             {selectedTeam?.name ?? 'Todos os times'}
@@ -86,7 +86,7 @@ export const MarketTeamFilterSheet = ({
             aria-hidden={true}
             className={'size-4 shrink-0 opacity-70'}
           />
-        </button>
+        </Button>
       }
     >
       <BottomSheetHeader title={'Filtrar por time'} />

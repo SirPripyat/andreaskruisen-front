@@ -1,10 +1,11 @@
+import { SectionHeading, TeamCrest } from '@/components';
 import { Skeleton } from '@/components/ui';
 import type {
   HallOfFameChampionEdition,
   HallOfFameMatchSummary,
   HallOfFameRecords,
   HallOfFameTeam,
-} from '@/features/season/tournaments';
+} from '@/features/season/hall-of-fame';
 import { cn, formatDecimal } from '@/lib';
 import {
   describeMatchStage,
@@ -21,8 +22,6 @@ import {
   HallTable,
   InitialsAvatar,
   MineBadge,
-  SectionHeading,
-  TeamCrest,
 } from './hall-primitives';
 
 const CARD_CLASS =
@@ -44,7 +43,11 @@ const ScoreSide = ({
       dimmed && 'opacity-60',
     )}
   >
-    <TeamCrest team={side.team} className={'size-11'} />
+    <TeamCrest
+      size={'lg'}
+      crestUrl={side.team.crestUrl}
+      className={'rounded-[10px] bg-muted p-1'}
+    />
     <span className={'w-full truncate font-semibold text-[13px]'}>
       {side.team.name}
     </span>
@@ -292,7 +295,14 @@ const FinalTeamCell = ({
 
   return (
     <span className={'flex items-center gap-2.5'}>
-      <TeamCrest team={side.team} className={cn(!isChampion && 'opacity-70')} />
+      <TeamCrest
+        size={'md'}
+        crestUrl={side.team.crestUrl}
+        className={cn(
+          'rounded-[10px] bg-muted p-1',
+          !isChampion && 'opacity-70',
+        )}
+      />
       <span className={'flex min-w-0 flex-col'}>
         <span className={cn('truncate', isChampion && 'font-semibold')}>
           {side.team.name}
@@ -323,8 +333,9 @@ export const FinalsTable = ({ champions, meId }: FinalsTableProps) => {
   return (
     <section className={'flex flex-col gap-3.5'}>
       <SectionHeading
+        as={'h3'}
         title={'Finais históricas'}
-        caption={`${finals.length}`}
+        count={`${finals.length}`}
       />
       {finals.length === 0 ? (
         <EmptyNote>{'Nenhuma final disputada ainda.'}</EmptyNote>

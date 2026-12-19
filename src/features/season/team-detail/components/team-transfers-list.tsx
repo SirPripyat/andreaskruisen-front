@@ -1,11 +1,8 @@
 import { ArrowLeftRightIcon, CoinsIcon } from 'lucide-react';
 import { Badge, Skeleton } from '@/components/ui';
+import type { Transfer, TransferPlayer } from '@/features/season/transfers';
 import { formatDate, formatNumber } from '@/lib';
-import {
-  type Transfer,
-  TransferOriginBadge,
-  type TransferPlayer,
-} from '@/shared/features/transfers';
+import { TransferOriginBadge } from '@/shared/features/transfers';
 
 export type TeamTransferView = {
   transfer: Transfer;

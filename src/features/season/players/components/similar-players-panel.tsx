@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { TeamCrest } from '@/components';
 import { Progress, Skeleton } from '@/components/ui';
 import { cn, getOverallRatingClassName } from '@/lib';
 import { useSimilarPlayers } from '../hooks';
@@ -64,11 +65,7 @@ export const SimilarPlayersPanel = ({ playerId }: SimilarPlayersPanelProps) => {
             <div className={'flex min-w-0 flex-1 flex-col gap-1'}>
               <div className={'flex items-center gap-2'}>
                 <span className={'truncate font-semibold'}>{player.name}</span>
-                <img
-                  src={player.team.crestUrl}
-                  alt={''}
-                  className={'size-3.5 shrink-0 object-contain'}
-                />
+                <TeamCrest size={'xs'} crestUrl={player.team.crestUrl} />
                 <span className={'truncate text-muted-foreground text-xs'}>
                   {player.team.name}
                 </span>

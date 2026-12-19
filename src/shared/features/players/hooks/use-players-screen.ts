@@ -1,4 +1,5 @@
 import {
+  parseAsBoolean,
   parseAsInteger,
   parseAsString,
   parseAsStringEnum,
@@ -10,25 +11,33 @@ import type {
 } from '@/features/admin/players';
 import { useDebouncedSearch, useUrlSorting } from '@/hooks';
 import { nullsToUndefined, type SortOrder } from '@/lib';
+import {
+  getSectorFilter,
+  getSectorPositions,
+  type SectorFilterValue,
+} from '../utils';
 import { ADVANCED_FILTER_PARSERS } from './advanced-filter-parsers';
 import { useSeasonPlayers } from './use-players';
 
 const PAGE_SIZE = 10;
 
 export const useSeasonPlayersScreen = () => {
-  const [{ name, page, sortBy, sortOrder, ...advancedFilters }, setFilters] =
-    useQueryStates({
-      name: parseAsString.withDefault(''),
-      page: parseAsInteger.withDefault(1),
-      sortBy: parseAsStringEnum<PlayerSortField>([
-        'name',
-        'overallRating',
-      ]).withDefault('overallRating'),
-      sortOrder: parseAsStringEnum<SortOrder>(['asc', 'desc']).withDefault(
-        'desc',
-      ),
-      ...ADVANCED_FILTER_PARSERS,
-    });
+  const [
+    { name, page, sortBy, sortOrder, favorites, ...advancedFilters },
+    setFilters,
+  ] = useQueryStates({
+    name: parseAsString.withDefault(''),
+    favorites: parseAsBoolean.withDefault(false),
+    page: parseAsInteger.withDefault(1),
+    sortBy: parseAsStringEnum<PlayerSortField>([
+      'name',
+      'overallRating',
+    ]).withDefault('overallRating'),
+    sortOrder: parseAsStringEnum<SortOrder>(['asc', 'desc']).withDefault(
+      'desc',
+    ),
+    ...ADVANCED_FILTER_PARSERS,
+  });
 
   const [draftName, setDraftName] = useDebouncedSearch(name, (value) => {
     setFilters({ name: value || null, page: 1 });
@@ -40,6 +49,7 @@ export const useSeasonPlayersScreen = () => {
     pageSize: PAGE_SIZE,
     sortBy,
     sortOrder,
+    favoritesOnly: favorites || undefined,
     ...nullsToUndefined(advancedFilters),
   });
 
@@ -56,12 +66,14 @@ export const useSeasonPlayersScreen = () => {
     (value) => value !== null && (!Array.isArray(value) || value.length > 0),
   ).length;
 
-  const hasActiveFilters = Boolean(name) || activeAdvancedFilterCount > 0;
+  const hasActiveFilters =
+    Boolean(name) || favorites || activeAdvancedFilterCount > 0;
 
   const clearFilters = () => {
     setDraftName('');
     setFilters({
       name: null,
+      favorites: null,
       ...Object.fromEntries(
         Object.keys(ADVANCED_FILTER_PARSERS).map((key) => [key, null]),
       ),
@@ -88,14 +100,33 @@ export const useSeasonPlayersScreen = () => {
     });
   };
 
+  const query = nullsToUndefined(advancedFilters);
+
+  const toggleFavoritesOnly = () =>
+    setFilters({ favorites: favorites ? null : true, page: 1 });
+
+  const sectorFilter = getSectorFilter(query.positions ?? []);
+
+  const setSectorFilter = (value: SectorFilterValue) => {
+    if (value === 'custom') return;
+    setFilters({
+      positions: value === 'all' ? null : getSectorPositions(value),
+      page: 1,
+    });
+  };
+
   return {
     players,
+    favoritesOnly: favorites,
+    toggleFavoritesOnly,
+    sectorFilter,
+    setSectorFilter,
     sorting,
     onSortingChange,
     setFilters,
     draftName,
     setDraftName,
-    advancedFilters: nullsToUndefined(advancedFilters),
+    advancedFilters: query,
     activeAdvancedFilterCount,
     hasActiveFilters,
     clearFilters,

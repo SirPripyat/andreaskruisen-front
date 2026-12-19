@@ -1,10 +1,6 @@
 import { Badge } from '@/components/ui';
-import type { TransferOriginType } from '../types';
-
-const ORIGIN_LABEL: Record<TransferOriginType, string> = {
-  MARKET: 'Mercado',
-  NEGOTIATION: 'Negociação',
-};
+import type { TransferOriginType } from '@/features/season/transfers';
+import { TRANSFER_ORIGINS } from '../constants';
 
 export const TransferOriginBadge = ({
   originType,
@@ -17,6 +13,6 @@ export const TransferOriginBadge = ({
     variant={originType === 'MARKET' ? 'secondary' : 'outline'}
     className={className}
   >
-    {ORIGIN_LABEL[originType]}
+    {TRANSFER_ORIGINS[originType].label}
   </Badge>
 );

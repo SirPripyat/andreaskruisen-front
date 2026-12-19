@@ -1,4 +1,5 @@
 import { CoinsIcon, TicketPercentIcon, UserIcon } from 'lucide-react';
+import { TeamCrest } from '@/components';
 import { Badge } from '@/components/ui';
 import { cn, formatNumber, getOverallRatingClassName } from '@/lib';
 
@@ -28,14 +29,7 @@ export const TeamInfoPanel = ({
         'flex flex-wrap gap-4 px-5 py-4 items-center',
       )}
     >
-      <img
-        src={crestUrl}
-        alt={team}
-        className={'size-16 shrink-0 object-contain sm:size-24'}
-        onError={(event) => {
-          event.currentTarget.style.visibility = 'hidden';
-        }}
-      />
+      <TeamCrest crestUrl={crestUrl} name={team} size={'xl'} />
       <div className={'flex min-w-0 flex-1 flex-col gap-1'}>
         <h1
           className={

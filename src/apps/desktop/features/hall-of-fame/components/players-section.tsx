@@ -1,20 +1,21 @@
 import { SearchIcon } from 'lucide-react';
 import { useState } from 'react';
+import { SectionHeading, TeamCrest } from '@/components';
 import {
+  Button,
   Input,
   SelectOptions,
   Skeleton,
   toSelectOptions,
 } from '@/components/ui';
+import type { HallOfFamePlayers } from '@/features/season/hall-of-fame';
 import {
-  ALL_TEAMS,
   type GoalLeader,
   getLeaderRanks,
   type HallOfFame,
-  type HallOfFamePlayers,
-  useGoalLeadersList,
 } from '@/features/season/tournaments';
 import { cn, formatDecimal } from '@/lib';
+import { ALL_TEAMS, useGoalLeadersList } from '@/shared/features/tournaments';
 import {
   describeMatchStage,
   formatScoreFor,
@@ -31,8 +32,6 @@ import {
   type HallTableColumn,
   MineBadge,
   PlayerAvatar,
-  SectionHeading,
-  TeamCrest,
 } from './hall-primitives';
 
 type RankingMetric = 'scorers' | 'assists' | 'contributions';
@@ -161,8 +160,9 @@ export const PlayerRanking = ({
   return (
     <section className={'flex flex-col gap-3.5'}>
       <SectionHeading
+        as={'h3'}
         title={config.title}
-        caption={
+        count={
           isFiltering
             ? `${filteredLeaders.length} de ${rows.length}`
             : `top ${Math.min(LIST_LIMIT, rows.length)}`
@@ -180,7 +180,8 @@ export const PlayerRanking = ({
             const isActive = item.value === metric;
 
             return (
-              <button
+              <Button
+                variant={'unstyled'}
                 key={item.value}
                 type={'button'}
                 aria-pressed={isActive}
@@ -193,7 +194,7 @@ export const PlayerRanking = ({
                 )}
               >
                 {item.label}
-              </button>
+              </Button>
             );
           })}
         </fieldset>
@@ -262,8 +263,9 @@ export const PlayerRanking = ({
                 <td className={cn(cellClass, 'text-muted-foreground')}>
                   <span className={'inline-flex min-w-0 items-center gap-2'}>
                     <TeamCrest
-                      team={row.team}
-                      className={'size-6 bg-transparent'}
+                      size={'sm'}
+                      crestUrl={row.team.crestUrl}
+                      className={'p-1'}
                     />
                     <span className={'truncate'}>{row.team.name}</span>
                   </span>
@@ -443,8 +445,9 @@ export const PlayerHighlights = ({
       >
         <section className={'flex min-w-0 flex-col gap-3.5'}>
           <SectionHeading
+            as={'h3'}
             title={'Chuteira de ouro'}
-            caption={'artilheiro de cada edição'}
+            count={'artilheiro de cada edição'}
           />
           {players.goldenBoots.length === 0 ? (
             <EmptyNote>{'Nenhuma edição encerrada ainda.'}</EmptyNote>
@@ -521,8 +524,9 @@ export const PlayerHighlights = ({
         {hasKnockout && (
           <section className={'flex min-w-0 flex-col gap-3.5'}>
             <SectionHeading
+              as={'h3'}
               title={'Gols decisivos'}
-              caption={'mata-mata e finais'}
+              count={'mata-mata e finais'}
             />
             {decisiveGoals.length === 0 ? (
               <EmptyNote>{'Nenhum gol em mata-mata ainda.'}</EmptyNote>

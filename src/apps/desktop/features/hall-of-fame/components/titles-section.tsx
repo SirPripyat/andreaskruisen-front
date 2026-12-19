@@ -1,10 +1,11 @@
 import { TrophyIcon } from 'lucide-react';
+import { SectionHeading, TeamCrest } from '@/components';
 import { Skeleton } from '@/components/ui';
 import type {
   HallOfFameChampionEdition,
   HallOfFameTitles,
   TitleCount,
-} from '@/features/season/tournaments';
+} from '@/features/season/hall-of-fame';
 import { cn, formatDate } from '@/lib';
 import {
   formatPenaltiesFor,
@@ -23,8 +24,6 @@ import {
   HallTable,
   InitialsAvatar,
   MineBadge,
-  SectionHeading,
-  TeamCrest,
 } from './hall-primitives';
 
 const titleSignature = (row: TitleCount) =>
@@ -132,7 +131,11 @@ const ChampionCard = ({ edition, streakLabel }: ChampionCardProps) => {
       >
         {champion ? (
           <>
-            <TeamCrest team={champion.team} className={'bg-transparent'} />
+            <TeamCrest
+              size={'md'}
+              crestUrl={champion.team.crestUrl}
+              className={'p-1'}
+            />
             <div className={'flex min-w-0 flex-1 flex-col'}>
               <span
                 className={
@@ -184,8 +187,9 @@ export const ChampionsGallery = ({
   return (
     <section className={'flex flex-col gap-3.5'}>
       <SectionHeading
+        as={'h3'}
         title={'Galeria de campeões'}
-        caption={`${champions.length}`}
+        count={`${champions.length}`}
       />
       <div
         className={
@@ -243,8 +247,9 @@ export const TitleRankings = ({
       >
         <section className={'flex min-w-0 flex-col gap-3.5'}>
           <SectionHeading
+            as={'h3'}
             title={'Ranking por dono'}
-            caption={hasKnockout ? 'títulos, vices e semis' : 'títulos e vices'}
+            count={hasKnockout ? 'títulos, vices e semis' : 'títulos e vices'}
           />
           {titles.byOwner.length === 0 ? (
             <EmptyNote>{`Nenhum dono chegou a ${podiumLabel} ainda.`}</EmptyNote>
@@ -295,8 +300,9 @@ export const TitleRankings = ({
 
         <section className={'flex min-w-0 flex-col gap-3.5'}>
           <SectionHeading
+            as={'h3'}
             title={'Ranking por clube'}
-            caption={'inclui times da CPU'}
+            count={'inclui times da CPU'}
           />
           {titles.byTeam.length === 0 ? (
             <EmptyNote>
@@ -323,7 +329,11 @@ export const TitleRankings = ({
                       )}
                     >
                       <span className={'flex items-center gap-2.5'}>
-                        <TeamCrest team={row.team} />
+                        <TeamCrest
+                          size={'md'}
+                          crestUrl={row.team.crestUrl}
+                          className={'rounded-[10px] bg-muted p-1'}
+                        />
                         <span className={'flex min-w-0 flex-col'}>
                           <span className={'truncate'}>{row.team.name}</span>
                           <span
@@ -355,8 +365,9 @@ export const TitleRankings = ({
 
       <section className={'flex flex-col gap-3.5'}>
         <SectionHeading
+          as={'h3'}
           title={'Bicampeões e sequências'}
-          caption={'quem defendeu o título'}
+          count={'quem defendeu o título'}
         />
         {titles.streaks.length === 0 ? (
           <EmptyNote>{'Nenhum campeão defendeu o título ainda.'}</EmptyNote>
@@ -374,7 +385,11 @@ export const TitleRankings = ({
                 }
               >
                 <div className={'flex items-center gap-3.5'}>
-                  <TeamCrest team={streak.team} className={'size-11'} />
+                  <TeamCrest
+                    size={'lg'}
+                    crestUrl={streak.team.crestUrl}
+                    className={'rounded-[10px] bg-muted p-1'}
+                  />
                   <div className={'flex min-w-0 flex-1 flex-col gap-0.5'}>
                     <span className={cn(KICKER_CLASS, 'text-value')}>
                       {getStreakTitle(streak.length)}

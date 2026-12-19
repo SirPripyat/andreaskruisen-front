@@ -10,7 +10,7 @@ export const PageHeaderContext = createContext<PageHeaderContextValue>({
 
 type PageHeaderProps = {
   title: string;
-  description?: string;
+  description?: ReactNode;
   actions?: ReactNode;
 };
 
@@ -24,19 +24,25 @@ export const PageHeader = ({
   if (hideTitle && !description && !actions) return null;
 
   return (
-    <div className={'flex flex-wrap items-center justify-between gap-4'}>
-      <div className={'flex flex-col gap-1'}>
-        {!hideTitle && (
-          <h1 className={'font-display font-semibold text-2xl'}>{title}</h1>
-        )}
-        {description && (
-          <p className={'max-w-2xl text-sm text-muted-foreground'}>
-            {description}
-          </p>
-        )}
+    <header className={'flex flex-wrap items-end justify-between gap-4'}>
+      <div className={'flex flex-col gap-2'}>
+        <span
+          className={
+            'min-h-4 font-mono font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.12em]'
+          }
+        >
+          {description}
+        </span>
+        <h1
+          className={
+            'font-black font-display text-[56px] uppercase leading-[0.9]'
+          }
+        >
+          {title}
+        </h1>
       </div>
 
       {actions}
-    </div>
+    </header>
   );
 };

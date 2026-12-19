@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui';
+import { Avatar, AvatarFallback, AvatarImage, Button } from '@/components/ui';
 import { getOverallAtPosition } from '@/features/season/squads';
 import {
   cn,
@@ -25,7 +25,8 @@ export const PitchPlayerSlotMobile = ({
   const { player, position } = slot;
 
   return (
-    <button
+    <Button
+      variant={'unstyled'}
       type={'button'}
       onClick={onTap}
       disabled={!editable && !player}
@@ -99,6 +100,6 @@ export const PitchPlayerSlotMobile = ({
           {player.name}
         </span>
       )}
-    </button>
+    </Button>
   );
 };

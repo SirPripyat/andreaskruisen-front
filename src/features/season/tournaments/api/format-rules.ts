@@ -1,4 +1,4 @@
-import type { GroupStageConfig, TournamentFormat } from '../types/tournament';
+import type { GroupStageConfig, TournamentFormat } from '../types';
 
 // Fase de liga do CHAMPIONS (LEAGUE_PHASE.teamsCount no backend).
 export const CHAMPIONS_MAX_TEAMS = 24;

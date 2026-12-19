@@ -3,15 +3,17 @@ import {
   ArrowLeftRightIcon,
   ArrowUpRightIcon,
 } from 'lucide-react';
-import { SectionTitle, TeamCrest } from '@/apps/mobile/components';
+import { SectionTitle } from '@/apps/mobile/components';
+import { TeamCrest } from '@/components';
 import { Skeleton } from '@/components/ui';
 import {
   joinTransferPlayerNames,
   type TeamTransferView,
   toTeamPerspective,
 } from '@/features/season/team-detail';
+import type { Transfer } from '@/features/season/transfers';
 import { cn, formatNumber, formatShortDate } from '@/lib';
-import type { Transfer } from '@/shared/features/transfers';
+import { TRANSFER_ORIGINS } from '@/shared/features/transfers';
 import {
   CARD_CLASSES,
   LABEL_CLASSES,
@@ -39,11 +41,6 @@ const DIRECTION_META: Record<
     tile: 'bg-info-surface text-info',
     preposition: 'troca com',
   },
-};
-
-const ORIGIN_LABELS: Record<Transfer['originType'], string> = {
-  MARKET: 'mercado',
-  NEGOTIATION: 'negociação',
 };
 
 const monthFormatter = new Intl.DateTimeFormat('pt-BR', {
@@ -184,8 +181,8 @@ export const ClubTransfersTab = ({
                         {meta.preposition}
                       </span>
                       <TeamCrest
+                        size={'xs'}
                         crestUrl={view.partnerTeam.crestUrl}
-                        className={'size-4'}
                       />
                       <span
                         className={
@@ -208,7 +205,9 @@ export const ClubTransfersTab = ({
                       className={'font-mono text-[10px] text-muted-foreground'}
                     >
                       {formatShortDate(view.transfer.date)} ·{' '}
-                      {ORIGIN_LABELS[view.transfer.originType]}
+                      {TRANSFER_ORIGINS[
+                        view.transfer.originType
+                      ].label.toLowerCase()}
                     </span>
                   </span>
                 </li>

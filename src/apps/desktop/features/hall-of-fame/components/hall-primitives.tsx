@@ -1,44 +1,10 @@
-import { ShieldIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import type {
-  MatchPlayerOption,
-  TeamSummary,
-} from '@/features/season/tournaments';
+import type { MatchPlayerOption } from '@/features/season/tournaments';
 import { cn, getInitials } from '@/lib';
 import { KICKER_CLASS } from '../utils';
 
-// Peças pequenas repetidas pelas seções do hall da fama: escudo, avatar,
+// Peças pequenas repetidas pelas seções do hall da fama: avatar,
 // títulos de capítulo/seção, tabela e estados vazio/erro.
-
-type TeamCrestProps = {
-  team: TeamSummary;
-  className?: string;
-};
-
-export const TeamCrest = ({ team, className }: TeamCrestProps) => (
-  <span
-    className={cn(
-      'grid size-9 shrink-0 place-items-center overflow-hidden rounded-[10px] bg-muted',
-      className,
-    )}
-  >
-    {team.crestUrl ? (
-      <img
-        src={team.crestUrl}
-        alt={''}
-        className={'size-full object-contain p-1'}
-        onError={(event) => {
-          event.currentTarget.style.visibility = 'hidden';
-        }}
-      />
-    ) : (
-      <ShieldIcon
-        className={'size-4 text-muted-foreground'}
-        aria-hidden={true}
-      />
-    )}
-  </span>
-);
 
 type PlayerAvatarProps = {
   player: MatchPlayerOption;
@@ -127,31 +93,6 @@ export const ChapterHeading = ({
         {title}
       </h2>
     </div>
-  </div>
-);
-
-type SectionHeadingProps = {
-  title: string;
-  caption?: string;
-};
-
-// Mesmo título de seção da tela de Torneios: display + legenda mono +
-// filete até a borda.
-export const SectionHeading = ({ title, caption }: SectionHeadingProps) => (
-  <div className={'flex flex-wrap items-center gap-x-2.5 gap-y-1'}>
-    <h3
-      className={
-        'font-display font-extrabold text-[22px] uppercase tracking-wide'
-      }
-    >
-      {title}
-    </h3>
-    {caption && (
-      <span className={'font-mono text-muted-foreground text-xs'}>
-        {caption}
-      </span>
-    )}
-    <span className={'h-px min-w-6 flex-1 bg-border'} />
   </div>
 );
 

@@ -1,4 +1,5 @@
 import { CheckIcon } from 'lucide-react';
+import { Button } from '@/components/ui';
 import { cn } from '@/lib';
 
 type WizardStep<TStepId extends string> = { id: TStepId; label: string };
@@ -34,7 +35,8 @@ export const WizardStepDots = <TStepId extends string>({
         const unlocked = isStepUnlocked(index);
 
         return (
-          <button
+          <Button
+            variant={'unstyled'}
             key={step.id}
             type={'button'}
             disabled={!unlocked}
@@ -65,7 +67,7 @@ export const WizardStepDots = <TStepId extends string>({
             >
               {step.label}
             </span>
-          </button>
+          </Button>
         );
       })}
     </nav>

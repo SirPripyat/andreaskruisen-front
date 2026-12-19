@@ -7,14 +7,14 @@ import type { ListNegotiationsQuery } from '@/features/season/negotiations/types
 import type {
   GetTournamentFixturesQuery,
   ListTournamentMatchesQuery,
-} from '@/features/season/tournaments/api';
-import type { TournamentFormat } from '@/features/season/tournaments/types';
-
+  TournamentFormat,
+} from '@/features/season/tournaments';
 export const queryKeys = {
   me: {
     detail: ['me'] as const,
     activeSeason: ['me', 'seasons', 'active'] as const,
     dashboard: ['me', 'dashboard'] as const,
+    coins: ['me', 'coins'] as const,
   },
 
   avatar: ['avatar'] as const,
@@ -85,8 +85,6 @@ export const queryKeys = {
     titles: (id: string | undefined) => ['club-titles', id] as const,
   },
 
-  favorites: ['favorites'] as const,
-
   negotiations: {
     all: ['negotiations'] as const,
     list: (query: ListNegotiationsQuery) => ['negotiations', query] as const,
@@ -132,7 +130,6 @@ export const queryKeys = {
 
   tournaments: {
     all: ['tournaments'] as const,
-    mine: ['tournaments', 'mine'] as const,
     detail: (tournamentId: string | undefined) =>
       ['tournament', tournamentId] as const,
     fixtures: (

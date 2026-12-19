@@ -5,8 +5,8 @@ import {
   type TeamDetailTab,
   useTeamDetailTabs,
 } from '@/features/season/team-detail';
+import { useTransfers } from '@/features/season/transfers';
 import { useBreadcrumbItems } from '@/hooks';
-import { useTransfers } from '@/shared/features/transfers';
 
 const TAB_LABELS: Record<TeamDetailTab, string> = {
   overview: 'Visão geral',
@@ -42,7 +42,7 @@ export const useMobileClubDetailScreen = () => {
   }));
 
   useBreadcrumbItems([
-    { label: 'Times', href: '/clubs' },
+    { label: 'Times', href: '/teams' },
     { label: club?.name ?? '' },
   ]);
 

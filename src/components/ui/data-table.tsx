@@ -1,4 +1,8 @@
-import type { Column, Table as TanstackTable } from '@tanstack/react-table';
+import type {
+  CellContext,
+  Column,
+  Table as TanstackTable,
+} from '@tanstack/react-table';
 import { flexRender } from '@tanstack/react-table';
 import { cn } from 'cn';
 import {
@@ -8,7 +12,9 @@ import {
   CircleAlertIcon,
   InboxIcon,
 } from 'lucide-react';
+import { Fragment, type ReactNode } from 'react';
 import { formatNumber, getErrorMessage } from '@/lib';
+import { Button } from './button';
 import {
   Pagination,
   PaginationContent,
@@ -30,9 +36,19 @@ declare module '@tanstack/react-table' {
   // Declaration merging is the only way to extend a library's generic
   // interface, so `interface` is required here instead of `type`.
   interface ColumnMeta<TData, TValue> {
+    // Aplicado no cabeçalho e nas células da coluna.
     className?: string;
+    // Classes por célula, calculadas a partir da linha (ex.: cor de saldo).
+    cellClassName?: (context: CellContext<TData, TValue>) => string | undefined;
   }
 }
+
+// Linha divisória renderizada antes de uma linha (ex.: faixas da tabela).
+export type DataTableGroupRow = { label: ReactNode; className?: string };
+
+const HEAD_CLASS =
+  'h-auto border-b bg-muted/40 px-2.5 py-2.5 font-mono font-semibold text-[10px] text-muted-foreground uppercase tracking-[0.08em]';
+const CELL_CLASS = 'px-2.5 py-2 text-[13px] tabular-nums';
 
 type DataTableProps<TData> = {
   table: TanstackTable<TData>;
@@ -43,6 +59,14 @@ type DataTableProps<TData> = {
   emptyMessage?: string;
   skeletonRowCount?: number;
   className?: string;
+  // Classes extras por linha (ex.: destacar o elenco do usuário).
+  getRowClassName?: (row: TData) => string | undefined;
+  // Classes extras do cabeçalho, aplicadas por cima do estilo padrão.
+  headClassName?: string;
+  striped?: boolean;
+  // Sem borda/arredondamento quando o container já desenha o card.
+  bordered?: boolean;
+  getGroupRow?: (row: TData, index: number) => DataTableGroupRow | undefined;
 };
 
 export const DataTable = <TData,>({
@@ -54,12 +78,17 @@ export const DataTable = <TData,>({
   emptyMessage = 'Nenhum dado encontrado.',
   skeletonRowCount = 5,
   className,
+  getRowClassName,
+  headClassName,
+  striped = false,
+  bordered = true,
+  getGroupRow,
 }: DataTableProps<TData>) => {
   const columnCount = table.getAllLeafColumns().length;
   const rows = table.getRowModel().rows;
 
   return (
-    <div className="rounded-xl border">
+    <div className={cn(bordered && 'overflow-hidden rounded-xl border')}>
       <Table className={className}>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -68,8 +97,9 @@ export const DataTable = <TData,>({
                 <TableHead
                   key={header.id}
                   className={cn(
+                    HEAD_CLASS,
                     header.column.columnDef.meta?.className,
-                    'font-normal text-sm text-muted-foreground',
+                    headClassName,
                   )}
                 >
                   {header.isPlaceholder
@@ -93,7 +123,7 @@ export const DataTable = <TData,>({
                 {table.getAllLeafColumns().map((column) => (
                   <TableCell
                     key={column.id}
-                    className={column.columnDef.meta?.className}
+                    className={cn(CELL_CLASS, column.columnDef.meta?.className)}
                   >
                     <Skeleton className="h-5 w-full max-w-32" />
                   </TableCell>
@@ -127,21 +157,54 @@ export const DataTable = <TData,>({
 
           {!isPending &&
             !isError &&
-            rows.map((row, index) => (
-              <TableRow
-                key={row.id}
-                className={index % 2 === 1 ? 'bg-muted/40' : undefined}
-              >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell
-                    key={cell.id}
-                    className={cell.column.columnDef.meta?.className}
+            rows.map((row, index) => {
+              const groupRow = getGroupRow?.(row.original, index);
+
+              return (
+                <Fragment key={row.id}>
+                  {groupRow && (
+                    <TableRow className={'hover:bg-transparent'}>
+                      <TableCell
+                        colSpan={columnCount}
+                        className={cn(
+                          'bg-background/60 px-3.5 py-1.5 font-mono font-semibold text-[10px] uppercase tracking-wider',
+                          groupRow.className,
+                        )}
+                      >
+                        {groupRow.label}
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  <TableRow
+                    className={cn(
+                      'hover:bg-muted/30',
+                      striped && index % 2 === 1 && 'bg-muted/40',
+                      getRowClassName?.(row.original),
+                    )}
                   >
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
+                    {row.getVisibleCells().map((cell) => {
+                      const meta = cell.column.columnDef.meta;
+
+                      return (
+                        <TableCell
+                          key={cell.id}
+                          className={cn(
+                            CELL_CLASS,
+                            meta?.className,
+                            meta?.cellClassName?.(cell.getContext()),
+                          )}
+                        >
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </TableCell>
+                      );
+                    })}
+                  </TableRow>
+                </Fragment>
+              );
+            })}
         </TableBody>
       </Table>
     </div>
@@ -150,7 +213,7 @@ export const DataTable = <TData,>({
 
 type DataTableColumnHeaderProps<TData, TValue> = {
   column: Column<TData, TValue>;
-  children: React.ReactNode;
+  children: ReactNode;
 };
 
 export const DataTableColumnHeader = <TData, TValue>({
@@ -164,7 +227,8 @@ export const DataTableColumnHeader = <TData, TValue>({
   const sorted = column.getIsSorted();
 
   return (
-    <button
+    <Button
+      variant={'unstyled'}
       type="button"
       onClick={column.getToggleSortingHandler()}
       className={cn(
@@ -178,7 +242,7 @@ export const DataTableColumnHeader = <TData, TValue>({
       {!sorted && (
         <ArrowUpDownIcon className="size-3.5 text-muted-foreground/50" />
       )}
-    </button>
+    </Button>
   );
 };
 

@@ -1,14 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useMe } from '@/features/auth';
+import { useHallOfFame } from '@/features/season/hall-of-fame';
 import {
-  ALL_TEAMS,
   getLeaderRanks,
   TOURNAMENT_FORMATS,
   type TournamentFormat,
-  useGoalLeadersList,
-  useHallOfFame,
 } from '@/features/season/tournaments';
 import { useDebouncedValue } from '@/hooks';
+import { ALL_TEAMS, useGoalLeadersList } from '@/shared/features/tournaments';
 import type { HallOfFameMetric } from '../utils';
 
 const PODIUM_SIZE = 3;

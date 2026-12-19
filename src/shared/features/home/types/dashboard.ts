@@ -5,7 +5,7 @@ import {
   NEGOTIATION_STATUSES,
 } from '@/features/season/negotiations';
 import { TOURNAMENT_FORMATS } from '@/features/season/tournaments';
-import { transferSchema } from '@/shared/features/transfers';
+import { transferSchema } from '@/features/season/transfers';
 
 const matchOutcomeSchema = z.enum(['V', 'E', 'D']);
 

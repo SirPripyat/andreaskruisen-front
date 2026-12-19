@@ -2,8 +2,8 @@ import { lazy, Suspense } from 'react';
 import { useIsMobile } from '@/hooks';
 
 const DesktopClubDetailScreen = lazy(() =>
-  import('@/features/season/team-detail').then((module) => ({
-    default: module.TeamDetailScreen,
+  import('@/apps/desktop/features/clubs').then((module) => ({
+    default: module.ClubDetailScreen,
   })),
 );
 

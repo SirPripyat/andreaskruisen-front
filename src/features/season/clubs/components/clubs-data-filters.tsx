@@ -5,7 +5,7 @@ import {
   toSelectOptions,
 } from '@/components';
 import { LeagueCell } from '@/features/admin/leagues';
-import { formatNumber, type PaginatedResult } from '@/lib';
+import { formatNumber, type PaginatedResult, pluralize } from '@/lib';
 import { ALL_LEAGUES } from '../constants';
 import { useClubsDataFilters } from '../hooks';
 import type { ClubWithRatings } from '../types';
@@ -59,8 +59,7 @@ export const ClubsDataFilters = ({ data }: ClubsFiltersProps) => {
 
       {data && (
         <span className={'text-muted-foreground text-sm ml-8'}>
-          {formatNumber(data.total)} time
-          {data.total === 1 ? '' : 's'}
+          {formatNumber(data.total)} {pluralize(data.total, 'time', 'times')}
         </span>
       )}
     </div>

@@ -1,12 +1,12 @@
-import { cn } from '@/lib';
+import { TeamCrest, type TeamCrestSize } from './team-crest';
 
 type Size = 'sm' | 'md' | 'lg' | 'xl';
 
-const SIZE_STYLE: Record<Size, string> = {
-  sm: 'size-4',
-  md: 'size-6',
-  lg: 'size-8',
-  xl: 'size-12',
+const CREST_SIZE: Record<Size, TeamCrestSize> = {
+  sm: 'xs',
+  md: 'sm',
+  lg: 'md',
+  xl: 'lg',
 };
 
 type TeamCellProps = {
@@ -26,11 +26,7 @@ export const TeamCell = ({
 }: TeamCellProps) => {
   return (
     <div className={'flex items-center gap-2'}>
-      <img
-        src={crestUrl}
-        alt={name}
-        className={cn('object-contain', SIZE_STYLE[size])}
-      />
+      <TeamCrest crestUrl={crestUrl} size={CREST_SIZE[size]} />
       <div className="flex flex-col gap-1">
         <span>{name}</span>
 

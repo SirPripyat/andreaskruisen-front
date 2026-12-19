@@ -1,6 +1,6 @@
 import { SectionTitle } from '@/apps/mobile/components';
 import { Skeleton } from '@/components/ui';
-import { getErrorMessage } from '@/lib';
+import { getErrorMessage, pluralize } from '@/lib';
 import { useMobileMarketTimeline } from '../hooks';
 import { MarketTeamFilterSheet } from './market-team-filter-sheet';
 import { MarketTransferCard } from './market-transfer-card';
@@ -31,7 +31,7 @@ export const MarketTimelineList = () => {
           <span
             className={'shrink-0 font-mono text-[11px] text-muted-foreground'}
           >
-            {`${count} ${count === 1 ? 'transferência' : 'transferências'}`}
+            {`${count} ${pluralize(count, 'transferência', 'transferências')}`}
           </span>
         )}
       </div>

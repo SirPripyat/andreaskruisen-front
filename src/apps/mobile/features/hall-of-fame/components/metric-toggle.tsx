@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui';
 import { cn } from '@/lib';
 import { HALL_OF_FAME_METRICS, type HallOfFameMetric } from '../utils';
 
@@ -17,7 +18,8 @@ export const MetricToggle = ({ value, onChange }: MetricToggleProps) => (
       const isActive = item.value === value;
 
       return (
-        <button
+        <Button
+          variant={'unstyled'}
           key={item.value}
           type={'button'}
           aria-pressed={isActive}
@@ -30,7 +32,7 @@ export const MetricToggle = ({ value, onChange }: MetricToggleProps) => (
           )}
         >
           {item.label}
-        </button>
+        </Button>
       );
     })}
   </fieldset>

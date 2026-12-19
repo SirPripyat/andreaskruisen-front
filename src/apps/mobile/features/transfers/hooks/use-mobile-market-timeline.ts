@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSeasonSquads } from '@/features/season/squads';
-import { useTransfers } from '@/shared/features/transfers';
-import { groupTransfersByDay } from '../utils';
+import { groupTransfersByDay, useTransfers } from '@/features/season/transfers';
 
 export const ALL_TEAMS = 'ALL';
 

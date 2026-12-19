@@ -15,6 +15,12 @@ const timeFormatter = new Intl.DateTimeFormat('pt-BR', { timeStyle: 'short' });
 
 export const formatNumber = (value: number) => numberFormatter.format(value);
 
+// Zero sai sem sinal; negativos usam o sinal de menos tipográfico.
+export const formatSigned = (value: number) => {
+  if (value === 0) return '0';
+  return `${value > 0 ? '+' : '−'}${formatNumber(Math.abs(value))}`;
+};
+
 export const formatDecimal = (value: number) => decimalFormatter.format(value);
 
 export const formatDate = (value: string | number | Date) =>

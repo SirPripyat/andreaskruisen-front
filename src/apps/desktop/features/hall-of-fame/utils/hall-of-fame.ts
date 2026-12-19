@@ -1,7 +1,7 @@
 import type {
   HallOfFameMatchSummary,
   HallOfFameTeam,
-} from '@/features/season/tournaments';
+} from '@/features/season/hall-of-fame';
 
 export const KICKER_CLASS =
   'font-mono font-semibold text-[11px] uppercase tracking-[0.12em]';

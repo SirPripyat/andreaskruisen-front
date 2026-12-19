@@ -1,14 +1,14 @@
 import { SectionTitle } from '@/apps/mobile/components';
 import { Skeleton } from '@/components/ui';
 import { getErrorMessage } from '@/lib';
-import { useMobileMarketNegotiations } from '../hooks';
+import { useMarketNegotiationSections } from '@/shared/features/transfers';
 import { MarketNegotiationCard } from './market-negotiation-card';
 
 const SKELETON_COUNT = 2;
 
 export const MarketNegotiationList = () => {
-  const { sections, hasNegotiations, expandClosed, isPending, isError, error } =
-    useMobileMarketNegotiations();
+  const { sections, hasNegotiations, isPending, isError, error } =
+    useMarketNegotiationSections();
 
   if (isPending) {
     return (
@@ -52,18 +52,6 @@ export const MarketNegotiationList = () => {
               negotiation={negotiation}
             />
           ))}
-
-          {section.hiddenCount > 0 && (
-            <button
-              type={'button'}
-              onClick={expandClosed}
-              className={
-                'h-11 rounded-xl border border-border-strong border-dashed font-semibold text-[13px] text-muted-foreground active:bg-muted'
-              }
-            >
-              {`Ver mais ${section.hiddenCount} ${section.hiddenCount === 1 ? 'encerrada' : 'encerradas'}`}
-            </button>
-          )}
         </section>
       ))}
     </div>

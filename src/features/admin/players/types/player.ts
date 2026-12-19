@@ -1,5 +1,5 @@
 import type { Nationality } from '@/features/admin/nationalities';
-import type { Team } from '@/features/admin/teams';
+import type { SeasonTeam } from '@/features/admin/teams';
 import type { SortOrder } from '@/lib';
 
 export type PlayerPosition = {
@@ -83,11 +83,11 @@ export type PlayerListItem = {
   photoUrl: string;
   birthdate: string;
   preferredFoot: string;
-  team: Team;
+  team: SeasonTeam;
   nationality: Nationality;
   positions: PlayerPosition[];
   latestRating: PlayerRating | null;
-  stats: PlayerStats;
+  stats?: PlayerStats;
   isFavorite: boolean;
 };
 
@@ -212,4 +212,5 @@ export type ListPlayersQuery = {
   pageSize: number;
   sortBy: PlayerSortField;
   sortOrder: SortOrder;
+  favoritesOnly?: boolean;
 } & PlayersAdvancedFilters;

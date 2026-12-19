@@ -2,7 +2,7 @@ import { useNegotiationWindowStatus } from '@/features/admin/negotiation-window'
 import { useSelectedSeason } from '@/features/admin/seasons';
 import { useMe } from '@/features/auth';
 import { useNegotiations } from '@/features/season/negotiations';
-import { useTransfers } from './use-transfers';
+import { useTransfers } from '@/features/season/transfers';
 
 export const useTransfersScreen = () => {
   const { selectedSeason } = useSelectedSeason();

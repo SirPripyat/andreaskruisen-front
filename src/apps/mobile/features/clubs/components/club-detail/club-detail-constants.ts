@@ -1,4 +1,5 @@
 import type { RecentMatchResult } from '@/features/admin/teams';
+import { pluralize } from '@/lib';
 
 // Mesmas classes base do detalhe de torneio mobile (hero, faixas, rótulos).
 export const CARD_CLASSES = 'overflow-hidden rounded-2xl border bg-card';
@@ -50,4 +51,4 @@ export const sortByPlayedAtDesc = (matches: RecentMatchResult[]) =>
   );
 
 export const formatPoints = (points: number) =>
-  points === 1 ? '+1 pt' : `+${points} pts`;
+  `+${points} ${pluralize(points, 'pt', 'pts')}`;

@@ -3,11 +3,9 @@ import { Link } from 'react-router';
 import { SectionTitle } from '@/apps/mobile/components';
 import { Skeleton } from '@/components/ui';
 import type { ClubTitle } from '@/features/season/clubs';
-import {
-  TOURNAMENT_FORMAT_LABELS,
-  TournamentFormatIcon,
-} from '@/features/season/tournaments';
-import { cn } from '@/lib';
+import { TOURNAMENT_FORMAT_LABELS } from '@/features/season/tournaments';
+import { cn, pluralize } from '@/lib';
+import { TournamentFormatIcon } from '@/shared/features/tournaments';
 import { CARD_CLASSES, PILL_CLASSES } from './club-detail-constants';
 
 const groupBySeason = (titles: ClubTitle[]) =>
@@ -22,7 +20,7 @@ const groupBySeason = (titles: ClubTitle[]) =>
   );
 
 const pluralTitles = (count: number) =>
-  count === 1 ? '1 título' : `${count} títulos`;
+  `${count} ${pluralize(count, 'título', 'títulos')}`;
 
 type ClubTitlesTabProps = {
   titles: ClubTitle[];
@@ -92,7 +90,7 @@ export const ClubTitlesTab = ({ titles, isPending }: ClubTitlesTabProps) => {
               'font-mono font-semibold text-[10px] text-muted-foreground uppercase tracking-wider'
             }
           >
-            {titles.length === 1 ? 'título' : 'títulos'}
+            {pluralize(titles.length, 'título', 'títulos')}
           </span>
         </div>
       </article>

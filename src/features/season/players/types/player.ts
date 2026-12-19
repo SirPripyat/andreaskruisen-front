@@ -3,6 +3,7 @@ import type {
   PlayerRating,
   PlayerStats,
 } from '@/features/admin/players';
+import type { SeasonTeam } from '@/features/admin/teams';
 
 export type PlayerDetail = {
   id: string;
@@ -11,7 +12,7 @@ export type PlayerDetail = {
   photoUrl: string;
   birthdate: string;
   preferredFoot: string;
-  team: { id: string; name: string; crestUrl: string };
+  team: SeasonTeam;
   nationality: { id: string; name: string; flagUrl: string };
   positions: PlayerPosition[];
   latestRating: PlayerRating | null;

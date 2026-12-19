@@ -1,17 +1,20 @@
-import { useHeaderAction } from '@/apps/mobile/components';
+import { StarIcon } from 'lucide-react';
 import { FilterChips, SearchInput } from '@/components';
-import { createSheetHandle, Skeleton } from '@/components/ui';
+import { Button, createSheetHandle, Skeleton } from '@/components/ui';
 import type { PlayerListItem } from '@/features/admin/players';
-import { formatNumber } from '@/lib';
+import { cn, formatNumber, pluralize } from '@/lib';
 import {
   ActiveFilterChips,
+  SECTOR_FILTER_OPTIONS,
+} from '@/shared/features/players';
+import { useHeaderAction } from '@/shared/layout';
+import {
   InfiniteScrollSentinel,
   PlayerActionsSheet,
   PlayerCard,
   PlayersFilterSheet,
 } from './components';
 import { useMobilePlayersScreen } from './hooks';
-import { SECTOR_FILTER_OPTIONS } from './utils';
 
 const SKELETON_COUNT = 6;
 
@@ -25,6 +28,8 @@ const openActions = (player: PlayerListItem) =>
 export const PlayersScreen = () => {
   const {
     name,
+    favoritesOnly,
+    toggleFavoritesOnly,
     sectorFilter,
     setSectorFilter,
     players,
@@ -63,14 +68,35 @@ export const PlayersScreen = () => {
       <PlayerActionsSheet handle={actionsHandle} />
 
       <div className={'flex flex-col gap-3'}>
-        <SearchInput
-          value={draftName}
-          onChange={setDraftName}
-          placeholder={'Buscar por nome…'}
-          className={
-            'max-w-none [&_input]:h-11 [&_input]:rounded-xl [&_input]:bg-background/60 [&_input]:text-[15px]'
-          }
-        />
+        <div className={'flex items-center gap-2'}>
+          <SearchInput
+            value={draftName}
+            onChange={setDraftName}
+            placeholder={'Buscar por nome…'}
+            className={
+              'min-w-0 max-w-none flex-1 [&_input]:h-11 [&_input]:rounded-xl [&_input]:bg-background/60 [&_input]:text-[15px]'
+            }
+          />
+          <Button
+            variant={'outline'}
+            aria-label={'Só favoritos'}
+            aria-pressed={favoritesOnly}
+            onClick={toggleFavoritesOnly}
+            className={cn(
+              'size-11 shrink-0 px-0',
+              favoritesOnly && 'border-value/40 bg-value/10 hover:bg-value/15',
+            )}
+          >
+            <StarIcon
+              className={cn(
+                'size-5',
+                favoritesOnly
+                  ? 'fill-value text-value'
+                  : 'text-muted-foreground',
+              )}
+            />
+          </Button>
+        </div>
 
         <FilterChips
           size={'lg'}
@@ -95,7 +121,10 @@ export const PlayersScreen = () => {
                 'shrink-0 font-mono text-muted-foreground text-xs tabular-nums'
               }
             >
-              {formatNumber(total)} jogador{total === 1 ? '' : 'es'}
+              {formatNumber(total)}{' '}
+              {favoritesOnly
+                ? pluralize(total, 'favorito', 'favoritos')
+                : pluralize(total, 'jogador', 'jogadores')}
             </span>
           )}
         </div>
@@ -119,7 +148,9 @@ export const PlayersScreen = () => {
         </div>
       ) : players.length === 0 ? (
         <p className={'text-muted-foreground text-sm'}>
-          {'Nenhum jogador encontrado.'}
+          {favoritesOnly
+            ? 'Nenhum jogador favoritado encontrado.'
+            : 'Nenhum jogador encontrado.'}
         </p>
       ) : (
         <div className={'flex flex-col gap-2.5'}>

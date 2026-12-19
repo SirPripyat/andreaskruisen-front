@@ -26,7 +26,9 @@ export const RequireSeason = () => {
             Cadastre ou selecione uma temporada para acessar esta página.
           </span>
         </div>
-        <Button render={<Link to="/seasons" />}>Ir para Temporadas</Button>
+        <Button render={<Link to={'/seasons'} />} nativeButton={false}>
+          Ir para Temporadas
+        </Button>
       </div>
     );
   }

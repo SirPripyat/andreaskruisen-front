@@ -1,140 +1,53 @@
-import {
-  type ColumnDef,
-  getCoreRowModel,
-  useReactTable,
-} from '@tanstack/react-table';
-import { Link } from 'react-router';
+import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
+import { StarIcon } from 'lucide-react';
+import { SearchInput } from '@/components';
 import {
   Button,
-  OverallRatingBadge,
-  PageHeader,
-  SearchInput,
-  TeamCell,
-} from '@/components';
-import {
   DataTable,
-  DataTableColumnHeader,
   DataTablePagination,
+  Skeleton,
 } from '@/components/ui';
+import { cn } from '@/lib';
+import { ActiveFilterChips } from '@/shared/features/players';
 import {
-  AvatarPlayer,
-  NationalityCell,
-  type PlayerListItem,
-  PlayerPositionCell,
-} from '@/features/admin/players';
-import { FavoriteButton } from '@/features/season/favorites';
-import { calculateAge, formatNumber, PREFERRED_FOOT_LABELS } from '@/lib';
-import {
-  ActionCell,
-  NegotiateButton,
-  useSeasonPlayersScreen,
-} from '@/shared/features/players';
-import { PlayersFiltersDrawer } from './components';
+  PlayerCard,
+  PlayersFiltersDrawer,
+  PlayersViewToggle,
+  SectorFilterChips,
+} from './components';
+import { useDesktopPlayersScreen } from './hooks';
 
 const PAGE_SIZE = 10;
 
-const columns: ColumnDef<PlayerListItem>[] = [
-  {
-    accessorKey: 'name',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column}>Jogador</DataTableColumnHeader>
-    ),
-    cell: ({ row }) => (
-      <Link to={`/players/${row.original.id}`} className={'hover:underline'}>
-        <AvatarPlayer {...row.original} />
-      </Link>
-    ),
-  },
-  {
-    id: 'overallRating',
-    accessorFn: (row) => row.latestRating?.overallRating,
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column}>Overall</DataTableColumnHeader>
-    ),
-    sortDescFirst: true,
-    cell: ({ row }) => (
-      <OverallRatingBadge
-        rating={row.original.latestRating?.overallRating ?? null}
-      />
-    ),
-  },
-  {
-    id: 'positions',
-    header: 'Posições',
-    cell: ({ row }) => (
-      <PlayerPositionCell positions={row.original.positions} />
-    ),
-  },
-  {
-    id: 'team',
-    header: 'Equipe',
-    cell: ({ row }) => (
-      <TeamCell
-        name={row.original.team.name}
-        crestUrl={row.original.team.crestUrl}
-      />
-    ),
-  },
-  {
-    id: 'nationality',
-    header: 'Nacionalidade',
-    cell: ({ row }) => (
-      <NationalityCell
-        flagUrl={row.original.nationality.flagUrl}
-        name={row.original.nationality.name}
-      />
-    ),
-  },
-  {
-    id: 'foot',
-    header: 'Pé preferido',
-    cell: ({ row }) => PREFERRED_FOOT_LABELS[row.original.preferredFoot],
-  },
-  {
-    id: 'age',
-    header: 'Idade',
-    cell: ({ row }) => calculateAge(row.original.birthdate),
-  },
-  {
-    id: 'actions',
-    header: '',
-    meta: { className: 'text-right' },
-    cell: ({ row }) => (
-      <div className={'flex items-center justify-end gap-1'}>
-        <FavoriteButton
-          playerId={row.original.id}
-          isFavorite={row.original.isFavorite}
-        />
-        <NegotiateButton
-          playerId={row.original.id}
-          teamId={row.original.team.id}
-          compact
-        />
-        <ActionCell id={row.original.id} />
-      </div>
-    ),
-  },
-];
+const CARD_GRID_CLASS =
+  'grid grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-4';
 
 export const PlayersScreen = () => {
   const {
     players,
+    columns,
+    isMine,
+    kicker,
+    favoritesOnly,
+    toggleFavoritesOnly,
+    view,
+    setView,
     sorting,
     onSortingChange,
     setFilters,
     draftName,
     setDraftName,
+    sectorFilter,
+    setSectorFilter,
     advancedFilters,
     activeAdvancedFilterCount,
-    hasActiveFilters,
-    clearFilters,
     applyAdvancedFilters,
     clearAdvancedFilters,
     isPending,
     isError,
     error,
     data,
-  } = useSeasonPlayersScreen();
+  } = useDesktopPlayersScreen();
 
   const table = useReactTable({
     data: players,
@@ -146,52 +59,130 @@ export const PlayersScreen = () => {
     getCoreRowModel: getCoreRowModel(),
   });
 
+  const isSectorFilter = sectorFilter !== 'all' && sectorFilter !== 'custom';
+
+  const emptyMessage = favoritesOnly
+    ? 'Nenhum jogador favoritado encontrado.'
+    : 'Nenhum jogador encontrado.';
+
   return (
     <>
-      <PageHeader
-        title={'Jogadores'}
-        description={
-          'Elenco de jogadores da temporada atual, com posições, nacionalidade e avaliações.'
-        }
-      />
-
-      <div className={'flex flex-wrap items-center gap-3'}>
-        <SearchInput
-          value={draftName}
-          onChange={setDraftName}
-          placeholder={'Buscar jogador...'}
-          className={'w-full sm:w-auto'}
-        />
-        <PlayersFiltersDrawer
-          filters={advancedFilters}
-          activeFilterCount={activeAdvancedFilterCount}
-          onApply={applyAdvancedFilters}
-          onClear={clearAdvancedFilters}
-        />
-
-        {hasActiveFilters && (
-          <Button variant={'ghost'} onClick={clearFilters}>
-            Limpar filtros
-          </Button>
-        )}
-
-        {data && (
-          <span className={'text-muted-foreground text-xs'}>
-            {formatNumber(data.total)} jogador
-            {data.total === 1 ? '' : 'es'}
+      <header className={'flex flex-wrap items-end justify-between gap-4'}>
+        <div className={'flex flex-col gap-2'}>
+          <span
+            className={
+              'min-h-4 font-mono font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.12em]'
+            }
+          >
+            {kicker}
           </span>
-        )}
+          <h1
+            className={
+              'font-black font-display text-[56px] uppercase leading-[0.9]'
+            }
+          >
+            {'Jogadores'}
+          </h1>
+        </div>
+
+        <Button
+          variant={'outline'}
+          aria-pressed={favoritesOnly}
+          onClick={toggleFavoritesOnly}
+          className={cn(
+            'h-10 px-3.5',
+            favoritesOnly &&
+              'border-value/40 bg-value/10 text-value hover:bg-value/15 hover:text-value',
+          )}
+        >
+          <StarIcon className={'fill-value text-value'} />
+          {'Favoritos'}
+        </Button>
+      </header>
+
+      <div className={'flex flex-col gap-3'}>
+        <div className={'flex flex-wrap items-center justify-between gap-3'}>
+          <div className={'flex flex-wrap items-center gap-3'}>
+            <SearchInput
+              value={draftName}
+              onChange={setDraftName}
+              placeholder={'Buscar por nome…'}
+              className={
+                'w-75 max-w-none [&_input]:h-10 [&_input]:rounded-full [&_input]:pl-9'
+              }
+            />
+            <SectorFilterChips
+              value={sectorFilter}
+              onChange={setSectorFilter}
+            />
+          </div>
+
+          <div className={'flex flex-wrap items-center gap-2'}>
+            <PlayersViewToggle value={view} onChange={setView} />
+            <PlayersFiltersDrawer
+              filters={advancedFilters}
+              activeFilterCount={activeAdvancedFilterCount}
+              onApply={applyAdvancedFilters}
+              onClear={clearAdvancedFilters}
+            />
+          </div>
+        </div>
+
+        <ActiveFilterChips
+          filters={advancedFilters}
+          onApply={applyAdvancedFilters}
+          hidePositions={isSectorFilter}
+        />
       </div>
 
-      <DataTable
-        table={table}
-        isPending={isPending}
-        isError={isError}
-        error={error}
-        errorMessage={'Não foi possível carregar os jogadores.'}
-        emptyMessage={'Nenhum jogador encontrado.'}
-        skeletonRowCount={PAGE_SIZE}
-      />
+      {view === 'list' ? (
+        <DataTable
+          table={table}
+          isPending={isPending}
+          isError={isError}
+          error={error}
+          errorMessage={'Não foi possível carregar os jogadores.'}
+          emptyMessage={emptyMessage}
+          skeletonRowCount={PAGE_SIZE}
+          getRowClassName={(player) =>
+            isMine(player.team.id)
+              ? 'bg-accent/5 hover:bg-accent/10'
+              : undefined
+          }
+        />
+      ) : (
+        <>
+          {isError && (
+            <p className={'text-destructive text-sm'}>
+              {'Não foi possível carregar os jogadores.'}
+            </p>
+          )}
+
+          {isPending ? (
+            <div className={CARD_GRID_CLASS}>
+              {Array.from({ length: PAGE_SIZE }, (_, index) => (
+                <Skeleton
+                  // biome-ignore lint/suspicious/noArrayIndexKey: fixed-size placeholder list, order never changes
+                  key={index}
+                  className={'h-36 w-full rounded-2xl'}
+                />
+              ))}
+            </div>
+          ) : players.length === 0 && !isError ? (
+            <p className={'text-muted-foreground text-sm'}>{emptyMessage}</p>
+          ) : (
+            <div className={CARD_GRID_CLASS}>
+              {players.map((player) => (
+                <PlayerCard
+                  key={player.id}
+                  player={player}
+                  isMine={isMine(player.team.id)}
+                />
+              ))}
+            </div>
+          )}
+        </>
+      )}
 
       {data && (
         <DataTablePagination

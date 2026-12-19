@@ -1,6 +1,8 @@
 import { ChevronRightIcon, EllipsisVerticalIcon, StarIcon } from 'lucide-react';
 import { Link } from 'react-router';
-import { PlayerPhoto, TeamCrest } from '@/apps/mobile/components';
+import { PlayerPhoto } from '@/apps/mobile/components';
+import { TeamCrest } from '@/components';
+import { Button } from '@/components/ui';
 import type { PlayerListItem } from '@/features/admin/players';
 import {
   calculateAge,
@@ -61,7 +63,8 @@ export const PlayerCard = ({ player, onOpenActions }: PlayerCardProps) => {
           </span>
         </Link>
 
-        <button
+        <Button
+          variant={'unstyled'}
           type={'button'}
           aria-label={`Ações para ${player.name}`}
           onClick={() => onOpenActions(player)}
@@ -70,7 +73,7 @@ export const PlayerCard = ({ player, onOpenActions }: PlayerCardProps) => {
           }
         >
           <EllipsisVerticalIcon className={'size-5'} />
-        </button>
+        </Button>
       </div>
 
       <div
@@ -88,7 +91,7 @@ export const PlayerCard = ({ player, onOpenActions }: PlayerCardProps) => {
             {'Seu elenco'}
           </span>
         )}
-        <TeamCrest crestUrl={player.team.crestUrl} className={'size-6.5'} />
+        <TeamCrest size={'sm'} crestUrl={player.team.crestUrl} />
         <span className={'min-w-0 flex-1 truncate text-[13px]'}>
           <span className={'font-semibold'}>{player.team.name}</span>
           <span className={'text-muted-foreground'}>

@@ -95,7 +95,8 @@ export const UserMenu = ({ user }: UserMenuProps) => {
               }
             >
               {seasons.map((season) => (
-                <button
+                <Button
+                  variant={'unstyled'}
                   key={season.id}
                   type={'button'}
                   className={
@@ -107,7 +108,7 @@ export const UserMenu = ({ user }: UserMenuProps) => {
                   {season.id === selectedSeason.id && (
                     <CheckIcon className={'size-4 text-muted-foreground'} />
                   )}
-                </button>
+                </Button>
               ))}
             </div>
           </div>

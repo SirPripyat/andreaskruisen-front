@@ -1,5 +1,5 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui';
+import { Avatar, AvatarFallback, AvatarImage, Button } from '@/components/ui';
 import { getOverallAtPosition } from '@/features/season/squads';
 import {
   cn,
@@ -62,7 +62,8 @@ export const PitchPlayerSlot = ({
       overflow={'visible'}
     >
       {player ? (
-        <button
+        <Button
+          variant={'unstyled'}
           ref={setNodeRef}
           type={'button'}
           {...listeners}
@@ -120,7 +121,7 @@ export const PitchPlayerSlot = ({
           >
             {player.name}
           </span>
-        </button>
+        </Button>
       ) : (
         <div
           ref={setDroppableRef}

@@ -9,7 +9,6 @@ export const useAddFavorite = () => {
     mutationFn: addFavorite,
     meta: { errorMessage: 'Não foi possível favoritar o jogador.' },
     onSuccess: (_data, playerId) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.favorites });
       queryClient.invalidateQueries({ queryKey: queryKeys.seasonPlayers.all });
       queryClient.invalidateQueries({
         queryKey: queryKeys.seasonPlayers.detail(playerId),

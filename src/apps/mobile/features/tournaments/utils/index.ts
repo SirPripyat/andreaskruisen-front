@@ -1,2 +1,1 @@
-export * from './tournament-detail';
-export * from './tournament-status';
+export * from './knockout-rounds';

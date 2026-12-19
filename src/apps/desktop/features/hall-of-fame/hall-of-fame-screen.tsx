@@ -5,8 +5,8 @@ import { Button, Skeleton } from '@/components/ui';
 import {
   TOURNAMENT_FORMAT_SHORT_LABELS,
   TOURNAMENT_FORMATS,
-  TournamentFormatIcon,
 } from '@/features/season/tournaments';
+import { TournamentFormatIcon } from '@/shared/features/tournaments';
 import {
   CampaignsSection,
   ChampionsGallery,

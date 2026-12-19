@@ -1,8 +1,9 @@
 import { ChevronRightIcon, TicketPercentIcon } from 'lucide-react';
-import { Skeleton } from '@/components/ui';
+import { StatusBadge } from '@/components';
+import { Button, Skeleton } from '@/components/ui';
 import type { NegotiationWindowStatus } from '@/features/admin/negotiation-window';
-import { cn, formatNumber, formatShortDate } from '@/lib';
-import { useMarketSummary } from '../hooks';
+import { cn, formatNumber, formatShortDate, pluralize } from '@/lib';
+import { useMarketSummary } from '@/shared/features/transfers';
 
 type MarketWindowCardProps = {
   windowStatus?: NegotiationWindowStatus;
@@ -47,17 +48,13 @@ export const MarketWindowCard = ({
         </h2>
 
         {open && (
-          <span
-            className={cn(
-              'inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold text-xs',
-              open.feeEnabled
-                ? 'bg-value/12 text-value'
-                : 'bg-muted text-muted-foreground',
-            )}
+          <StatusBadge
+            tone={open.feeEnabled ? 'value' : 'muted'}
+            className={cn(open.feeEnabled && 'bg-value/12')}
           >
             <TicketPercentIcon aria-hidden={true} className={'size-3'} />
             {open.feeEnabled ? 'Com taxa' : 'Sem taxa'}
-          </span>
+          </StatusBadge>
         )}
       </div>
 
@@ -70,7 +67,7 @@ export const MarketWindowCard = ({
           >
             {formatNumber(tradeCount)}
             <span className={'ml-1.5 text-2xl text-muted-foreground'}>
-              {tradeCount === 1 ? 'troca' : 'trocas'}
+              {pluralize(tradeCount, 'troca', 'trocas')}
             </span>
           </span>
           <span className={'truncate text-muted-foreground text-xs'}>
@@ -109,7 +106,8 @@ export const MarketWindowCard = ({
         </span>
 
         {pendingReceived > 0 && (
-          <button
+          <Button
+            variant={'unstyled'}
             type={'button'}
             onClick={onRespond}
             className={
@@ -118,7 +116,7 @@ export const MarketWindowCard = ({
           >
             {'Responder'}
             <ChevronRightIcon aria-hidden={true} className={'size-3.5'} />
-          </button>
+          </Button>
         )}
       </div>
     </section>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TeamCrest } from '@/components';
 import {
   Combobox,
   ComboboxClear,
@@ -62,15 +63,10 @@ export const TeamCombobox = ({
     >
       <ComboboxInputGroup className={className}>
         {value && (
-          <img
-            src={value.crestUrl}
-            alt={''}
-            className={
-              'absolute top-1/2 left-1.5 size-4 shrink-0 -translate-y-1/2 object-contain'
-            }
-            onError={(event) => {
-              event.currentTarget.style.visibility = 'hidden';
-            }}
+          <TeamCrest
+            size={'xs'}
+            crestUrl={value.crestUrl}
+            className={'absolute top-1/2 left-1.5 -translate-y-1/2'}
           />
         )}
         <ComboboxInput

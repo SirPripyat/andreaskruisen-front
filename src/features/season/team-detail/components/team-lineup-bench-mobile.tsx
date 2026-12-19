@@ -3,6 +3,7 @@ import {
   AvatarFallback,
   AvatarImage,
   Badge,
+  Button,
   Skeleton,
 } from '@/components/ui';
 import {
@@ -14,6 +15,7 @@ import {
   getInitials,
   getOverallRatingClassName,
   getPositionGroupClassName,
+  pluralize,
 } from '@/lib';
 
 const SKELETON_ROW_KEYS = Array.from(
@@ -48,7 +50,7 @@ export const TeamLineupBenchMobile = ({
             'font-mono font-normal text-[11px] text-muted-foreground normal-case tracking-normal'
           }
         >
-          {bench.length} {bench.length === 1 ? 'jogador' : 'jogadores'}
+          {bench.length} {pluralize(bench.length, 'jogador', 'jogadores')}
         </span>
       </h3>
 
@@ -66,7 +68,8 @@ export const TeamLineupBenchMobile = ({
 
         {!isPending &&
           bench.map((player) => (
-            <button
+            <Button
+              variant={'unstyled'}
               key={player.id}
               type={'button'}
               onClick={() => onTap(player.id)}
@@ -99,7 +102,7 @@ export const TeamLineupBenchMobile = ({
               >
                 {Math.round(getOverallAtPosition(player, player.position))}
               </Badge>
-            </button>
+            </Button>
           ))}
       </div>
     </div>

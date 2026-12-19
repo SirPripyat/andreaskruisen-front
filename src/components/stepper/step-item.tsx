@@ -1,4 +1,5 @@
 import { CheckIcon } from 'lucide-react';
+import { Button } from '@/components/ui';
 import { cn } from '@/lib';
 import type { StepperStep } from './stepper';
 
@@ -34,7 +35,8 @@ export const StepItem = <TStepId extends string>({
   onStepClick,
   index,
 }: StepItemProps<TStepId>) => (
-  <button
+  <Button
+    variant={'unstyled'}
     type={'button'}
     disabled={!isUnlocked}
     aria-current={status === 'active' ? 'step' : undefined}
@@ -59,5 +61,5 @@ export const StepItem = <TStepId extends string>({
       )}
     </span>
     {step.label}
-  </button>
+  </Button>
 );

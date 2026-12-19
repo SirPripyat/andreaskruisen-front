@@ -1,80 +1,18 @@
-import type { LucideIcon } from 'lucide-react';
-import {
-  ArrowRightIcon,
-  CoinsIcon,
-  Cpu as CpuIcon,
-  HandshakeIcon,
-} from 'lucide-react';
+import { ArrowRightIcon, CoinsIcon } from 'lucide-react';
 import { Link } from 'react-router';
-import { TeamCrest } from '@/apps/mobile/components';
-import { OverallRatingBadge } from '@/components';
+import { OverallRatingBadge, TeamCrest } from '@/components';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui';
+import {
+  describeTransferTeams,
+  getPayingTeam,
+  type Transfer,
+  toPlayerMoves,
+} from '@/features/season/transfers';
 import { cn, formatNumber, formatTime } from '@/lib';
-import type {
-  Transfer,
-  TransferOriginType,
-  TransferPlayer,
-} from '@/shared/features/transfers';
-
-type TransferTeam = Transfer['fromTeam'];
-
-type PlayerMove = {
-  player: TransferPlayer;
-  from: TransferTeam;
-  to: TransferTeam;
-};
-
-const ORIGIN_META: Record<
-  TransferOriginType,
-  { label: string; icon: LucideIcon; tileClassName: string }
-> = {
-  NEGOTIATION: {
-    label: 'Negociação',
-    icon: HandshakeIcon,
-    tileClassName: 'bg-accent-surface text-accent',
-  },
-  MARKET: {
-    label: 'Mercado',
-    icon: CpuIcon,
-    tileClassName: 'bg-info-surface text-info',
-  },
-};
-
-// outgoingPlayers vão de fromTeam para toTeam; incomingPlayers fazem o
-// caminho inverso. Uma linha por jogador.
-const toPlayerMoves = (transfer: Transfer): PlayerMove[] => [
-  ...transfer.outgoingPlayers.map((player) => ({
-    player,
-    from: transfer.fromTeam,
-    to: transfer.toTeam,
-  })),
-  ...transfer.incomingPlayers.map((player) => ({
-    player,
-    from: transfer.toTeam,
-    to: transfer.fromTeam,
-  })),
-];
-
-// Numa compra/venda pura um dos lados vem vazio: a seta aponta só pra direção
-// em que os jogadores andaram.
-const describeTeams = ({
-  fromTeam,
-  toTeam,
-  outgoingPlayers,
-  incomingPlayers,
-}: Transfer) => {
-  if (incomingPlayers.length === 0) return `${fromTeam.name} → ${toTeam.name}`;
-  if (outgoingPlayers.length === 0) return `${toTeam.name} → ${fromTeam.name}`;
-  return `${fromTeam.name} ⇄ ${toTeam.name}`;
-};
-
-// fromTeam é o time de quem pediu a operação e é quem paga; custo negativo
-// (saldo líquido de uma negociação) significa que o outro lado pagou.
-const getPayingTeam = ({ cost, fromTeam, toTeam }: Transfer) =>
-  cost >= 0 ? fromTeam : toTeam;
+import { TRANSFER_ORIGINS } from '@/shared/features/transfers';
 
 export const MarketTransferCard = ({ transfer }: { transfer: Transfer }) => {
-  const origin = ORIGIN_META[transfer.originType];
+  const origin = TRANSFER_ORIGINS[transfer.originType];
   const moves = toPlayerMoves(transfer);
 
   return (
@@ -91,7 +29,7 @@ export const MarketTransferCard = ({ transfer }: { transfer: Transfer }) => {
 
         <div className={'flex min-w-0 flex-1 flex-col gap-0.5'}>
           <span className={'truncate font-semibold text-base leading-tight'}>
-            {describeTeams(transfer)}
+            {describeTransferTeams(transfer)}
           </span>
           <span className={'truncate font-mono text-muted-foreground text-xs'}>
             {`${origin.label} · ${formatTime(transfer.date)} · por ${transfer.requestedBy.name}`}
@@ -128,12 +66,12 @@ export const MarketTransferCard = ({ transfer }: { transfer: Transfer }) => {
                 aria-label={`De ${from.name} para ${to.name}`}
                 className={'flex shrink-0 items-center gap-1'}
               >
-                <TeamCrest crestUrl={from.crestUrl} className={'size-5'} />
+                <TeamCrest size={'sm'} crestUrl={from.crestUrl} />
                 <ArrowRightIcon
                   aria-hidden={true}
                   className={'size-3 text-accent'}
                 />
-                <TeamCrest crestUrl={to.crestUrl} className={'size-5'} />
+                <TeamCrest size={'sm'} crestUrl={to.crestUrl} />
               </span>
             </li>
           ))}

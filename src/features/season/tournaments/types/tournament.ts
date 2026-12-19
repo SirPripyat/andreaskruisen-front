@@ -262,6 +262,9 @@ export type TournamentStats = {
   playedMatches: number;
   remainingMatches: number;
   topScorer: GoalLeader | null;
+  // Top 5 da artilharia (topScorer é o 1º) — o ranking completo fica no
+  // GET /:id/top-scorers, usado só pela aba de artilharia.
+  topScorers: GoalLeader[];
   topAssist: GoalLeader | null;
   nextMatch: NextMatchSummary | null;
   // Maior rodada já disputada / total de rodadas da fase atual. null quando
@@ -270,8 +273,20 @@ export type TournamentStats = {
   totalRounds: number | null;
 };
 
-// GET /tournaments/:id — o torneio com as estatísticas da fase atual.
-export type TournamentDetail = Tournament & TournamentStats;
+// Campanha do time do usuário no GET /tournaments/:id — o time (nome e
+// escudo), a situação dele e o próximo jogo.
+export type MyTournamentCampaign = {
+  team: TeamSummary;
+  myStanding: MyStanding | null;
+  nextMatch: NextMatchSummary | null;
+};
+
+// GET /tournaments/:id — o torneio com as estatísticas da fase atual, o
+// campeão (quando encerrado) e a campanha do time do usuário.
+export type TournamentDetail = Tournament &
+  TournamentStats & {
+    myCampaign: MyTournamentCampaign;
+  };
 
 export type MyStandingStatus = 'ALIVE' | 'ELIMINATED' | 'CHAMPION' | 'FINISHED';
 
@@ -288,11 +303,24 @@ export type MyStanding =
       status: MyStandingStatus;
     };
 
-// GET /tournaments/mine — torneios da temporada que o time do usuário
-// disputa, com a classificação e o próximo jogo dele na fase vigente.
-export type MyTournament = Tournament & {
+// Progresso da fase vigente — mesmos campos de TournamentStats, mas
+// enviados direto na listagem pra que cada card não precise do GET /:id.
+export type TournamentProgress = Pick<
+  TournamentStats,
+  'currentRound' | 'totalRounds' | 'playedMatches' | 'totalMatches'
+>;
+
+// GET /tournaments — o torneio com os dados do time do usuário (quando ele
+// disputa) e o progresso da fase vigente, tudo numa chamada só.
+export type TournamentListItem = Tournament & {
+  // true = o time do usuário disputa este torneio.
+  isParticipating: boolean;
+  // null quando o usuário não disputa ou ainda não há classificação.
   myStanding: MyStanding | null;
+  // Próximo jogo do time do usuário na fase vigente.
   nextMatch: NextMatchSummary | null;
+  // null depois que o torneio é encerrado.
+  progress: TournamentProgress | null;
 };
 
 // Origem de um time preenchido automaticamente na etapa de elenco da

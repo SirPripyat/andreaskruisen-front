@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { SectionTitle, TeamCrest } from '@/apps/mobile/components';
+import { SectionTitle } from '@/apps/mobile/components';
+import { RecentFormChip, TeamCrest } from '@/components';
 import type { HeadToHeadRecord, SeasonCampaign } from '@/features/admin/teams';
 import type { ClubDetails } from '@/features/season/clubs';
 import {
@@ -148,12 +149,12 @@ const HeadToHeadCard = ({
   toneClassName,
 }: HeadToHeadCardProps) => (
   <Link
-    to={`/clubs/${record.opponent.id}`}
+    to={`/teams/${record.opponent.id}`}
     className={cn(CARD_CLASSES, 'flex flex-col gap-2.5 p-3.5 active:bg-muted')}
   >
     <span className={cn(LABEL_CLASSES, toneClassName)}>{label}</span>
     <span className={'flex min-w-0 items-center gap-2'}>
-      <TeamCrest crestUrl={record.opponent.crestUrl} className={'size-8'} />
+      <TeamCrest size={'md'} crestUrl={record.opponent.crestUrl} />
       <span className={'truncate font-semibold text-sm'}>
         {record.opponent.name}
       </span>
@@ -216,19 +217,12 @@ export const ClubOverviewTab = ({ club }: ClubOverviewTabProps) => {
               return (
                 <li key={match.matchId} className={'border-b last:border-b-0'}>
                   <Link
-                    to={`/clubs/${match.opponent.id}`}
+                    to={`/teams/${match.opponent.id}`}
                     className={
                       'flex items-center gap-2.5 px-3.5 py-2.5 active:bg-muted'
                     }
                   >
-                    <span
-                      className={cn(
-                        'grid size-6.5 shrink-0 place-items-center rounded-lg font-mono font-semibold text-xs',
-                        meta.tile,
-                      )}
-                    >
-                      {match.result}
-                    </span>
+                    <RecentFormChip result={match.result} />
                     <TeamCrest crestUrl={match.opponent.crestUrl} />
                     <span className={'flex min-w-0 flex-1 flex-col'}>
                       <span

@@ -11,8 +11,8 @@ import {
 } from '@/features/season/negotiations';
 import type { RosterBySector, SeasonSquad } from '@/features/season/squads';
 import { useRoster, useSeasonSquads } from '@/features/season/squads';
+import { useTransferQuote } from '@/features/season/transfers';
 import { useStepNavigation } from '@/hooks';
-import { useTransferQuote } from '@/shared/features/transfers';
 
 export const DIRECT_STEPS = [
   { id: 'opponent', label: 'Time' },

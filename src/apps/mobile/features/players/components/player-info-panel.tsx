@@ -1,9 +1,11 @@
 import { Link } from 'react-router';
+import { TeamCrest } from '@/components';
 import { Badge, Separator } from '@/components/ui';
 import {
   type PlayerPosition,
   PlayerPositionCell,
 } from '@/features/admin/players';
+import type { SeasonTeam } from '@/features/admin/teams';
 import { FavoriteButton } from '@/features/season/favorites';
 import { PlayerStatSquare } from '@/features/season/players';
 import {
@@ -18,7 +20,7 @@ type PlayerInfoPanelProps = {
   playerId: string;
   photoUrl: string;
   name: string;
-  team: { id: string; name: string; crestUrl: string };
+  team: SeasonTeam;
   nationality: { name: string; flagUrl: string };
   positions: PlayerPosition[];
   preferredFoot: string;
@@ -95,13 +97,9 @@ export const PlayerInfoPanel = ({
         <Badge
           variant={'outline'}
           className={'gap-1.5'}
-          render={<Link to={`/clubs/${team.id}`} />}
+          render={<Link to={`/teams/${team.id}`} />}
         >
-          <img
-            src={team.crestUrl}
-            alt={''}
-            className={'size-3.5 object-contain'}
-          />
+          <TeamCrest size={'xs'} crestUrl={team.crestUrl} />
           {team.name}
         </Badge>
 
@@ -122,7 +120,7 @@ export const PlayerInfoPanel = ({
       </div>
 
       <div className="flex flex-col gap-2">
-        <NegotiateButton playerId={playerId} teamId={team.id} fullWidth />
+        <NegotiateButton playerId={playerId} team={team} fullWidth />
 
         <FavoriteButton playerId={playerId} isFavorite={isFavorite} fullWidth />
       </div>

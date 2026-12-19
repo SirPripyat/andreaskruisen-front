@@ -1,7 +1,8 @@
-import { SectionTitle, useHeaderAction } from '@/apps/mobile/components';
+import { SectionTitle } from '@/apps/mobile/components';
 import { SearchInput } from '@/components';
 import { createSheetHandle, Skeleton } from '@/components/ui';
 import { formatNumber } from '@/lib';
+import { useHeaderAction } from '@/shared/layout';
 import {
   ClubCard,
   ClubsFilterSheet,

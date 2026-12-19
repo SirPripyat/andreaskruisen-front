@@ -9,17 +9,26 @@ import {
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
-import { TeamCrest } from '@/apps/mobile/components';
-import { Button } from '@/components/ui';
+import { TeamCrest } from '@/components';
 import {
-  NegotiationClauseBadge,
+  Avatar,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarImage,
+  Button,
+} from '@/components/ui';
+import {
   type NegotiationPlayerSummary,
   STATUS_LABELS,
   useAcceptNegotiation,
   useRejectNegotiation,
 } from '@/features/season/negotiations';
+import {
+  type DirectedNegotiation,
+  getNegotiationPerspective,
+} from '@/features/season/transfers';
 import { cn, formatDateTime, formatNumber } from '@/lib';
-import type { DirectedNegotiation } from '../hooks';
+import { NegotiationClauseBadge } from '@/shared/features/transfers';
 
 type TradeSideProps = {
   label: string;
@@ -36,33 +45,52 @@ const TradeSide = ({
 }: TradeSideProps) => (
   <div
     className={cn(
-      'flex min-w-0 flex-col gap-1',
-      align === 'end' && 'items-end text-right',
+      'flex min-w-0 items-center gap-2',
+      align === 'end' && 'flex-row-reverse',
     )}
   >
-    <span
+    {players.length > 0 && (
+      <AvatarGroup className={'shrink-0'}>
+        {players.map((player) => (
+          <Avatar key={player.id}>
+            <AvatarImage src={player.photoUrl} alt={player.name} />
+            <AvatarFallback>{player.name.charAt(0)}</AvatarFallback>
+          </Avatar>
+        ))}
+      </AvatarGroup>
+    )}
+    <div
       className={cn(
-        'font-mono font-semibold text-[10px] uppercase tracking-wider',
-        labelClassName,
+        'flex min-w-0 flex-1 flex-col gap-1',
+        align === 'end' && 'items-end text-right',
       )}
     >
-      {label}
-    </span>
-    {players.length > 0 ? (
-      players.map((player) => (
-        <Link
-          key={player.id}
-          to={`/players/${player.id}`}
-          className={'w-full truncate font-semibold text-[13px] leading-[18px]'}
-        >
-          {player.name}
-        </Link>
-      ))
-    ) : (
-      <span className={'text-muted-foreground text-xs italic'}>
-        {'Somente dinheiro'}
+      <span
+        className={cn(
+          'font-mono font-semibold text-[10px] uppercase tracking-wider',
+          labelClassName,
+        )}
+      >
+        {label}
       </span>
-    )}
+      {players.length > 0 ? (
+        players.map((player) => (
+          <Link
+            key={player.id}
+            to={`/players/${player.id}`}
+            className={
+              'w-full truncate font-semibold text-[13px] leading-[18px]'
+            }
+          >
+            {player.name}
+          </Link>
+        ))
+      ) : (
+        <span className={'text-muted-foreground text-xs italic'}>
+          {'Somente dinheiro'}
+        </span>
+      )}
+    </div>
   </div>
 );
 
@@ -121,33 +149,14 @@ export const MarketNegotiationCard = ({
 }: {
   negotiation: DirectedNegotiation;
 }) => {
-  const isReceived = negotiation.direction === 'received';
+  const { isReceived, counterparty, playersIn, playersOut, signedCoins } =
+    getNegotiationPerspective(negotiation);
   const isPending = negotiation.status === 'PENDING';
-
-  const counterparty = isReceived
-    ? negotiation.proposingSquad
-    : negotiation.targetSquad;
-
-  // Do ponto de vista de quem está vendo: outgoingPlayers saem de quem propõe.
-  const playersIn = isReceived
-    ? negotiation.outgoingPlayers
-    : negotiation.incomingPlayers;
-  const playersOut = isReceived
-    ? negotiation.incomingPlayers
-    : negotiation.outgoingPlayers;
-
-  // coinAmount positivo = quem propõe paga.
-  const signedCoins =
-    negotiation.coinAmount === null
-      ? 0
-      : isReceived
-        ? negotiation.coinAmount
-        : -negotiation.coinAmount;
 
   return (
     <article className={'overflow-hidden rounded-2xl border bg-card'}>
       <Link
-        to={`/clubs/${counterparty.team.id}`}
+        to={`/teams/${counterparty.team.id}`}
         className={'flex items-center gap-3 p-3.5 active:bg-accent/5'}
       >
         <span

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { TeamWithRatings } from '@/features/admin/teams';
-import { isValidGroupStageSetup, isValidMaxTeams } from '../api/format-rules';
+import { isValidGroupStageSetup, isValidMaxTeams } from '../api';
 import {
   type ConfederationQuotas,
   type GroupStageConfig,
@@ -179,6 +179,12 @@ export const createTournamentSchema = z
   );
 
 export type CreateTournamentFormValues = z.infer<typeof createTournamentSchema>;
+
+// Time escolhido no elenco do torneio, com o dono (ausente = CPU).
+export type SelectedTeamEntry = {
+  team: TeamWithRatings;
+  ownerId?: string;
+};
 
 export type CreateTournamentPayload = {
   name: string;

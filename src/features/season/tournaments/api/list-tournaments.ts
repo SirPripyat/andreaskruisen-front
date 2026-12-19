@@ -1,5 +1,5 @@
 import { api } from '@/lib';
-import type { Tournament } from '../types';
+import type { TournamentListItem } from '../types';
 
 export const listTournaments = () =>
-  api.get<Tournament[]>('/tournaments').then((res) => res.data);
+  api.get<TournamentListItem[]>('/tournaments').then((res) => res.data);

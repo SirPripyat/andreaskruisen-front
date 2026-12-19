@@ -1,6 +1,7 @@
 import { XIcon } from 'lucide-react';
 import { useState } from 'react';
 import {
+  Button,
   Combobox,
   ComboboxEmpty,
   ComboboxInput,
@@ -77,7 +78,8 @@ export const CountrySelect = ({
           className={cn(value && 'pl-7')}
         />
         {value && (
-          <button
+          <Button
+            variant={'unstyled'}
             type={'button'}
             aria-label={'Limpar seleção'}
             onClick={() => onValueChange(null)}
@@ -86,7 +88,7 @@ export const CountrySelect = ({
             }
           >
             <XIcon className={'size-4'} />
-          </button>
+          </Button>
         )}
         <ComboboxTrigger />
       </ComboboxInputGroup>

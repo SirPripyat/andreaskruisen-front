@@ -1,6 +1,7 @@
 import { ChevronLeftIcon } from 'lucide-react';
 import { useNavigate } from 'react-router';
-import type { HeaderBack } from './hooks';
+import { Button } from '@/components/ui';
+import type { HeaderBack } from '@/shared/layout';
 
 type HeaderBackButtonProps = {
   back: HeaderBack;
@@ -14,7 +15,8 @@ export const HeaderBackButton = ({ back }: HeaderBackButtonProps) => {
   const handleBack = () => (hasHistory() ? navigate(-1) : navigate(back.to));
 
   return (
-    <button
+    <Button
+      variant={'unstyled'}
       type={'button'}
       onClick={handleBack}
       className={
@@ -27,6 +29,6 @@ export const HeaderBackButton = ({ back }: HeaderBackButtonProps) => {
         strokeWidth={2.25}
       />
       <span className={'truncate'}>{back.label}</span>
-    </button>
+    </Button>
   );
 };

@@ -1,6 +1,6 @@
 import type { HeadToHeadRecord } from '@/features/admin/teams';
-import { TeamChip } from '@/features/season/tournaments';
 import { cn } from '@/lib';
+import { TeamChip } from '@/shared/features/tournaments';
 
 type TeamHeadToHeadProps = {
   biggestVictim: HeadToHeadRecord | null;

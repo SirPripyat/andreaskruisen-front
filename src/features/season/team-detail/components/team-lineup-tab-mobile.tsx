@@ -78,7 +78,8 @@ const SubstituteCandidateCard = ({
   relocationNote,
   onPick,
 }: SubstituteCandidateCardProps) => (
-  <button
+  <Button
+    variant={'unstyled'}
     type={'button'}
     onClick={onPick}
     className={
@@ -129,7 +130,7 @@ const SubstituteCandidateCard = ({
     >
       {Math.round(getOverallAtPosition(candidate, targetPosition))}
     </span>
-  </button>
+  </Button>
 );
 
 type SubstituteSheetBodyProps = {
@@ -487,7 +488,8 @@ export const TeamLineupTabMobile = ({
             const isSelected = option.value === formation;
 
             return (
-              <button
+              <Button
+                variant={'unstyled'}
                 key={option.value}
                 type={'button'}
                 onClick={() => {
@@ -523,7 +525,7 @@ export const TeamLineupTabMobile = ({
                 <span className={'text-[11px] leading-tight'}>
                   {option.label}
                 </span>
-              </button>
+              </Button>
             );
           })}
         </BottomSheetBody>

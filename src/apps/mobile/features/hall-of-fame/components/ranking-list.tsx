@@ -1,7 +1,7 @@
 import { TrophyIcon } from 'lucide-react';
 import { LeaderAvatar } from '@/apps/mobile/components';
 import type { HallOfFameLeader } from '@/features/season/tournaments';
-import { cn, formatDecimal } from '@/lib';
+import { cn, formatDecimal, pluralize } from '@/lib';
 import { HALL_OF_FAME_METRIC_CONFIG, type HallOfFameMetric } from '../utils';
 
 type RankingListProps = {
@@ -53,7 +53,7 @@ export const RankingList = ({
                 {leader.titles > 0 && (
                   <span
                     role={'img'}
-                    aria-label={`${leader.titles} ${leader.titles === 1 ? 'título' : 'títulos'}`}
+                    aria-label={`${leader.titles} ${pluralize(leader.titles, 'título', 'títulos')}`}
                     className={
                       'inline-flex shrink-0 items-center gap-0.5 font-mono font-semibold text-[11px] text-value'
                     }

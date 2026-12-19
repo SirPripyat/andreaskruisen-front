@@ -1,6 +1,6 @@
 import { ChevronRightIcon } from 'lucide-react';
 import { Link } from 'react-router';
-import { TeamCrest } from '@/apps/mobile/components';
+import { TeamCrest } from '@/components';
 import type { ClubDetails } from '@/features/season/clubs';
 import { cn, formatShortDate } from '@/lib';
 import {
@@ -22,7 +22,7 @@ type MatchSideProps = {
 
 const MatchSide = ({ name, crestUrl, score, isWinner }: MatchSideProps) => (
   <div className={'flex items-center gap-2.5'}>
-    <TeamCrest crestUrl={crestUrl} className={'size-6.5'} />
+    <TeamCrest size={'sm'} crestUrl={crestUrl} />
     <span
       className={cn(
         'min-w-0 flex-1 truncate text-sm',
@@ -83,7 +83,7 @@ export const ClubLastMatchCard = ({ club }: ClubLastMatchCardProps) => {
           </span>
         </span>
         <Link
-          to={`/clubs/${match.opponent.id}`}
+          to={`/teams/${match.opponent.id}`}
           className={
             'inline-flex h-8 shrink-0 items-center gap-0.5 font-semibold text-accent text-sm active:opacity-70'
           }

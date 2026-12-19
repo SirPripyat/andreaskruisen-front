@@ -1,4 +1,5 @@
 import { MenuIcon } from 'lucide-react';
+import { Button } from '@/components/ui';
 import { cn } from '@/lib';
 
 type MoreItemsNavItemProps = {
@@ -10,7 +11,8 @@ export const MoreItemsNavItem = ({
   isActive,
   toggleMoreItems,
 }: MoreItemsNavItemProps) => (
-  <button
+  <Button
+    variant={'unstyled'}
     type={'button'}
     aria-label={'Mais'}
     aria-current={isActive ? 'page' : undefined}
@@ -36,5 +38,5 @@ export const MoreItemsNavItem = ({
         Mais
       </span>
     )}
-  </button>
+  </Button>
 );

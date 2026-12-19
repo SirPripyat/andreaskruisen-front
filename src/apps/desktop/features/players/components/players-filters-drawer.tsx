@@ -62,7 +62,10 @@ export const PlayersFiltersDrawer = ({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger
         render={
-          <Button variant={activeFilterCount > 0 ? 'default' : 'outline'}>
+          <Button
+            variant={activeFilterCount > 0 ? 'default' : 'outline'}
+            className={'h-10 rounded-full px-3.5 font-semibold'}
+          >
             <ListFilterIcon />
             Filtros avançados
             {activeFilterCount > 0 && (

@@ -9,7 +9,6 @@ import { TeamsScreen } from '@/features/admin/teams/teams-screen';
 import { UsersScreen } from '@/features/admin/users/users-screen';
 import { LoginScreen } from '@/features/auth/login-screen';
 import { ProfileScreen } from '@/features/auth/profile-screen';
-import { FavoritesScreen } from '@/features/season/favorites/favorites-screen';
 import { AppLayoutRoute } from './app-layout-route';
 import { ClubDetailRoute } from './club-detail-route';
 import { ClubsRoute } from './clubs-route';
@@ -46,6 +45,7 @@ export const router = createBrowserRouter([
                 handle: { breadcrumb: 'Meu perfil' },
               },
               {
+                path: 'admin',
                 element: <RequireRole roles={['ADMIN']} />,
                 children: [
                   {
@@ -89,12 +89,12 @@ export const router = createBrowserRouter([
                 element: <RequireSeason />,
                 children: [
                   {
-                    path: 'clubs',
+                    path: 'teams',
                     element: <ClubsRoute />,
                     handle: { breadcrumb: 'Times' },
                   },
                   {
-                    path: 'players/season',
+                    path: 'players',
                     element: <PlayersRoute />,
                     handle: { breadcrumb: 'Jogadores' },
                   },
@@ -103,15 +103,15 @@ export const router = createBrowserRouter([
                     element: <PlayerDetailRoute />,
                     handle: {
                       breadcrumb: 'Jogador',
-                      back: { label: 'Jogadores', to: '/players/season' },
+                      back: { label: 'Jogadores', to: '/players' },
                     },
                   },
                   {
-                    path: 'clubs/:id',
+                    path: 'teams/:id',
                     element: <ClubDetailRoute />,
                     handle: {
                       breadcrumb: 'Time',
-                      back: { label: 'Times', to: '/clubs' },
+                      back: { label: 'Times', to: '/teams' },
                     },
                   },
                   {
@@ -133,20 +133,15 @@ export const router = createBrowserRouter([
                     handle: { breadcrumb: 'Hall da Fama' },
                   },
                   {
-                    path: 'transfers',
+                    path: 'market',
                     element: <TransfersRoute />,
                     handle: { breadcrumb: 'Mercado' },
-                  },
-                  {
-                    path: 'favorites',
-                    element: <FavoritesScreen />,
-                    handle: { breadcrumb: 'Favoritos' },
                   },
                   {
                     element: <RequireRole roles={['ADMIN']} />,
                     children: [
                       {
-                        path: 'negotiation-window',
+                        path: 'admin/negotiation-window',
                         element: <NegotiationWindowScreen />,
                         handle: { breadcrumb: 'Janela de negociação' },
                       },

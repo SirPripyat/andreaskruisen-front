@@ -7,13 +7,13 @@ import { useMe } from '@/features/auth';
 import { useClub } from '@/features/season/clubs';
 import type { RosterBySector } from '@/features/season/squads';
 import { useRoster } from '@/features/season/squads';
-import { useStepNavigation } from '@/hooks';
 import {
   type CreateTransferFormValues,
   createTransferSchema,
   useCreateTransfer,
   useTransferQuote,
-} from '@/shared/features/transfers';
+} from '@/features/season/transfers';
+import { useStepNavigation } from '@/hooks';
 
 export const CPU_STEPS = [
   { id: 'incoming', label: 'Time CPU' },

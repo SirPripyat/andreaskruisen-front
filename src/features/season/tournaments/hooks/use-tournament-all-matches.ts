@@ -5,6 +5,10 @@ import { getTournamentFixtures } from '../api';
 
 export type { MatchesByPhase };
 
+// Referência estável: `data ?? []` criaria um array novo a cada render e
+// invalidaria os useMemo/useCallback que dependem de `phases`.
+const NO_PHASES: MatchesByPhase[] = [];
+
 export const useTournamentAllMatches = (
   tournamentId: string | undefined,
   query?: GetTournamentFixturesQuery,
@@ -19,7 +23,7 @@ export const useTournamentAllMatches = (
   });
 
   return {
-    phases: data ?? [],
+    phases: data ?? NO_PHASES,
     isPending,
   };
 };

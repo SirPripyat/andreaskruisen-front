@@ -1,12 +1,13 @@
-import type { ReactNode } from 'react';
-import { useHeaderAction } from '@/apps/mobile/components';
-import { FilterChips } from '@/components';
-import { createSheetHandle } from '@/components/ui';
 import {
-  type MarketTab,
-  useMarketTabs,
-  useTransfersScreen,
-} from '@/shared/features/transfers';
+  createSheetHandle,
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTab,
+  TabsTabCount,
+} from '@/components/ui';
+import { useMarketTabs, useTransfersScreen } from '@/shared/features/transfers';
+import { useHeaderAction } from '@/shared/layout';
 import {
   CpuTransferWizard,
   DirectNegotiationWizard,
@@ -21,11 +22,6 @@ const directHandle = createSheetHandle();
 const cpuHandle = createSheetHandle();
 
 const openActions = () => actionsHandle.open(null);
-
-const TAB_CONTENT: Record<MarketTab, ReactNode> = {
-  timeline: <MarketTimelineList />,
-  negotiations: <MarketNegotiationList />,
-};
 
 export const TransfersScreen = () => {
   const { tab, setTab } = useMarketTabs('timeline');
@@ -67,27 +63,29 @@ export const TransfersScreen = () => {
         onRespond={() => setTab('negotiations')}
       />
 
-      <FilterChips
-        size={'lg'}
-        ariaLabel={'Visão do mercado'}
-        value={tab}
-        onChange={setTab}
-        options={[
-          {
-            value: 'timeline',
-            label: 'Transferências',
-            count: timelineCount,
-          },
-          {
-            value: 'negotiations',
-            label: 'Negociações',
-            count: negotiationsCount,
-          },
-        ]}
-        className={'-mx-4 px-4'}
-      />
+      <Tabs value={tab} onValueChange={setTab} className={'contents'}>
+        <TabsList
+          variant={'chips'}
+          aria-label={'Visão do mercado'}
+          className={'-mx-4 px-4'}
+        >
+          <TabsTab value={'timeline'}>
+            {'Transferências'}
+            <TabsTabCount>{timelineCount}</TabsTabCount>
+          </TabsTab>
+          <TabsTab value={'negotiations'}>
+            {'Negociações'}
+            <TabsTabCount>{negotiationsCount}</TabsTabCount>
+          </TabsTab>
+        </TabsList>
 
-      {TAB_CONTENT[tab]}
+        <TabsPanel value={'timeline'}>
+          <MarketTimelineList />
+        </TabsPanel>
+        <TabsPanel value={'negotiations'}>
+          <MarketNegotiationList />
+        </TabsPanel>
+      </Tabs>
     </>
   );
 };

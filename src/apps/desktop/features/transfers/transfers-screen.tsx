@@ -1,121 +1,123 @@
-import { Cpu as CpuIcon, HandshakeIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { PlusIcon } from 'lucide-react';
+import { Button, PageHeader } from '@/components';
 import {
-  Button,
-  PageHeader,
   Tabs,
   TabsList,
   TabsPanel,
   TabsTab,
-} from '@/components';
+  TabsTabCount,
+} from '@/components/ui';
 import {
-  MARKET_TABS,
+  MarketEmptyState,
+  MarketHero,
   MarketNegotiations,
-  MarketScoreboard,
-  MarketStats,
-  type MarketTab,
+  MarketStatsStrip,
   MarketTimeline,
   NegotiateDrawer,
-  useMarketTabs,
-  useTransfersScreen,
-} from '@/shared/features/transfers';
+  NewOperationMenu,
+} from './components';
+import { useDesktopTransfersScreen } from './hooks';
 
 export const TransfersScreen = () => {
-  const { tab, setTab } = useMarketTabs('timeline');
-
   const {
-    selectedSeason,
-    myTeamId,
-    isWindowStatusPending,
+    tab,
+    setTab,
+    kicker,
+    seasonId,
+    openWindow,
     isWindowClosed,
-    windowStatus,
+    isWindowStatusPending,
+    canOperate,
+    coins,
+    summary,
+    insights,
+    awaiting,
     timelineCount,
     negotiationsCount,
-  } = useTransfersScreen();
-
-  const tabContent: Record<MarketTab, ReactNode> = {
-    timeline: <MarketTimeline />,
-    negotiations: <MarketNegotiations myTeamId={myTeamId} />,
-  };
-
-  const tabCount: Record<MarketTab, number> = {
-    timeline: timelineCount,
-    negotiations: negotiationsCount,
-  };
+    isMenuOpen,
+    setIsMenuOpen,
+    menuAnchor,
+    openMenu,
+    operation,
+    startOperation,
+    closeOperation,
+  } = useDesktopTransfersScreen();
 
   return (
     <>
+      <NewOperationMenu
+        open={isMenuOpen}
+        anchor={menuAnchor}
+        onOpenChange={setIsMenuOpen}
+        openWindow={openWindow}
+        coins={coins}
+        onSelect={startOperation}
+      />
+      <NegotiateDrawer
+        seasonId={seasonId}
+        windowClosed={isWindowClosed}
+        initialMode={operation ?? 'direct'}
+        open={operation !== null}
+        onOpenChange={(open) => !open && closeOperation()}
+      />
+
       <PageHeader
         title={'Mercado'}
-        description={`Trocas de mercado e negociações diretas na temporada "${selectedSeason?.name}".`}
+        description={kicker}
         actions={
-          <div className={'flex flex-wrap gap-2'}>
-            <NegotiateDrawer
-              seasonId={selectedSeason?.id}
-              windowClosed={isWindowClosed}
-              initialMode={'direct'}
-              trigger={
-                <Button
-                  variant={'outline'}
-                  disabled={!selectedSeason?.id || isWindowClosed}
-                >
-                  <HandshakeIcon />
-                  {'Nova negociação'}
-                </Button>
-              }
-            />
-            <NegotiateDrawer
-              seasonId={selectedSeason?.id}
-              windowClosed={isWindowClosed}
-              initialMode={'cpu'}
-              trigger={
-                <Button disabled={!selectedSeason?.id || isWindowClosed}>
-                  <CpuIcon />
-                  {'Transferência de mercado'}
-                </Button>
-              }
-            />
-          </div>
+          <Button
+            disabled={!canOperate}
+            onClick={(event) => openMenu(event.currentTarget)}
+          >
+            <PlusIcon />
+            {'Nova operação'}
+          </Button>
         }
       />
 
-      <MarketScoreboard data={windowStatus} isPending={isWindowStatusPending} />
+      <MarketHero
+        isPending={isWindowStatusPending}
+        openWindow={openWindow}
+        summary={summary}
+        insights={insights}
+        awaiting={awaiting}
+        coins={coins}
+        onSeeNegotiations={() => setTab('negotiations')}
+      />
 
-      <MarketStats myTeamId={myTeamId} />
+      {openWindow && <MarketStatsStrip insights={insights} coins={coins} />}
 
-      <Tabs
-        value={tab}
-        onValueChange={(value) => setTab(value as MarketTab)}
-        className={'w-full items-center'}
-      >
-        <TabsList>
+      <Tabs value={tab} onValueChange={setTab} className={'contents'}>
+        <TabsList
+          variant={'chips'}
+          aria-label={'Visão do mercado'}
+          className={'flex-wrap'}
+        >
           <TabsTab value={'timeline'}>
-            {'Linha do tempo'}
-            <span
-              className={
-                'rounded-full bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground'
-              }
-            >
-              {tabCount.timeline}
-            </span>
+            Transferências
+            <TabsTabCount>{timelineCount}</TabsTabCount>
           </TabsTab>
           <TabsTab value={'negotiations'}>
-            {'Negociações'}
-            <span
-              className={
-                'rounded-full bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground'
-              }
-            >
-              {tabCount.negotiations}
-            </span>
+            Negociações
+            <TabsTabCount>{negotiationsCount}</TabsTabCount>
           </TabsTab>
         </TabsList>
 
-        {MARKET_TABS.map((marketTab) => (
-          <TabsPanel key={marketTab} value={marketTab}>
-            {tabContent[marketTab]}
-          </TabsPanel>
-        ))}
+        <TabsPanel value={'timeline'}>
+          <MarketTimeline
+            emptyState={
+              <MarketEmptyState
+                isWindowClosed={isWindowClosed}
+                canOperate={canOperate}
+                onStart={startOperation}
+              />
+            }
+          />
+        </TabsPanel>
+
+        <TabsPanel value={'negotiations'}>
+          <MarketNegotiations />
+        </TabsPanel>
       </Tabs>
     </>
   );

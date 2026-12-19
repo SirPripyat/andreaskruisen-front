@@ -7,7 +7,6 @@ import {
   LayoutDashboardIcon,
   type LucideIcon,
   ShieldIcon,
-  StarIcon,
   TrophyIcon,
   UploadIcon,
   UserRoundIcon,
@@ -28,40 +27,39 @@ export type AdminNavItem = NavItem & {
 export const mainNavItems: NavItem[] = [
   { title: 'Dashboard', url: '/', icon: LayoutDashboardIcon },
   { title: 'Torneios', url: '/tournaments', icon: TrophyIcon },
-  { title: 'Mercado', url: '/transfers', icon: ArrowLeftRightIcon },
-  { title: 'Jogadores', url: '/players/season', icon: UserRoundIcon },
+  { title: 'Mercado', url: '/market', icon: ArrowLeftRightIcon },
+  { title: 'Jogadores', url: '/players', icon: UserRoundIcon },
   { title: 'Hall da Fama', url: '/hall-of-fame', icon: AwardIcon },
   { title: 'Temporada', url: '/seasons', icon: CalendarRangeIcon },
-  { title: 'Times', url: '/clubs', icon: ShieldIcon },
-  { title: 'Favoritos', url: '/favorites', icon: StarIcon },
+  { title: 'Times', url: '/teams', icon: ShieldIcon },
 ];
 
 const adminBaseNavItems: NavItem[] = [
-  { title: 'Usuários', url: '/users', icon: UsersIcon },
+  { title: 'Usuários', url: '/admin/users', icon: UsersIcon },
   {
     title: 'Jogadores (cadastro)',
-    url: '/players',
+    url: '/admin/players',
     icon: UserRoundIcon,
   },
   {
     title: 'Times (cadastro)',
-    url: '/teams',
+    url: '/admin/teams',
     icon: ShieldIcon,
   },
   {
     title: 'Nacionalidades',
-    url: '/nationalities',
+    url: '/admin/nationalities',
     icon: FlagIcon,
   },
   {
     title: 'Ligas',
-    url: '/leagues',
+    url: '/admin/leagues',
     icon: TrophyIcon,
   },
-  { title: 'Importações', url: '/import', icon: UploadIcon },
+  { title: 'Importações', url: '/admin/import', icon: UploadIcon },
   {
     title: 'Janela de negociação',
-    url: '/negotiation-window',
+    url: '/admin/negotiation-window',
     icon: DoorOpenIcon,
   },
 ];
@@ -70,3 +68,15 @@ export const adminNavItems: AdminNavItem[] = adminBaseNavItems.map((item) => ({
   ...item,
   roles: ['ADMIN'],
 }));
+
+export const isRouteActive = (pathname: string, url: string) =>
+  url === '/'
+    ? pathname === '/'
+    : pathname === url || pathname.startsWith(`${url}/`);
+
+// A url mais específica que casa com a rota vence (ex.: /teams/:id ganha de
+// /teams), garantindo um único item ativo.
+export const findActiveNavUrl = (pathname: string, urls: string[]) =>
+  urls
+    .filter((url) => isRouteActive(pathname, url))
+    .sort((a, b) => b.length - a.length)[0];

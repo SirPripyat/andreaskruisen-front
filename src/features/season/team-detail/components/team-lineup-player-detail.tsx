@@ -1,5 +1,11 @@
 import { XIcon } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage, Badge } from '@/components/ui';
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Badge,
+  Button,
+} from '@/components/ui';
 import {
   getOverallAtPosition,
   type RosterPlayer,
@@ -93,7 +99,8 @@ export const TeamLineupPlayerDetail = ({
         </div>
       </div>
 
-      <button
+      <Button
+        variant={'unstyled'}
         type={'button'}
         onClick={onClose}
         aria-label={'Fechar detalhes do jogador'}
@@ -102,7 +109,7 @@ export const TeamLineupPlayerDetail = ({
         }
       >
         <XIcon className={'size-4'} />
-      </button>
+      </Button>
     </div>
   );
 };

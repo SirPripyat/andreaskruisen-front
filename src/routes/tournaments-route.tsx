@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { useIsMobile } from '@/hooks';
 
 const DesktopTournamentsScreen = lazy(() =>
-  import('@/features/season/tournaments').then((module) => ({
+  import('@/apps/desktop/features/tournaments').then((module) => ({
     default: module.TournamentsScreen,
   })),
 );

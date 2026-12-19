@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
+import { SectionHeading, TeamCrest } from '@/components';
 import { Skeleton } from '@/components/ui';
 import type {
   EditionTeamGoals,
   HallOfFameCampaigns,
   HallOfFameTeam,
   HallOfFameTournament,
-} from '@/features/season/tournaments';
+} from '@/features/season/hall-of-fame';
 import { cn, formatDecimal } from '@/lib';
 import { getCompetitionRanks, getOwnerLabel, KICKER_CLASS } from '../utils';
 import {
@@ -16,8 +17,6 @@ import {
   HallTable,
   InitialsAvatar,
   MineBadge,
-  SectionHeading,
-  TeamCrest,
 } from './hall-primitives';
 
 const formatGoalDifference = (value: number) =>
@@ -57,7 +56,11 @@ const CampaignCard = ({
         {kicker}
       </span>
       <div className={'flex items-center gap-3'}>
-        <TeamCrest team={side.team} className={'size-11'} />
+        <TeamCrest
+          size={'lg'}
+          crestUrl={side.team.crestUrl}
+          className={'rounded-[10px] bg-muted p-1'}
+        />
         <span className={'flex min-w-0 flex-col'}>
           <span className={'flex items-center gap-1.5'}>
             <span className={'truncate font-semibold text-[15px]'}>
@@ -250,8 +253,9 @@ export const CampaignsSection = ({
 
       <section className={'flex flex-col gap-3.5'}>
         <SectionHeading
+          as={'h3'}
           title={'Aproveitamento histórico'}
-          caption={'todas as edições do formato'}
+          count={'todas as edições do formato'}
         />
         {campaigns.ownerRecords.length === 0 ? (
           <EmptyNote>

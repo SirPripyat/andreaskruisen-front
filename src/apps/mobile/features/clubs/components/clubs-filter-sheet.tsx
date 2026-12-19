@@ -15,7 +15,7 @@ import {
   useClubs,
 } from '@/features/season/clubs';
 import { useDebouncedValue } from '@/hooks';
-import { cn, formatNumber, type SortOrder } from '@/lib';
+import { cn, formatNumber, pluralize, type SortOrder } from '@/lib';
 
 type SortValue = 'overall-desc' | 'overall-asc' | 'name-asc';
 
@@ -86,7 +86,8 @@ const LeagueOptionButton = ({
   isSelected,
   onClick,
 }: LeagueOptionButtonProps) => (
-  <button
+  <Button
+    variant={'unstyled'}
     type={'button'}
     aria-pressed={isSelected}
     onClick={onClick}
@@ -105,7 +106,7 @@ const LeagueOptionButton = ({
     {isSelected && (
       <CheckIcon aria-hidden={true} className={'size-4.5 text-accent'} />
     )}
-  </button>
+  </Button>
 );
 
 const FieldLabel = ({ children }: { children: string }) => (
@@ -175,7 +176,8 @@ const ClubsFilterContent = ({
       <BottomSheetHeader
         title={'Filtros'}
         action={
-          <button
+          <Button
+            variant={'unstyled'}
             type={'button'}
             onClick={handleClear}
             className={
@@ -183,7 +185,7 @@ const ClubsFilterContent = ({
             }
           >
             {'Limpar'}
-          </button>
+          </Button>
         }
       />
 
@@ -242,7 +244,7 @@ const ClubsFilterContent = ({
         >
           {total === undefined
             ? 'Aplicar filtros'
-            : `Ver ${formatNumber(total)} time${total === 1 ? '' : 's'}`}
+            : `Ver ${formatNumber(total)} ${pluralize(total, 'time', 'times')}`}
         </Button>
       </BottomSheetFooter>
     </>

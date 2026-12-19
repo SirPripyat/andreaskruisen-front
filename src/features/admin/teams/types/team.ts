@@ -6,6 +6,10 @@ export type Team = {
   crestUrl: string;
 };
 
+// Time visto dentro de uma temporada: owner é o usuário do Squad dele
+// nessa temporada, null = time da CPU (resolvido no back).
+export type SeasonTeam = Team & { owner: TeamOwner | null };
+
 export type TeamWithRatings = Team & {
   league: { id: string; name: string; logoUrl: string };
   averageOverallRating: number | null;

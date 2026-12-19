@@ -23,6 +23,7 @@ import {
   cn,
   formatNumber,
   PREFERRED_FOOT_LABELS,
+  pluralize,
   queryKeys,
   RATING_FILTER_MAX,
   RATING_FILTER_MIN,
@@ -147,7 +148,8 @@ const PlayersFilterContent = ({
       <BottomSheetHeader
         title={'Filtros'}
         action={
-          <button
+          <Button
+            variant={'unstyled'}
             type={'button'}
             onClick={handleClear}
             className={
@@ -155,7 +157,7 @@ const PlayersFilterContent = ({
             }
           >
             {'Limpar'}
-          </button>
+          </Button>
         }
       />
 
@@ -218,7 +220,8 @@ const PlayersFilterContent = ({
               const isActive = draft.preferredFoot === option.value;
 
               return (
-                <button
+                <Button
+                  variant={'unstyled'}
                   key={option.label}
                   type={'button'}
                   aria-pressed={isActive}
@@ -231,7 +234,7 @@ const PlayersFilterContent = ({
                   )}
                 >
                   {option.label}
-                </button>
+                </Button>
               );
             })}
           </fieldset>
@@ -309,7 +312,7 @@ const PlayersFilterContent = ({
         >
           {total === undefined
             ? 'Aplicar filtros'
-            : `Ver ${formatNumber(total)} jogador${total === 1 ? '' : 'es'}`}
+            : `Ver ${formatNumber(total)} ${pluralize(total, 'jogador', 'jogadores')}`}
         </Button>
       </BottomSheetFooter>
     </>
