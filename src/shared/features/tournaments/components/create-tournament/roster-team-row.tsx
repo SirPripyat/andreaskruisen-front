@@ -6,22 +6,18 @@ import type {
   SelectedTeamEntry,
 } from '@/features/season/tournaments';
 import { RosterOriginBadge } from './roster-origin-badge';
-import { TeamOwnerSelect } from './team-owner-select';
+import { TeamOwnerName } from './team-owner-name';
 
 export type RosterTeamRowProps = {
   entry: SelectedTeamEntry;
   origin: RosterAutoOrigin | undefined;
-  usedOwnerIds: Set<string>;
   onRemove: (teamId: string) => void;
-  onOwnerChange: (teamId: string, ownerId: string | undefined) => void;
 };
 
 export const RosterTeamRow = ({
   entry: { team, ownerId },
   origin,
-  usedOwnerIds,
   onRemove,
-  onOwnerChange,
 }: RosterTeamRowProps) => (
   <li
     className={
@@ -34,22 +30,19 @@ export const RosterTeamRow = ({
     </span>
     <RosterOriginBadge origin={origin} />
     <OverallRatingBadge rating={team.averageOverallRating} />
-    <TeamOwnerSelect
-      teamId={team.id}
-      ownerId={ownerId}
-      usedOwnerIds={usedOwnerIds}
-      onOwnerChange={onOwnerChange}
-      triggerClassName={'h-9 w-24 px-2 text-xs @xl:h-8 @xl:w-28'}
-    />
-    <Button
-      type={'button'}
-      variant={'ghost'}
-      size={'icon'}
-      onClick={() => onRemove(team.id)}
-      aria-label={`Remover ${team.name}`}
-      className={'shrink-0'}
-    >
-      <XIcon />
-    </Button>
+    <TeamOwnerName ownerId={ownerId} className={'max-w-28'} />
+    {/* Time com dono (participante) não sai do elenco. */}
+    {!ownerId && (
+      <Button
+        type={'button'}
+        variant={'ghost'}
+        size={'icon'}
+        onClick={() => onRemove(team.id)}
+        aria-label={`Remover ${team.name}`}
+        className={'shrink-0'}
+      >
+        <XIcon />
+      </Button>
+    )}
   </li>
 );

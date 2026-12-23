@@ -6,7 +6,7 @@ import {
   type SelectedTeamEntry,
 } from '@/features/season/tournaments';
 import { pluralize } from '@/lib';
-import { byOverallDesc, getSwapCandidate, getUsedOwnerIds } from '../../utils';
+import { byOverallDesc, getSwapCandidate } from '../../utils';
 import { TeamCard } from './champions-team-card';
 import { ConfederationQuotaStrip } from './confederation-quota-strip';
 import { type RosterAutoFill, RosterAutoFillActions } from './roster-auto-fill';
@@ -26,7 +26,6 @@ type ChampionsRosterBoardProps = {
   selectedTeams: Map<string, SelectedTeamEntry>;
   onSelect: (team: TeamWithRatings) => void;
   onRemove: (teamId: string) => void;
-  onOwnerChange: (teamId: string, ownerId: string | undefined) => void;
   onSwap: (outTeamId: string, team: TeamWithRatings) => void;
   maxTeams: number;
   quotas?: ConfederationQuotasFormValues;
@@ -41,7 +40,6 @@ export const ChampionsRosterBoard = ({
   selectedTeams,
   onSelect,
   onRemove,
-  onOwnerChange,
   onSwap,
   maxTeams,
   quotas,
@@ -50,7 +48,6 @@ export const ChampionsRosterBoard = ({
   const entries = Array.from(selectedTeams.values());
   const openSlots = Math.max(0, maxTeams - entries.length);
   const isComplete = entries.length === maxTeams;
-  const usedOwnerIds = getUsedOwnerIds(selectedTeams);
   // Com cotas a troca podia estourar a cota da confederação (o front não
   // sabe a confederação do clube), então lá o elenco cheio bloqueia.
   const swapCandidate = quotas
@@ -66,9 +63,7 @@ export const ChampionsRosterBoard = ({
       key={entry.team.id}
       entry={entry}
       origin={autoFill.origins.get(entry.team.id)}
-      usedOwnerIds={usedOwnerIds}
       onRemove={onRemove}
-      onOwnerChange={onOwnerChange}
     />
   );
 
@@ -115,9 +110,7 @@ export const ChampionsRosterBoard = ({
         selectedTeams={selectedTeams}
         onSelect={onSelect}
         onRemove={onRemove}
-        onOwnerChange={onOwnerChange}
         maxTeams={maxTeams}
-        canAssignOwners={true}
         canAutoFill={false}
         showSelectionPanel={false}
         showResultsOnlyWhenSearching={true}

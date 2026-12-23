@@ -7,12 +7,14 @@ import { toast } from 'sonner';
 import type { TeamWithRatings } from '@/features/admin/teams';
 import { listClubs } from '@/features/season/clubs';
 import {
+  CHAMPIONS_MAX_TEAMS,
   type CreateTournamentFormValues,
   createTournamentSchema,
   distributeConfederationQuotas,
   EMPTY_CONFEDERATION_QUOTAS,
   type RosterAutoOrigin,
   sumConfederationQuotas,
+  type TournamentFormat,
   toConfederationQuotasPayload,
   useCreateTournament,
   useDrawTournamentTeams,
@@ -27,21 +29,58 @@ export const CREATE_TOURNAMENT_STEPS = [
   { id: 'roster', label: 'Elenco' },
 ] as const;
 
-// No CHAMPIONS a etapa de elenco também mostra os potes da fase de liga.
-export const CHAMPIONS_TOURNAMENT_STEPS = CREATE_TOURNAMENT_STEPS.map((step) =>
-  step.id === 'roster' ? { ...step, label: 'Elenco & potes' } : step,
-);
+// Drawer do desktop: o formato sai junto com o nome na primeira etapa e a
+// segunda fica só com as regras daquele formato (vagas, grupos, cotas).
+export const CREATE_TOURNAMENT_DRAWER_STEPS = [
+  { id: 'setup', label: 'Nome & formato' },
+  { id: 'rules', label: 'Regras & vagas' },
+  { id: 'roster', label: 'Elenco' },
+] as const;
+
+export type CreateTournamentLayout = 'wizard' | 'drawer';
 
 export type CreateTournamentStepId =
-  (typeof CREATE_TOURNAMENT_STEPS)[number]['id'];
+  | (typeof CREATE_TOURNAMENT_STEPS)[number]['id']
+  | (typeof CREATE_TOURNAMENT_DRAWER_STEPS)[number]['id'];
+
+type CreateTournamentStep = { id: CreateTournamentStepId; label: string };
+
+const LAYOUT_STEPS: Record<
+  CreateTournamentLayout,
+  readonly CreateTournamentStep[]
+> = {
+  wizard: CREATE_TOURNAMENT_STEPS,
+  drawer: CREATE_TOURNAMENT_DRAWER_STEPS,
+};
+
+// No CHAMPIONS a etapa de elenco também mostra os potes da fase de liga.
+const withChampionsRosterLabel = (steps: readonly CreateTournamentStep[]) =>
+  steps.map((step) =>
+    step.id === 'roster' ? { ...step, label: 'Elenco & potes' } : step,
+  );
+
+const RULES_FIELDS: Path<CreateTournamentFormValues>[] = [
+  'maxTeams',
+  'groupStageConfig',
+  'confederationQuotas',
+];
 
 const STEP_FIELDS: Record<
   CreateTournamentStepId,
   Path<CreateTournamentFormValues>[]
 > = {
   info: ['name'],
-  format: ['format', 'maxTeams', 'groupStageConfig', 'confederationQuotas'],
+  format: ['format', ...RULES_FIELDS],
+  setup: ['name', 'format'],
+  rules: RULES_FIELDS,
   roster: [],
+};
+
+const GROUP_STAGE_CONFIG_DEFAULTS = {
+  groupSize: '4',
+  qualifiersPerGroup: '2',
+  doubleRound: false,
+  keepOwnedTeamsInSameGroup: true,
 };
 
 const getSubmitLabel = (isLastStep: boolean, isSubmitting: boolean) => {
@@ -128,14 +167,17 @@ const getFootStatus = ({
   return { tone: 'ok', text: 'Elenco completo — pronto para criar o torneio.' };
 };
 
-type UseCreateTournamentDrawerParams = {
+type UseCreateTournamentFormParams = {
   // Avisado quando o wizard abre/fecha (ex.: fechar o sheet mobile após criar).
   onOpenChange?: (open: boolean) => void;
+  // Divisão das etapas: o wizard mobile ou o drawer do desktop.
+  layout?: CreateTournamentLayout;
 };
 
 export const useCreateTournamentForm = ({
   onOpenChange: onExternalOpenChange,
-}: UseCreateTournamentDrawerParams = {}) => {
+  layout = 'wizard',
+}: UseCreateTournamentFormParams = {}) => {
   const navigate = useNavigate();
   const [open, setInternalOpen] = useState(false);
 
@@ -196,15 +238,31 @@ export const useCreateTournamentForm = ({
     resetSteps,
     isFirstStep,
     isLastStep,
-  } = useStepNavigation(CREATE_TOURNAMENT_STEPS, (step) =>
+  } = useStepNavigation(LAYOUT_STEPS[layout], (step) =>
     trigger(STEP_FIELDS[step]),
   );
+
+  // Trocar o formato zera as vagas (CHAMPIONS trava em 24) e liga/desliga a
+  // config de grupos.
+  const changeFormat = (value: TournamentFormat) => {
+    if (value === format) return;
+    setValue('format', value);
+    setValue(
+      'maxTeams',
+      value === 'CHAMPIONS' ? String(CHAMPIONS_MAX_TEAMS) : '',
+    );
+    setValue(
+      'groupStageConfig',
+      value === 'GROUP_STAGE_KNOCKOUT'
+        ? GROUP_STAGE_CONFIG_DEFAULTS
+        : undefined,
+    );
+  };
 
   const {
     selectedTeams,
     selectTeam,
     removeTeam,
-    changeOwner,
     linkOwners,
     isLinkingTeams,
     resetRoster,
@@ -267,6 +325,8 @@ export const useCreateTournamentForm = ({
   };
 
   const removeRosterTeam = (teamId: string) => {
+    // Time com dono (participante) não sai do elenco.
+    if (selectedTeams.get(teamId)?.ownerId) return;
     removeTeam(teamId);
     forgetAutoOrigin(teamId);
   };
@@ -345,10 +405,14 @@ export const useCreateTournamentForm = ({
     format !== 'GROUP_STAGE_KNOCKOUT' ||
     (!!groupStageConfig?.groupSize && !!groupStageConfig?.qualifiersPerGroup);
 
+  const rulesComplete =
+    maxTeamsNumber !== undefined && groupStageConfigFilled && quotasComplete;
+
   const stepCompletion: Record<CreateTournamentStepId, boolean> = {
     info: hasName,
-    format:
-      maxTeamsNumber !== undefined && groupStageConfigFilled && quotasComplete,
+    format: rulesComplete,
+    setup: hasName,
+    rules: rulesComplete,
     roster: rosterComplete,
   };
 
@@ -441,15 +505,18 @@ export const useCreateTournamentForm = ({
 
   const isChampions = format === 'CHAMPIONS';
   const steps = isChampions
-    ? CHAMPIONS_TOURNAMENT_STEPS
-    : CREATE_TOURNAMENT_STEPS;
+    ? withChampionsRosterLabel(LAYOUT_STEPS[layout])
+    : LAYOUT_STEPS[layout];
 
   return {
     open,
     onOpenChange,
     steps,
     isChampions,
+    name,
     format,
+    changeFormat,
+    groupStageConfig,
     confederationQuotas,
     register,
     control,
@@ -460,7 +527,6 @@ export const useCreateTournamentForm = ({
     selectTeam: selectManualTeam,
     removeTeam: removeRosterTeam,
     swapTeam,
-    changeOwner,
     seedFromSquads,
     maxTeamsValue,
     maxTeamsNumber,
@@ -481,10 +547,12 @@ export const useCreateTournamentForm = ({
     goToStep,
     goBack,
     isFirstStep,
+    isLastStep,
     furthestStepIndex,
     stepCompletion,
     footStatus,
     submitLabel,
+    isSubmitting,
     isSubmitDisabled,
   };
 };

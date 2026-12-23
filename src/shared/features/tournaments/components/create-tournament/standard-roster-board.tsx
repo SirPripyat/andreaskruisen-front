@@ -6,7 +6,7 @@ import type {
   SelectedTeamEntry,
 } from '@/features/season/tournaments';
 import { pluralize } from '@/lib';
-import { byOverallDesc, getSwapCandidate, getUsedOwnerIds } from '../../utils';
+import { byOverallDesc, getSwapCandidate } from '../../utils';
 import { ConfederationQuotaStrip } from './confederation-quota-strip';
 import { type RosterAutoFill, RosterAutoFillActions } from './roster-auto-fill';
 import { RosterTeamRow } from './roster-team-row';
@@ -22,7 +22,6 @@ type StandardRosterBoardProps = {
   selectedTeams: Map<string, SelectedTeamEntry>;
   onSelect: (team: TeamWithRatings) => void;
   onRemove: (teamId: string) => void;
-  onOwnerChange: (teamId: string, ownerId: string | undefined) => void;
   onSwap: (outTeamId: string, team: TeamWithRatings) => void;
   maxTeams: number;
   // Só com cotas ligadas: as vagas que ficarem abertas são sorteadas pelo
@@ -38,7 +37,6 @@ export const StandardRosterBoard = ({
   selectedTeams,
   onSelect,
   onRemove,
-  onOwnerChange,
   onSwap,
   maxTeams,
   quotas,
@@ -49,7 +47,6 @@ export const StandardRosterBoard = ({
     byOriginThenOverall(autoFill.origins),
   );
   const openSlots = Math.max(0, maxTeams - entries.length);
-  const usedOwnerIds = getUsedOwnerIds(selectedTeams);
   const isDrawnOnCreate = !!quotas;
   // Com cotas a troca podia estourar a cota da confederação (o front não
   // sabe a confederação do clube), então lá o elenco cheio bloqueia.
@@ -150,9 +147,7 @@ export const StandardRosterBoard = ({
             selectedTeams={selectedTeams}
             onSelect={onSelect}
             onRemove={onRemove}
-            onOwnerChange={onOwnerChange}
             maxTeams={maxTeams}
-            canAssignOwners={true}
             canAutoFill={false}
             showSelectionPanel={false}
             teamOrigins={autoFill.origins}
@@ -192,9 +187,7 @@ export const StandardRosterBoard = ({
                 key={entry.team.id}
                 entry={entry}
                 origin={autoFill.origins.get(entry.team.id)}
-                usedOwnerIds={usedOwnerIds}
                 onRemove={onRemove}
-                onOwnerChange={onOwnerChange}
               />
             ))}
 

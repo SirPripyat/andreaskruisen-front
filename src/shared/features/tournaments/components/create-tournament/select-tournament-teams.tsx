@@ -24,9 +24,8 @@ import type {
 import { useDebouncedValue } from '@/hooks';
 import { cn } from '@/lib';
 import { useFillRemainingTeams } from '../../hooks';
-import { getUsedOwnerIds } from '../../utils';
 import { RosterOriginBadge } from './roster-origin-badge';
-import { TeamOwnerSelect } from './team-owner-select';
+import { TeamOwnerName } from './team-owner-name';
 import { TeamResultAction } from './team-result-action';
 
 const PAGE_SIZE = 6;
@@ -36,15 +35,11 @@ const SKELETON_ROW_KEYS = Array.from(
   { length: PAGE_SIZE },
   (_, index) => `skeleton-team-row-${index}`,
 );
-// Dono (participante) de um time do elenco — "CPU" quando ninguém joga com
-// ele. Um participante só pode ter um time, por isso usedOwnerIds.
 export const SelectTournamentTeams = ({
   selectedTeams,
   onSelect,
   onRemove,
-  onOwnerChange,
   maxTeams,
-  canAssignOwners,
   canAutoFill = true,
   teamOrigins,
   swapCandidate,
@@ -56,9 +51,7 @@ export const SelectTournamentTeams = ({
   selectedTeams: Map<string, SelectedTeamEntry>;
   onSelect: (team: TeamWithRatings) => void;
   onRemove: (teamId: string) => void;
-  onOwnerChange: (teamId: string, ownerId: string | undefined) => void;
   maxTeams?: number;
-  canAssignOwners: boolean;
   canAutoFill?: boolean;
   // Origem dos times preenchidos automaticamente (Sorteado / Melhor).
   teamOrigins?: ReadonlyMap<string, RosterAutoOrigin>;
@@ -94,7 +87,6 @@ export const SelectTournamentTeams = ({
   const teams = data?.data ?? [];
   const isLimitReached =
     maxTeams !== undefined && selectedTeams.size >= maxTeams;
-  const usedOwnerIds = getUsedOwnerIds(selectedTeams);
   const showResults = !showResultsOnlyWhenSearching || draftName.trim() !== '';
   const ringRatio = maxTeams ? Math.min(1, selectedTeams.size / maxTeams) : 0;
   const ringComplete = !!maxTeams && selectedTeams.size === maxTeams;
@@ -155,6 +147,8 @@ export const SelectTournamentTeams = ({
             {!isPending &&
               teams.map((team) => {
                 const isSelected = selectedTeams.has(team.id);
+                // Time com dono (participante) não sai do elenco.
+                const isOwned = !!selectedTeams.get(team.id)?.ownerId;
                 const swapTarget =
                   !isSelected && isLimitReached && onSwap
                     ? swapCandidate
@@ -191,7 +185,9 @@ export const SelectTournamentTeams = ({
                     <OverallRatingBadge rating={team.averageOverallRating} />
                     <TeamResultAction
                       isSelected={isSelected}
-                      isDisabled={!isSelected && !swapTarget && isLimitReached}
+                      isDisabled={
+                        isSelected ? isOwned : !swapTarget && isLimitReached
+                      }
                       isSwap={!!swapTarget}
                       onClick={() => {
                         if (isSelected) return onRemove(team.id);
@@ -317,24 +313,22 @@ export const SelectTournamentTeams = ({
                     {team.name}
                   </span>
                   <RosterOriginBadge origin={teamOrigins?.get(team.id)} />
-                  {canAssignOwners && (
-                    <TeamOwnerSelect
-                      teamId={team.id}
-                      ownerId={ownerId}
-                      usedOwnerIds={usedOwnerIds}
-                      onOwnerChange={onOwnerChange}
-                      triggerClassName={'h-6 w-20 px-1.5 text-[11px]'}
-                    />
+                  <TeamOwnerName
+                    ownerId={ownerId}
+                    className={'max-w-20 text-[11px]'}
+                  />
+                  {/* Time com dono (participante) não sai do elenco. */}
+                  {!ownerId && (
+                    <Button
+                      type={'button'}
+                      variant={'ghost'}
+                      size={'icon-xs'}
+                      onClick={() => onRemove(team.id)}
+                      aria-label={`Remover ${team.name}`}
+                    >
+                      <XIcon />
+                    </Button>
                   )}
-                  <Button
-                    type={'button'}
-                    variant={'ghost'}
-                    size={'icon-xs'}
-                    onClick={() => onRemove(team.id)}
-                    aria-label={`Remover ${team.name}`}
-                  >
-                    <XIcon />
-                  </Button>
                 </div>
               ))
             )}

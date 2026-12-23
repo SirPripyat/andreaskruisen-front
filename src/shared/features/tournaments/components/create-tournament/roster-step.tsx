@@ -17,7 +17,6 @@ type RosterStepProps = {
   selectedTeams: Map<string, SelectedTeamEntry>;
   onSelect: (team: TeamWithRatings) => void;
   onRemove: (teamId: string) => void;
-  onOwnerChange: (teamId: string, ownerId: string | undefined) => void;
   onSwap: (outTeamId: string, team: TeamWithRatings) => void;
   onSeed: (squads: SeasonSquad[]) => void;
   maxTeams: number | undefined;
@@ -34,7 +33,6 @@ export const RosterStep = ({
   selectedTeams,
   onSelect,
   onRemove,
-  onOwnerChange,
   onSwap,
   onSeed,
   maxTeams,
@@ -65,7 +63,6 @@ export const RosterStep = ({
           selectedTeams={selectedTeams}
           onSelect={onSelect}
           onRemove={onRemove}
-          onOwnerChange={onOwnerChange}
           onSwap={onSwap}
           maxTeams={maxTeams}
           quotas={useQuotas ? quotas : undefined}
@@ -83,7 +80,6 @@ export const RosterStep = ({
           selectedTeams={selectedTeams}
           onSelect={onSelect}
           onRemove={onRemove}
-          onOwnerChange={onOwnerChange}
           onSwap={onSwap}
           maxTeams={maxTeams}
           quotas={useQuotas ? quotas : undefined}
@@ -108,9 +104,7 @@ export const RosterStep = ({
         selectedTeams={selectedTeams}
         onSelect={onSelect}
         onRemove={onRemove}
-        onOwnerChange={onOwnerChange}
         maxTeams={maxTeams}
-        canAssignOwners={true}
         // Completar com "os melhores" ignora as cotas — com cotas quem
         // completa é o sorteio do backend.
         canAutoFill={!useQuotas}

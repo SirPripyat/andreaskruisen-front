@@ -1,4 +1,5 @@
 import type { TeamStats, TeamTitle } from '@/features/admin/teams';
+import type { Confederation } from '@/features/season/tournaments';
 import type { SortOrder } from '@/lib';
 
 export type Club = {
@@ -9,6 +10,8 @@ export type Club = {
 
 export type ClubWithRatings = Club & {
   league: { id: string; name: string; logoUrl: string };
+  // Confederação do país da liga (null se a liga não tem país).
+  confederation?: Confederation | null;
   averageOverallRating: number | null;
   averageDefenseRating: number | null;
   averageMidfieldRating: number | null;

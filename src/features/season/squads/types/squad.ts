@@ -1,3 +1,5 @@
+import type { Confederation } from '@/features/season/tournaments';
+
 export type Squad = {
   id: string;
   seasonId: string;
@@ -12,6 +14,11 @@ export type SeasonSquad = Squad & {
     id: string;
     name: string;
     crestUrl: string;
-    league: { id: string; name: string };
+    // country.confederation: região do clube (null se a liga não tem país).
+    league: {
+      id: string;
+      name: string;
+      country: { confederation: Confederation | null } | null;
+    };
   };
 };

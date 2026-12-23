@@ -1,8 +1,6 @@
 import { ArrowLeftRightIcon, PlusIcon, XIcon } from 'lucide-react';
 import { Button } from '@/components/ui';
 
-// Dono (participante) de um time do elenco — "CPU" quando ninguém joga com
-// ele. Um participante só pode ter um time, por isso usedOwnerIds.
 export type TeamResultActionProps = {
   isSelected: boolean;
   isDisabled: boolean;
@@ -22,6 +20,7 @@ export const TeamResultAction = ({
         type={'button'}
         variant={'secondary'}
         size={'sm'}
+        disabled={isDisabled}
         onClick={onClick}
         className={'text-destructive'}
       >

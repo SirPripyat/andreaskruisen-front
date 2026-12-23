@@ -2,6 +2,7 @@ export * from './use-create-tournament-form';
 export * from './use-fill-remaining-teams';
 export * from './use-fixtures-tab';
 export * from './use-goal-leaders-list';
+export * from './use-group-stage-config';
 export * from './use-league-progress';
 export * from './use-qualification-zones';
 export * from './use-register-match-goals-form';

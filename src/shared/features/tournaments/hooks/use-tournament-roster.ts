@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import type { TeamWithRatings } from '@/features/admin/teams';
+import { getClub } from '@/features/season/clubs';
 import { assignSquad, type SeasonSquad } from '@/features/season/squads';
 import type { SelectedTeamEntry } from '@/features/season/tournaments';
 import { pluralize, queryKeys } from '@/lib';
@@ -34,7 +35,12 @@ export const useTournamentRoster = () => {
               id: squad.team.id,
               name: squad.team.name,
               crestUrl: squad.team.crestUrl,
-              league: { ...squad.team.league, logoUrl: '' },
+              league: {
+                id: squad.team.league.id,
+                name: squad.team.league.name,
+                logoUrl: '',
+              },
+              confederation: squad.team.league.country?.confederation ?? null,
               formation: null,
               averageOverallRating: null,
               averageDefenseRating: null,
@@ -45,6 +51,35 @@ export const useTournamentRoster = () => {
           },
         ]),
       ),
+    );
+
+    // O /squads não traz overall: sem isso os times dos participantes caem
+    // no fim da ordenação (ex.: todos no último pote do CHAMPIONS). Busca os
+    // dados do clube e completa quem ainda estiver no elenco.
+    Promise.all(
+      squads.map((squad) => getClub(squad.teamId).catch(() => null)),
+    ).then((clubs) =>
+      setSelectedTeams((current) => {
+        const next = new Map(current);
+        for (const club of clubs) {
+          const entry = club && next.get(club.id);
+          if (!club || !entry) continue;
+          next.set(club.id, {
+            ...entry,
+            team: {
+              ...entry.team,
+              league: club.league,
+              confederation: club.confederation ?? entry.team.confederation,
+              formation: club.formation,
+              averageOverallRating: club.averageOverallRating,
+              averageDefenseRating: club.averageDefenseRating,
+              averageMidfieldRating: club.averageMidfieldRating,
+              averageAttackRating: club.averageAttackRating,
+            },
+          });
+        }
+        return next;
+      }),
     );
   };
 
@@ -57,16 +92,6 @@ export const useTournamentRoster = () => {
       const next = new Map(current);
       next.delete(teamId);
       return next;
-    });
-  };
-
-  const changeOwner = (teamId: string, ownerId: string | undefined) => {
-    setSelectedTeams((current) => {
-      const entry = current.get(teamId);
-      if (!entry) {
-        return current;
-      }
-      return new Map(current).set(teamId, { ...entry, ownerId });
     });
   };
 
@@ -112,7 +137,6 @@ export const useTournamentRoster = () => {
     selectedTeams,
     selectTeam,
     removeTeam,
-    changeOwner,
     linkOwners,
     isLinkingTeams,
     resetRoster,

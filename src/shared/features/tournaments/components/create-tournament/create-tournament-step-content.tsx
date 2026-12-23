@@ -25,7 +25,6 @@ export const CreateTournamentStepContent = ({
     selectTeam,
     removeTeam,
     swapTeam,
-    changeOwner,
     seedFromSquads,
     maxTeamsValue,
     maxTeamsNumber,
@@ -44,10 +43,11 @@ export const CreateTournamentStepContent = ({
     isFillingBest,
     currentStep,
     format,
+    changeFormat,
     confederationQuotas,
   } = wizard;
 
-  const stepContent: Record<CreateTournamentStepId, ReactNode> = {
+  const stepContent: Partial<Record<CreateTournamentStepId, ReactNode>> = {
     info: <InfoStep register={register} errors={errors} />,
     format: (
       <FormatStep
@@ -55,6 +55,7 @@ export const CreateTournamentStepContent = ({
         errors={errors}
         maxTeamsValue={maxTeamsValue}
         onMaxTeamsChange={(value) => setValue('maxTeams', value)}
+        onFormatChange={changeFormat}
         setValue={setValue}
       />
     ),
@@ -63,7 +64,6 @@ export const CreateTournamentStepContent = ({
         selectedTeams={selectedTeams}
         onSelect={selectTeam}
         onRemove={removeTeam}
-        onOwnerChange={changeOwner}
         onSwap={swapTeam}
         onSeed={seedFromSquads}
         maxTeams={maxTeamsNumber}

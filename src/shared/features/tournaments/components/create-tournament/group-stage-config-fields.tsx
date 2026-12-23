@@ -1,19 +1,17 @@
 import { CircleAlertIcon, CircleCheckIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
 import type { Control, FieldErrors, UseFormSetValue } from 'react-hook-form';
-import { Controller, useWatch } from 'react-hook-form';
+import { Controller } from 'react-hook-form';
 import { Field, FieldError, FieldLabel, Switch } from '@/components';
 import { Button } from '@/components/ui';
 import type { CreateTournamentFormValues } from '@/features/season/tournaments';
-import {
-  isValidGroupStageSetup,
-  nextPowerOfTwo,
-} from '@/features/season/tournaments';
 import { cn, pluralize } from '@/lib';
+import {
+  GROUP_SIZE_OPTIONS,
+  GROUPS_COUNT_OPTIONS,
+  useGroupStageConfig,
+} from '../../hooks/use-group-stage-config';
 import { ChipPicker } from './chip-picker';
 
-const GROUP_SIZE_OPTIONS = [2, 3, 4, 5, 6, 8];
-const GROUPS_COUNT_OPTIONS = [2, 3, 4, 6, 8];
 type GroupStageConfigFieldsProps = {
   control: Control<CreateTournamentFormValues>;
   errors: FieldErrors<CreateTournamentFormValues>;
@@ -27,40 +25,21 @@ export const GroupStageConfigFields = ({
   maxTeamsValue,
   setValue,
 }: GroupStageConfigFieldsProps) => {
-  const groupStageConfig = useWatch({ control, name: 'groupStageConfig' });
   const groupStageErrors = errors.groupStageConfig;
-
-  const groupSize =
-    Number(groupStageConfig?.groupSize) || GROUP_SIZE_OPTIONS[1];
-  const qualifiersPerGroup = Number(groupStageConfig?.qualifiersPerGroup) || 0;
-
-  // Quantidade de grupos não faz parte do payload (o backend só recebe
-  // groupSize/qualifiersPerGroup) — é só o controle que, junto com "times
-  // por grupo", determina maxTeams (ver efeito abaixo).
-  const [groupsCount, setGroupsCount] = useState(() => {
-    const maxTeams = Number(maxTeamsValue);
-    return maxTeams > 0 && maxTeams % groupSize === 0
-      ? maxTeams / groupSize
-      : GROUPS_COUNT_OPTIONS[1];
-  });
-
-  useEffect(() => {
-    setValue('maxTeams', String(groupSize * groupsCount));
-  }, [groupSize, groupsCount, setValue]);
-
-  const maxTeams = groupSize * groupsCount;
-  const classifiedCount = groupsCount * qualifiersPerGroup;
-  const bracketSize = nextPowerOfTwo(classifiedCount);
-  const byeCount = bracketSize - classifiedCount;
-  const hasQualifiers = qualifiersPerGroup > 0;
-  const isValid =
-    hasQualifiers &&
-    isValidGroupStageSetup(maxTeams, { groupSize, qualifiersPerGroup });
-
-  const qualifiersOptions = Array.from(
-    { length: groupSize },
-    (_, index) => index + 1,
-  );
+  const {
+    groupSize,
+    groupsCount,
+    qualifiersPerGroup,
+    maxTeams,
+    classifiedCount,
+    byeCount,
+    hasQualifiers,
+    isValid,
+    qualifiersOptions,
+    setGroupSize,
+    setGroupsCount,
+    setQualifiersPerGroup,
+  } = useGroupStageConfig({ control, setValue, maxTeamsValue });
 
   return (
     <div className={'flex flex-col gap-3 rounded-xl border border-border p-3'}>
@@ -70,9 +49,7 @@ export const GroupStageConfigFields = ({
           htmlId={'group-stage-group-size'}
           options={GROUP_SIZE_OPTIONS}
           value={groupSize}
-          onChange={(value) =>
-            setValue('groupStageConfig.groupSize', String(value))
-          }
+          onChange={setGroupSize}
         />
 
         <ChipPicker
@@ -100,12 +77,7 @@ export const GroupStageConfigFields = ({
                 key={option}
                 type={'button'}
                 aria-pressed={selected}
-                onClick={() =>
-                  setValue(
-                    'groupStageConfig.qualifiersPerGroup',
-                    String(option),
-                  )
-                }
+                onClick={() => setQualifiersPerGroup(option)}
                 className={cn(
                   'flex h-8 min-w-10 items-center justify-center rounded-md border px-2.5 font-mono font-semibold text-sm transition-colors',
                   selected

@@ -1,4 +1,9 @@
-import type { GoalLeader, TeamOwner, TeamSummary } from '@/features/season';
+import type {
+  Confederation,
+  GoalLeader,
+  TeamOwner,
+  TeamSummary,
+} from '@/features/season';
 
 export type Team = {
   id: string;
@@ -12,6 +17,9 @@ export type SeasonTeam = Team & { owner: TeamOwner | null };
 
 export type TeamWithRatings = Team & {
   league: { id: string; name: string; logoUrl: string };
+  // Só no GET /clubs: confederação do país da liga (null se a liga não tem
+  // país).
+  confederation?: Confederation | null;
   averageOverallRating: number | null;
   averageDefenseRating: number | null;
   averageMidfieldRating: number | null;
