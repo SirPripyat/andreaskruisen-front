@@ -1,23 +1,20 @@
-import type { RosterPlayer } from '@/features/season/squads';
-import { getLineupStrengthTiles } from '@/features/season/team-detail';
 import {
-  cn,
-  getOverallRatingIndicatorClassName,
-  getPositionGroupLabel,
-} from '@/lib';
+  formatDepthDrop,
+  getDepthDropTextClassName,
+  type SectorDepth,
+} from '@/features/season/team-detail';
+import { cn, getPositionGroupLabel } from '@/lib';
 import { KICKER_CLASS } from '../club-detail-constants';
 
 const MAX_RATING = 99;
 
 type LineupStrengthCardProps = {
-  starters: RosterPlayer[];
+  sectors: SectorDepth[];
 };
 
-// Média do overall (na posição) dos titulares de cada setor.
-export const LineupStrengthCard = ({ starters }: LineupStrengthCardProps) => {
-  const tiles = getLineupStrengthTiles(starters);
-
-  if (tiles.length === 0) return null;
+// Média do overall (na posição) de cada setor: titulares × 1ºs reservas.
+export const LineupStrengthCard = ({ sectors }: LineupStrengthCardProps) => {
+  if (sectors.length === 0) return null;
 
   return (
     <section
@@ -30,34 +27,68 @@ export const LineupStrengthCard = ({ starters }: LineupStrengthCardProps) => {
           'font-display font-extrabold text-xl uppercase tracking-wide'
         }
       >
-        {'Força titular'}
+        {'Força por setor'}
       </h2>
-      {tiles.map((tile) => {
-        const value = Math.round(tile.average);
+      <div className={'flex gap-4 text-muted-foreground text-xs'}>
+        <span className={'inline-flex items-center gap-1.5'}>
+          <span className={'h-1.5 w-3.5 rounded-full bg-foreground'} />
+          {'Titulares'}
+        </span>
+        <span className={'inline-flex items-center gap-1.5'}>
+          <span className={'h-1.5 w-3.5 rounded-full bg-muted-foreground/60'} />
+          {'1ºs reservas'}
+        </span>
+      </div>
+
+      {sectors.map((sector) => {
+        const starter = Math.round(sector.starterAverage);
+        const reserve =
+          sector.reserveAverage === null
+            ? null
+            : Math.round(sector.reserveAverage);
+        const drop = reserve === null ? null : starter - reserve;
 
         return (
-          <div key={tile.group} className={'flex flex-col gap-1.5'}>
+          <div key={sector.group} className={'flex flex-col gap-1.5'}>
             <span className={'flex items-baseline justify-between'}>
               <span className={KICKER_CLASS}>
-                {getPositionGroupLabel(tile.group)}
+                {getPositionGroupLabel(sector.group)}
               </span>
-              <span
-                className={
-                  'font-display font-extrabold text-xl tabular-nums leading-none'
-                }
-              >
-                {value}
+              <span className={'text-[13px] text-muted-foreground'}>
+                <span
+                  className={
+                    'font-display font-extrabold text-foreground text-xl tabular-nums leading-none'
+                  }
+                >
+                  {starter}
+                </span>
+                {reserve !== null && ` → ${reserve} `}
+                {drop !== null && (
+                  <span
+                    className={cn(
+                      'font-mono font-semibold',
+                      getDepthDropTextClassName(drop),
+                    )}
+                  >
+                    {formatDepthDrop(drop)}
+                  </span>
+                )}
               </span>
             </span>
             <span className={'h-1.5 overflow-hidden rounded-full bg-muted'}>
               <span
-                className={cn(
-                  'block h-full rounded-full',
-                  getOverallRatingIndicatorClassName(value),
-                )}
-                style={{ width: `${(value / MAX_RATING) * 100}%` }}
+                className={'block h-full rounded-full bg-foreground'}
+                style={{ width: `${(starter / MAX_RATING) * 100}%` }}
               />
             </span>
+            {reserve !== null && (
+              <span className={'h-1.5 overflow-hidden rounded-full bg-muted'}>
+                <span
+                  className={'block h-full rounded-full bg-muted-foreground/60'}
+                  style={{ width: `${(reserve / MAX_RATING) * 100}%` }}
+                />
+              </span>
+            )}
           </div>
         );
       })}

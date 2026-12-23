@@ -1,38 +1,12 @@
-import { Cpu as CpuIcon, HandshakeIcon } from 'lucide-react';
+import { HandshakeIcon } from 'lucide-react';
 import { type ReactElement, useEffect, useState } from 'react';
-import {
-  Badge,
-  Button,
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui';
+import { Button, Sheet, SheetContent, SheetTrigger } from '@/components/ui';
+import { useNegotiationWindowStatus } from '@/features/admin/negotiation-window';
 import { useMe } from '@/features/auth';
-import { cn } from '@/lib';
 import type { NegotiateMode } from '@/shared/features/transfers';
 import { CpuTransferForm } from './cpu-transfer-form';
 import { DirectNegotiationForm } from './direct-negotiation-form';
-import { NegotiateModeSwitch } from './negotiate-mode-switch';
-
-const MODE_DESCRIPTION: Record<NegotiateMode, string> = {
-  direct:
-    'Proponha uma troca, compra ou venda com outro participante. Fica pendente até o outro lado aceitar.',
-  cpu: 'Troque jogadores com um time de CPU pelo valor de mercado. Executado na hora, sem necessidade de aceite.',
-};
-
-const MODE_NOTE: Record<NegotiateMode, string> = {
-  direct:
-    'Você propõe, o outro técnico decide — pode envolver jogador, dinheiro, os dois, e até cláusulas como lei do ex ou direito de recompra.',
-  cpu: 'Times de CPU não têm técnico pra aceitar propostas — por isso a troca com eles acontece na hora, pela fórmula de overall, e pode usar cupom de isenção.',
-};
-
-const MODE_BADGE_LABEL: Record<NegotiateMode, string> = {
-  direct: 'Negociação direta',
-  cpu: 'Troca com time de CPU',
-};
+import { NegotiateDrawerHeader } from './negotiate-drawer-header';
 
 type NegotiateDrawerProps = {
   seasonId: string | undefined;
@@ -45,7 +19,7 @@ type NegotiateDrawerProps = {
   counterpartTeamId?: string;
   myPlayerId?: string;
   counterpartPlayerId?: string;
-  // Controle externo (ex.: menu "Nova operação" do desktop): sem trigger, o
+  // Controle externo (ex.: botão "Nova operação" do desktop): sem trigger, o
   // drawer abre só por esse open.
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -69,12 +43,9 @@ export const NegotiateDrawer = ({
     isControlled ? onOpenChange?.(value) : setUncontrolledOpen(value);
   const [mode, setMode] = useState<NegotiateMode>(initialMode);
   const { data: me } = useMe();
+  const { data: windowStatus } = useNegotiationWindowStatus(open);
   const isAdmin = me?.role === 'ADMIN';
-
-  // Time já definido de fora — trocar de modo não faz sentido (o outro
-  // lado é CPU ou participante, nunca os dois), então o seletor nem
-  // aparece, só um selo informativo.
-  const modeLocked = Boolean(counterpartTeamId);
+  const openWindow = windowStatus?.open ?? null;
 
   useEffect(() => {
     if (open) setMode(initialMode);
@@ -98,44 +69,22 @@ export const NegotiateDrawer = ({
           }
         />
       )}
-      <SheetContent className={'w-full data-[side=right]:sm:max-w-3xl'}>
-        <SheetHeader>
-          <SheetTitle className={'font-display text-2xl'}>
-            {'Negociar'}
-          </SheetTitle>
-          <SheetDescription>{MODE_DESCRIPTION[mode]}</SheetDescription>
-        </SheetHeader>
-
-        <div className={'flex flex-col gap-3 px-4'}>
-          {modeLocked ? (
-            <Badge
-              variant={'outline'}
-              className={cn(
-                'w-fit gap-1.5 border-transparent',
-                mode === 'direct'
-                  ? 'bg-warning-surface text-warning'
-                  : 'bg-value/10 text-value',
-              )}
-            >
-              {mode === 'direct' ? (
-                <HandshakeIcon className={'size-3.5'} />
-              ) : (
-                <CpuIcon className={'size-3.5'} />
-              )}
-              {MODE_BADGE_LABEL[mode]}
-            </Badge>
-          ) : (
-            <NegotiateModeSwitch mode={mode} onModeChange={setMode} />
-          )}
-
-          <p
-            className={
-              'rounded-lg border bg-muted/30 px-3 py-2 text-muted-foreground text-xs leading-relaxed'
-            }
-          >
-            {MODE_NOTE[mode]}
-          </p>
-        </div>
+      <SheetContent
+        showCloseButton={false}
+        className={
+          'gap-0 bg-card data-[side=right]:sm:w-full data-[side=right]:sm:max-w-3xl'
+        }
+      >
+        <NegotiateDrawerHeader
+          kicker={
+            openWindow
+              ? `Janela #${openWindow.sequence} aberta`
+              : 'Janela fechada'
+          }
+          mode={mode}
+          modeLocked={Boolean(counterpartTeamId)}
+          onModeChange={setMode}
+        />
 
         {mode === 'direct' ? (
           <DirectNegotiationForm

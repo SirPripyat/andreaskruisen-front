@@ -1,17 +1,25 @@
 import { Avatar, AvatarFallback, AvatarImage, Button } from '@/components/ui';
-import { getOverallAtPosition } from '@/features/season/squads';
+import {
+  type DepthCandidate,
+  getOverallAtPosition,
+} from '@/features/season/squads';
 import {
   cn,
   getInitials,
   getOverallRatingClassName,
+  getOverallRatingIndicatorClassName,
   getPositionGroupClassName,
 } from '@/lib';
+import { getDepthDropBorderClassName } from '../../utils/depth-drop-tone';
 import type { PitchSlot } from './pitch-layout';
 
 type PitchPlayerSlotMobileProps = {
   slot: PitchSlot;
   editable: boolean;
   onTap: () => void;
+  // 1º reserva da vaga, mostrado embaixo do nome (só fora da edição).
+  reserve?: DepthCandidate;
+  reserveDrop?: number | null;
 };
 
 // Fora da edição, o toque avisa o pai pra abrir o detalhe do jogador. Dentro
@@ -21,8 +29,11 @@ export const PitchPlayerSlotMobile = ({
   slot,
   editable,
   onTap,
+  reserve,
+  reserveDrop = null,
 }: PitchPlayerSlotMobileProps) => {
   const { player, position } = slot;
+  const hasReserve = !!player && !!reserve;
 
   return (
     <Button
@@ -48,9 +59,10 @@ export const PitchPlayerSlotMobile = ({
           )}
         >
           <Avatar
-            className={
-              'size-14 border-none bg-transparent after:border-transparent'
-            }
+            className={cn(
+              'border-none bg-transparent after:border-transparent',
+              hasReserve ? 'size-11' : 'size-14',
+            )}
           >
             <AvatarImage src={player.photoUrl} alt={player.name} />
             <AvatarFallback>{getInitials(player.name)}</AvatarFallback>
@@ -98,6 +110,32 @@ export const PitchPlayerSlotMobile = ({
           }
         >
           {player.name}
+        </span>
+      )}
+
+      {hasReserve && (
+        <span
+          className={cn(
+            'flex h-4.5 max-w-full items-center gap-1 rounded border bg-black/80 pr-0.5 pl-1 text-[9px] text-white/75',
+            reserveDrop === null
+              ? 'border-white/20'
+              : getDepthDropBorderClassName(reserveDrop),
+          )}
+        >
+          <span className={'min-w-0 truncate'}>{reserve.player.name}</span>
+          {!reserve.isNatural && (
+            <span className={'font-mono font-semibold text-[8px] text-warning'}>
+              {'IMP'}
+            </span>
+          )}
+          <span
+            className={cn(
+              'rounded-[3px] px-0.5 font-display font-extrabold text-[11px] text-accent-foreground leading-3.5',
+              getOverallRatingIndicatorClassName(reserve.overall),
+            )}
+          >
+            {reserve.overall}
+          </span>
         </span>
       )}
     </Button>

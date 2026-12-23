@@ -4,7 +4,6 @@ const MARGIN = 10;
 const PLAY_WIDTH = PITCH_WIDTH - MARGIN * 2;
 const PLAY_HEIGHT = PITCH_HEIGHT - MARGIN * 2;
 const CENTER_X = PITCH_WIDTH / 2;
-const CENTER_Y = MARGIN + PLAY_HEIGHT / 2;
 
 // Proporções herdadas do desenho original (canvas 500x700) — manter aqui
 // garante que a marcação do campo continua correta se PITCH_WIDTH/HEIGHT mudar.
@@ -23,20 +22,29 @@ const SIX_YARD_X = CENTER_X - SIX_YARD_WIDTH / 2;
 const ARC_HALF_WIDTH = CIRCLE_RADIUS * 0.7;
 
 const TOP_GOAL_BOX_BOTTOM = MARGIN + GOAL_BOX_HEIGHT;
-const BOTTOM_GOAL_BOX_TOP = PITCH_HEIGHT - MARGIN - GOAL_BOX_HEIGHT;
 
 const STRIPE_ROWS = [0, 1, 2, 3, 4, 5, 6];
-const STRIPE_HEIGHT = PITCH_HEIGHT / STRIPE_ROWS.length;
 
 type PitchFieldTone = 'default' | 'dark';
 
 type PitchFieldProps = {
   // dark: gramado chapado e linhas discretas (detalhe do time no desktop).
   tone?: PitchFieldTone;
+  // Altura do desenho (viewBox). Mais alto que PITCH_HEIGHT estica só o
+  // comprimento do campo — áreas e círculo central mantêm o tamanho, pra
+  // não deformar quando o campo cresce pra caber os reservas.
+  height?: number;
 };
 
-export const PitchField = ({ tone = 'default' }: PitchFieldProps) => {
+export const PitchField = ({
+  tone = 'default',
+  height = PITCH_HEIGHT,
+}: PitchFieldProps) => {
   const isDark = tone === 'dark';
+  const playHeight = height - MARGIN * 2;
+  const centerY = MARGIN + playHeight / 2;
+  const bottomGoalBoxTop = height - MARGIN - GOAL_BOX_HEIGHT;
+  const stripeHeight = height / STRIPE_ROWS.length;
 
   return (
     <>
@@ -50,16 +58,16 @@ export const PitchField = ({ tone = 'default' }: PitchFieldProps) => {
 
       <rect
         width={PITCH_WIDTH}
-        height={PITCH_HEIGHT}
+        height={height}
         fill={isDark ? '#12251b' : 'url(#pitch-turf)'}
       />
       {STRIPE_ROWS.map((row) => (
         <rect
           key={row}
           x={0}
-          y={row * STRIPE_HEIGHT}
+          y={row * stripeHeight}
           width={PITCH_WIDTH}
-          height={STRIPE_HEIGHT}
+          height={stripeHeight}
           className={
             row % 2 === 0
               ? isDark
@@ -74,17 +82,12 @@ export const PitchField = ({ tone = 'default' }: PitchFieldProps) => {
         strokeWidth={2}
         fill="none"
       >
-        <rect x={MARGIN} y={MARGIN} width={PLAY_WIDTH} height={PLAY_HEIGHT} />
-        <line
-          x1={MARGIN}
-          y1={CENTER_Y}
-          x2={PITCH_WIDTH - MARGIN}
-          y2={CENTER_Y}
-        />
-        <circle cx={CENTER_X} cy={CENTER_Y} r={CIRCLE_RADIUS} />
+        <rect x={MARGIN} y={MARGIN} width={PLAY_WIDTH} height={playHeight} />
+        <line x1={MARGIN} y1={centerY} x2={PITCH_WIDTH - MARGIN} y2={centerY} />
+        <circle cx={CENTER_X} cy={centerY} r={CIRCLE_RADIUS} />
         <circle
           cx={CENTER_X}
-          cy={CENTER_Y}
+          cy={centerY}
           r={2.5}
           className="fill-white/40"
           stroke="none"
@@ -117,22 +120,22 @@ export const PitchField = ({ tone = 'default' }: PitchFieldProps) => {
         {/* Grande área, pequena área e meia-lua do gol de baixo */}
         <rect
           x={GOAL_BOX_X}
-          y={BOTTOM_GOAL_BOX_TOP}
+          y={bottomGoalBoxTop}
           width={GOAL_BOX_WIDTH}
           height={GOAL_BOX_HEIGHT}
         />
         <rect
           x={SIX_YARD_X}
-          y={PITCH_HEIGHT - MARGIN - SIX_YARD_HEIGHT}
+          y={height - MARGIN - SIX_YARD_HEIGHT}
           width={SIX_YARD_WIDTH}
           height={SIX_YARD_HEIGHT}
         />
         <path
-          d={`M ${CENTER_X - ARC_HALF_WIDTH} ${BOTTOM_GOAL_BOX_TOP} A ${CIRCLE_RADIUS} ${CIRCLE_RADIUS} 0 0 1 ${CENTER_X + ARC_HALF_WIDTH} ${BOTTOM_GOAL_BOX_TOP}`}
+          d={`M ${CENTER_X - ARC_HALF_WIDTH} ${bottomGoalBoxTop} A ${CIRCLE_RADIUS} ${CIRCLE_RADIUS} 0 0 1 ${CENTER_X + ARC_HALF_WIDTH} ${bottomGoalBoxTop}`}
         />
         <circle
           cx={CENTER_X}
-          cy={PITCH_HEIGHT - MARGIN - PENALTY_SPOT_OFFSET}
+          cy={height - MARGIN - PENALTY_SPOT_OFFSET}
           r={2.5}
           className="fill-white/40"
           stroke="none"
@@ -146,10 +149,10 @@ export const PitchField = ({ tone = 'default' }: PitchFieldProps) => {
           d={`M ${PITCH_WIDTH - MARGIN - CORNER_RADIUS} ${MARGIN} A ${CORNER_RADIUS} ${CORNER_RADIUS} 0 0 1 ${PITCH_WIDTH - MARGIN} ${MARGIN + CORNER_RADIUS}`}
         />
         <path
-          d={`M ${MARGIN + CORNER_RADIUS} ${PITCH_HEIGHT - MARGIN} A ${CORNER_RADIUS} ${CORNER_RADIUS} 0 0 1 ${MARGIN} ${PITCH_HEIGHT - MARGIN - CORNER_RADIUS}`}
+          d={`M ${MARGIN + CORNER_RADIUS} ${height - MARGIN} A ${CORNER_RADIUS} ${CORNER_RADIUS} 0 0 1 ${MARGIN} ${height - MARGIN - CORNER_RADIUS}`}
         />
         <path
-          d={`M ${PITCH_WIDTH - MARGIN} ${PITCH_HEIGHT - MARGIN - CORNER_RADIUS} A ${CORNER_RADIUS} ${CORNER_RADIUS} 0 0 1 ${PITCH_WIDTH - MARGIN - CORNER_RADIUS} ${PITCH_HEIGHT - MARGIN}`}
+          d={`M ${PITCH_WIDTH - MARGIN} ${height - MARGIN - CORNER_RADIUS} A ${CORNER_RADIUS} ${CORNER_RADIUS} 0 0 1 ${PITCH_WIDTH - MARGIN - CORNER_RADIUS} ${height - MARGIN}`}
         />
       </g>
     </>

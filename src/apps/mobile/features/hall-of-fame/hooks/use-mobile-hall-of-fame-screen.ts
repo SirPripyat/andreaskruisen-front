@@ -1,5 +1,5 @@
 import { parseAsStringEnum, useQueryState } from 'nuqs';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useMe } from '@/features/auth';
 import { useHallOfFame } from '@/features/season/hall-of-fame';
 import {
@@ -9,7 +9,7 @@ import {
 } from '@/features/season/tournaments';
 import { useDebouncedValue } from '@/hooks';
 import { ALL_TEAMS, useGoalLeadersList } from '@/shared/features/tournaments';
-import type { HallOfFameMetric } from '../utils';
+import { HALL_OF_FAME_METRICS, type HallOfFameMetric } from '../utils';
 
 const PODIUM_SIZE = 3;
 
@@ -21,7 +21,12 @@ export const useMobileHallOfFameScreen = () => {
       TOURNAMENT_FORMATS[0],
     ),
   );
-  const [metric, setMetric] = useState<HallOfFameMetric>('scorers');
+  const [metric, setMetric] = useQueryState(
+    'metric',
+    parseAsStringEnum<HallOfFameMetric>(
+      HALL_OF_FAME_METRICS.map((item) => item.value),
+    ).withDefault('scorers'),
+  );
 
   const { data, isPending, isError, error } = useHallOfFame(format);
 

@@ -14,7 +14,6 @@ import {
   MarketStatsStrip,
   MarketTimeline,
   NegotiateDrawer,
-  NewOperationMenu,
 } from './components';
 import { useDesktopTransfersScreen } from './hooks';
 
@@ -34,10 +33,6 @@ export const TransfersScreen = () => {
     awaiting,
     timelineCount,
     negotiationsCount,
-    isMenuOpen,
-    setIsMenuOpen,
-    menuAnchor,
-    openMenu,
     operation,
     startOperation,
     closeOperation,
@@ -45,14 +40,6 @@ export const TransfersScreen = () => {
 
   return (
     <>
-      <NewOperationMenu
-        open={isMenuOpen}
-        anchor={menuAnchor}
-        onOpenChange={setIsMenuOpen}
-        openWindow={openWindow}
-        coins={coins}
-        onSelect={startOperation}
-      />
       <NegotiateDrawer
         seasonId={seasonId}
         windowClosed={isWindowClosed}
@@ -67,7 +54,7 @@ export const TransfersScreen = () => {
         actions={
           <Button
             disabled={!canOperate}
-            onClick={(event) => openMenu(event.currentTarget)}
+            onClick={() => startOperation('direct')}
           >
             <PlusIcon />
             {'Nova operação'}

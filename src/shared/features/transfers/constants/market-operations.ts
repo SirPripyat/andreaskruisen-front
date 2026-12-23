@@ -12,8 +12,8 @@ export type MarketOperation = {
   tileClassName: string;
 };
 
-// As duas operações do mercado: aparecem no menu "Nova operação" e no estado
-// vazio, e cada uma abre o NegotiateDrawer já no modo certo.
+// As duas operações do mercado: abas do NegotiateDrawer e cards do estado
+// vazio no desktop, menu de ações no mobile.
 export const MARKET_OPERATIONS: MarketOperation[] = [
   {
     mode: 'direct',

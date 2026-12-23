@@ -36,6 +36,7 @@ import {
   getOverallRatingTextClassName,
   getPositionGroupClassName,
 } from '@/lib';
+import type { SlotDepth } from '../utils/build-lineup-depth';
 import { TeamLineupBenchMobile } from './team-lineup-bench-mobile';
 import {
   FORMATION_PREVIEW_HEIGHT,
@@ -288,6 +289,8 @@ type TeamLineupTabMobileProps = {
   setStarter: SetStarterMutation;
   swapStarter: SwapStarterMutation;
   updateFormation: UpdateFormationMutation;
+  // Vagas com os reservas imediatos — o campo mostra o 1º reserva de cada.
+  depthSlots?: SlotDepth[];
 };
 
 // Sem arraste: tocar num titular (ou vaga livre) no campo, dentro da
@@ -312,6 +315,7 @@ export const TeamLineupTabMobile = ({
   setStarter,
   swapStarter,
   updateFormation,
+  depthSlots,
 }: TeamLineupTabMobileProps) => {
   const [substituteSlot, setSubstituteSlot] = useState<PitchSlot | null>(null);
   const [formationSheetOpen, setFormationSheetOpen] = useState(false);
@@ -537,6 +541,7 @@ export const TeamLineupTabMobile = ({
         isPending={isPending}
         editable={editMode}
         onTapSlot={handlePitchTap}
+        depthSlots={editMode ? undefined : depthSlots}
       />
 
       <TeamLineupStrengthMobile starters={starters} />

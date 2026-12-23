@@ -17,7 +17,7 @@ import { KICKER_CLASS, PILL_CLASS } from '../../utils';
 import { PlayerAvatar } from '../player-avatar';
 
 const ICON_BUTTON_CLASS =
-  'size-10 rounded-full border border-border text-muted-foreground hover:bg-muted hover:text-foreground';
+  'size-10 border-border text-muted-foreground hover:bg-muted';
 
 type ComparePlayerCardProps = {
   player: PlayerDetail;
@@ -62,7 +62,8 @@ export const ComparePlayerCard = ({
         <CompareSlotMarker index={index} />
         <div className={'flex gap-2'}>
           <Button
-            variant={'unstyled'}
+            variant={'ghost'}
+            size={'icon-lg'}
             type={'button'}
             aria-label={`Trocar ${player.name}`}
             onClick={onSwap}
@@ -71,7 +72,8 @@ export const ComparePlayerCard = ({
             <ArrowLeftRightIcon />
           </Button>
           <Button
-            variant={'unstyled'}
+            variant={'ghost'}
+            size={'icon-lg'}
             type={'button'}
             aria-label={`Remover ${player.name}`}
             onClick={onRemove}

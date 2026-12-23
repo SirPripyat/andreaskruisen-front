@@ -1,7 +1,10 @@
 import { ArrowRightIcon } from 'lucide-react';
 import { Link } from 'react-router';
-import { OverallRatingBadge, TeamCrest } from '@/components';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui';
+import {
+  OverallChip,
+  PlayerAvatar,
+} from '@/apps/desktop/features/players/components';
+import { TeamCrest } from '@/components';
 import type { toPlayerMoves } from '@/features/season/transfers';
 
 type PlayerMoveItemProps = {
@@ -11,21 +14,16 @@ type PlayerMoveItemProps = {
 export const PlayerMoveItem = ({
   move: { player, from, to },
 }: PlayerMoveItemProps) => (
-  <li className={'flex min-h-9 items-center gap-2.5'}>
+  <li className={'flex min-h-11 items-center gap-3'}>
     <Link
       to={`/players/${player.id}`}
-      className={'flex min-w-0 flex-1 items-center gap-2.5 hover:underline'}
+      className={'flex min-w-0 flex-1 items-center gap-3 hover:underline'}
     >
-      <Avatar>
-        <AvatarImage src={player.photoUrl} alt={''} />
-        <AvatarFallback className={'font-bold text-xs'}>
-          {player.name.charAt(0)}
-        </AvatarFallback>
-      </Avatar>
+      <PlayerAvatar name={player.name} photoUrl={player.photoUrl} />
       <span className={'truncate font-semibold text-sm'}>{player.name}</span>
     </Link>
 
-    <OverallRatingBadge rating={player.overall} />
+    <OverallChip rating={player.overall} />
 
     <span
       role={'img'}

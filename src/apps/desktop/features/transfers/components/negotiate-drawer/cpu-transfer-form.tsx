@@ -1,13 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { CheckIcon, CoinsIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
-import { Button, Field, FieldLabel, SheetFooter } from '@/components/ui';
+import { Button, SheetFooter } from '@/components/ui';
 import type { TeamWithRatings } from '@/features/admin/teams';
-import { useUsers } from '@/features/admin/users';
 import { useMe } from '@/features/auth';
-import { useClub } from '@/features/season/clubs';
-import type { RosterBySector } from '@/features/season/squads';
+import { useClub, useMeCoins } from '@/features/season/clubs';
 import { useRoster } from '@/features/season/squads';
 import {
   type CreateTransferFormValues,
@@ -15,25 +14,14 @@ import {
   useCreateTransfer,
   useTransferQuote,
 } from '@/features/season/transfers';
-import { SwapAxis } from '@/shared/features/transfers';
+import { SwapAxis, TeamCombobox } from '@/shared/features/transfers';
+import { describeCpuCost } from '../../utils';
+import { CpuCostSummary } from './cpu-cost-summary';
 import { CpuTeamCombobox } from './cpu-team-combobox';
-import {
-  RequestedByCombobox,
-  type RequestedByUser,
-} from './requested-by-combobox';
-import { TradeSummary } from './trade-summary';
-import { TransferSidePanel } from './transfer-side-panel';
+import { TradeSidePanel } from './trade-side-panel';
+import { TradeTeamCard } from './trade-team-card';
 
-const findRosterPlayers = (
-  roster: RosterBySector | undefined,
-  playerIds: string[],
-) => {
-  if (!roster) return [];
-  const allPlayers = Object.values(roster).flat();
-  return playerIds
-    .map((playerId) => allPlayers.find((player) => player.id === playerId))
-    .filter((player): player is NonNullable<typeof player> => Boolean(player));
-};
+const FORM_ID = 'cpu-transfer-form';
 
 type CpuTransferFormProps = {
   open: boolean;
@@ -60,31 +48,24 @@ export const CpuTransferForm = ({
   const [incomingTeam, setIncomingTeam] = useState<TeamWithRatings | null>(
     null,
   );
-  const [requestedByUser, setRequestedByUser] =
-    useState<RequestedByUser | null>(null);
   const { mutateAsync, isPending: isCreating } = useCreateTransfer();
   const { data: me } = useMe();
   const isAdmin = me?.role === 'ADMIN';
   const { data: myTeam } = useClub(me?.teamId ?? undefined, open);
-  const { data: users } = useUsers({ enabled: open && isAdmin });
+  const { data: meCoins } = useMeCoins(open);
   const { data: preselectedIncomingTeam } = useClub(incomingTeamId, open);
-  const {
-    control,
-    handleSubmit,
-    reset,
-    setValue,
-    formState: { errors },
-  } = useForm<CreateTransferFormValues>({
-    resolver: zodResolver(createTransferSchema),
-    defaultValues: {
-      outgoingPlayerIds: [],
-      incomingPlayerIds: [],
-      useCoupon: false,
-      requestedByUserId: '',
-    },
-  });
+  const { control, handleSubmit, reset, setValue, formState } =
+    useForm<CreateTransferFormValues>({
+      resolver: zodResolver(createTransferSchema),
+      defaultValues: {
+        outgoingPlayerIds: [],
+        incomingPlayerIds: [],
+        useCoupon: false,
+      },
+    });
+  const { errors } = formState;
 
-  // Sem time de saída pré-definido, o painel de Saída começa com o time do
+  // Sem time de saída pré-definido, o painel de saída começa com o time do
   // usuário logado — participante nunca troca esse time, só o admin pode.
   useEffect(() => {
     if (!open || !myTeam) return;
@@ -95,14 +76,6 @@ export const CpuTransferForm = ({
     if (!open || !initialOutgoingPlayerId) return;
     setValue('outgoingPlayerIds', [initialOutgoingPlayerId]);
   }, [open, initialOutgoingPlayerId, setValue]);
-
-  // Solicitante começa sempre como o próprio usuário logado — só o admin
-  // pode trocar por outra pessoa (ver CLAUDE.md do backend).
-  useEffect(() => {
-    if (!open || !me) return;
-    setRequestedByUser({ id: me.id, name: me.name });
-    setValue('requestedByUserId', me.id);
-  }, [open, me, setValue]);
 
   useEffect(() => {
     if (!open || !preselectedIncomingTeam) return;
@@ -118,7 +91,6 @@ export const CpuTransferForm = ({
     reset();
     setOutgoingTeam(null);
     setIncomingTeam(null);
-    setRequestedByUser(null);
   }, [open, reset]);
 
   const outgoingPlayerIds = useWatch({ control, name: 'outgoingPlayerIds' });
@@ -130,17 +102,14 @@ export const CpuTransferForm = ({
   const { data: incomingRoster, isPending: isIncomingRosterPending } =
     useRoster(incomingTeam?.id, open);
 
-  const outgoingPlayers = findRosterPlayers(outgoingRoster, outgoingPlayerIds);
-  const incomingPlayers = findRosterPlayers(incomingRoster, incomingPlayerIds);
-
   const canQuote = Boolean(
     outgoingPlayerIds.length &&
       incomingPlayerIds.length &&
       outgoingPlayerIds.every((id) => !incomingPlayerIds.includes(id)),
   );
   const {
-    data: quote,
-    isPending: isQuotePending,
+    data: quoteData,
+    isPending: isQuoteLoading,
     error: quoteError,
   } = useTransferQuote(
     outgoingPlayerIds,
@@ -148,15 +117,14 @@ export const CpuTransferForm = ({
     useCoupon,
     open && canQuote,
   );
+  const quote = canQuote ? quoteData : undefined;
+  const isQuotePending = canQuote && isQuoteLoading;
 
   const onSubmit = (values: CreateTransferFormValues) =>
     mutateAsync({
       outgoingPlayerIds: values.outgoingPlayerIds,
       incomingPlayerIds: values.incomingPlayerIds,
       useCoupon: values.useCoupon,
-      requestedByUserId: isAdmin
-        ? values.requestedByUserId || undefined
-        : undefined,
     })
       .then(() => {
         toast.success('Transferência registrada com sucesso.');
@@ -169,59 +137,52 @@ export const CpuTransferForm = ({
   return (
     <>
       <form
-        id={'cpu-transfer-form'}
+        id={FORM_ID}
         onSubmit={handleSubmit(onSubmit)}
         className={
-          'flex min-h-0 flex-1 flex-col overflow-y-auto px-4 sm:overflow-hidden'
+          'flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-7 pt-5 pb-6'
         }
       >
-        <div
-          className={
-            'grid grid-cols-1 gap-3 sm:min-h-0 sm:flex-1 sm:grid-cols-[1fr_auto_1fr]'
-          }
-        >
-          <TransferSidePanel
-            title={'Saída'}
-            tagLabel={'Sai da temporada'}
-            tagClassName={'bg-warning-surface text-warning'}
-            team={outgoingTeam}
-            onTeamChange={(team) => {
-              setOutgoingTeam(team);
-              setValue('outgoingPlayerIds', []);
-            }}
-            excludeTeamId={incomingTeam?.id}
-            placeholder={'Buscar time de saída...'}
-            teamDisabled={!isAdmin}
-            extraField={
-              isAdmin && (
-                <Field>
-                  <FieldLabel>{'Solicitado por'}</FieldLabel>
-                  <RequestedByCombobox
-                    users={users ?? []}
-                    value={requestedByUser}
-                    onValueChange={(user) => {
-                      setRequestedByUser(user);
-                      setValue('requestedByUserId', user?.id ?? '');
-                    }}
-                  />
-                </Field>
-              )
+        <div className={'grid grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)]'}>
+          <TradeSidePanel
+            label={'Sai do seu elenco'}
+            labelClassName={'text-warning'}
+            teamSlot={
+              // Com time próprio, o lado de saída é sempre ele (igual à
+              // negociação direta). Só o admin sem time escolhe por busca.
+              myTeam ? (
+                <TradeTeamCard team={myTeam} caption={'seu time'} />
+              ) : isAdmin ? (
+                <TeamCombobox
+                  value={outgoingTeam}
+                  onValueChange={(team) => {
+                    setOutgoingTeam(team);
+                    setValue('outgoingPlayerIds', []);
+                  }}
+                  excludeTeamId={incomingTeam?.id}
+                  placeholder={'Buscar time de saída...'}
+                />
+              ) : null
+            }
+            hasTeam={Boolean(outgoingTeam)}
+            searchTarget={
+              outgoingTeam && outgoingTeam.id !== myTeam?.id
+                ? outgoingTeam.name
+                : 'seu elenco'
             }
             roster={outgoingRoster}
             isRosterPending={isOutgoingRosterPending}
-            control={control}
-            name={'outgoingPlayerIds'}
-            error={errors.outgoingPlayerIds}
+            value={outgoingPlayerIds}
+            onChange={(ids) => setValue('outgoingPlayerIds', ids)}
+            error={errors.outgoingPlayerIds?.message}
           />
 
           <SwapAxis />
 
-          <TransferSidePanel
-            title={'Destino'}
-            tagLabel={'Entra na temporada'}
-            tagClassName={'bg-success-surface text-success'}
-            team={incomingTeam}
-            picker={
+          <TradeSidePanel
+            label={'Entra do time CPU'}
+            labelClassName={'text-success'}
+            teamSlot={
               <CpuTeamCombobox
                 value={incomingTeam}
                 onValueChange={(team) => {
@@ -230,45 +191,61 @@ export const CpuTransferForm = ({
                 }}
               />
             }
+            hasTeam={Boolean(incomingTeam)}
+            searchTarget={incomingTeam?.name ?? 'elenco'}
             roster={incomingRoster}
             isRosterPending={isIncomingRosterPending}
-            control={control}
-            name={'incomingPlayerIds'}
-            error={errors.incomingPlayerIds}
+            value={incomingPlayerIds}
+            onChange={(ids) => setValue('incomingPlayerIds', ids)}
+            error={errors.incomingPlayerIds?.message}
           />
         </div>
+
+        <p
+          className={
+            'flex items-center gap-2.5 rounded-[10px] border px-3.5 py-3 text-muted-foreground text-xs'
+          }
+        >
+          <CoinsIcon
+            aria-hidden={'true'}
+            className={'size-4 shrink-0 text-value'}
+          />
+          {isQuotePending
+            ? 'Calculando custo...'
+            : describeCpuCost(quote, useCoupon)}
+        </p>
       </form>
 
       <SheetFooter
-        className={'flex-row items-center justify-between gap-4 border-t'}
+        className={
+          'mt-0 flex-row items-center justify-between gap-4 border-t px-7 py-4'
+        }
       >
-        <TradeSummary
-          outgoingTeam={outgoingTeam}
-          outgoingPlayers={outgoingPlayers}
-          incomingTeam={incomingTeam}
-          incomingPlayers={incomingPlayers}
+        <CpuCostSummary
           quote={quote}
-          isQuotePending={canQuote && isQuotePending}
-          quoteError={quoteError}
+          isQuotePending={isQuotePending}
+          quoteError={canQuote ? quoteError : null}
+          balance={meCoins?.hasTeam ? meCoins.coins : undefined}
+          couponBalance={meCoins?.hasTeam ? meCoins.couponBalance : 0}
           useCoupon={useCoupon}
           onUseCouponChange={(checked) => setValue('useCoupon', checked)}
         />
         <Button
           type={'submit'}
-          form={'cpu-transfer-form'}
+          form={FORM_ID}
+          size={'lg'}
           disabled={
             isCreating ||
-            outgoingPlayerIds.length === 0 ||
-            incomingPlayerIds.length === 0 ||
-            (canQuote &&
-              (isQuotePending ||
-                Boolean(quoteError) ||
-                quote?.sufficientBalance === false ||
-                (useCoupon && quote?.couponBalance === 0)))
+            !canQuote ||
+            isQuotePending ||
+            Boolean(quoteError) ||
+            quote?.sufficientBalance === false ||
+            (useCoupon && quote?.couponBalance === 0)
           }
-          className={'shrink-0'}
+          className={'h-11 shrink-0 px-5.5'}
         >
           {isCreating ? 'Registrando...' : 'Registrar transferência'}
+          <CheckIcon />
         </Button>
       </SheetFooter>
     </>

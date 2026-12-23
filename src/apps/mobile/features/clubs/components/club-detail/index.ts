@@ -3,6 +3,7 @@ export * from './club-detail-constants';
 export * from './club-hero';
 export * from './club-last-match-card';
 export * from './club-leaders';
+export * from './club-lineup';
 export * from './club-overview-tab';
 export * from './club-roster-tab';
 export * from './club-stats';

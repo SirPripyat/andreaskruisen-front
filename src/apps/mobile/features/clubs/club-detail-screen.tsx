@@ -6,12 +6,12 @@ import {
   TabsTab,
   TabsTabCount,
 } from '@/components/ui';
-import { TeamLineupTab } from '@/features/season/team-detail';
 import { getErrorMessage } from '@/lib';
 import {
   ClubCoinsTab,
   ClubHero,
   ClubLastMatchCard,
+  ClubLineupTab,
   ClubOverviewTab,
   ClubRosterTab,
   ClubStats,
@@ -92,7 +92,7 @@ export const ClubDetailScreen = () => {
           <ClubRosterTab teamId={club.id} />
         </TabsPanel>
         <TabsPanel value={'lineup'}>
-          <TeamLineupTab managerId={manager?.id ?? null} />
+          <ClubLineupTab managerId={manager?.id ?? null} />
         </TabsPanel>
         <TabsPanel value={'titles'}>
           <ClubTitlesTab titles={titles} isPending={isTitlesPending} />

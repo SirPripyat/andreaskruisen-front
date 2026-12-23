@@ -1,33 +1,33 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { ArrowRightIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
-import { Button, Field, FieldLabel, Input, SheetFooter } from '@/components/ui';
+import { OverallRatingBadge } from '@/components';
+import { Button, SheetFooter } from '@/components/ui';
 import { useMe } from '@/features/auth';
-import { useClub } from '@/features/season/clubs';
+import { useClub, useMeCoins } from '@/features/season/clubs';
 import {
   type CreateNegotiationFormValues,
   createNegotiationSchema,
   useProposeNegotiation,
 } from '@/features/season/negotiations';
-import type { RosterBySector, SeasonSquad } from '@/features/season/squads';
+import type { SeasonSquad } from '@/features/season/squads';
 import { useRoster, useSeasonSquads } from '@/features/season/squads';
 import { useTransferQuote } from '@/features/season/transfers';
 import { SwapAxis } from '@/shared/features/transfers';
-import { NegotiationClauseBuilder } from './negotiation-clause-builder';
-import { NegotiationSidePanel } from './negotiation-side-panel';
+import {
+  describeCoinReference,
+  describeProposal,
+  findRosterPlayers,
+} from '../../utils';
+import { ClausesSection } from './clauses-section';
+import { CoinsSection } from './coins-section';
 import { SquadCombobox } from './squad-combobox';
+import { TradeSidePanel } from './trade-side-panel';
+import { TradeTeamCard } from './trade-team-card';
 
-const findRosterPlayers = (
-  roster: RosterBySector | undefined,
-  playerIds: string[],
-) => {
-  if (!roster) return [];
-  const allPlayers = Object.values(roster).flat();
-  return playerIds
-    .map((playerId) => allPlayers.find((player) => player.id === playerId))
-    .filter((player): player is NonNullable<typeof player> => Boolean(player));
-};
+const FORM_ID = 'direct-negotiation-form';
 
 type DirectNegotiationFormProps = {
   open: boolean;
@@ -51,6 +51,7 @@ export const DirectNegotiationForm = ({
 
   const { data: me } = useMe();
   const { data: myTeam } = useClub(me?.teamId ?? undefined, open);
+  const { data: meCoins } = useMeCoins(open);
   const { data: squads } = useSeasonSquads(open);
   const { data: targetTeam } = useClub(targetSquad?.team.id, open);
 
@@ -61,6 +62,7 @@ export const DirectNegotiationForm = ({
     handleSubmit,
     reset,
     setValue,
+    getValues,
     formState: { errors },
   } = useForm<CreateNegotiationFormValues>({
     resolver: zodResolver(createNegotiationSchema),
@@ -94,8 +96,16 @@ export const DirectNegotiationForm = ({
     );
   }, [open, initialOutgoingPlayerId, setValue]);
 
+  useEffect(() => {
+    if (open) return;
+    reset();
+    setTargetSquad(null);
+  }, [open, reset]);
+
   const outgoingPlayerIds = useWatch({ control, name: 'outgoingPlayerIds' });
   const incomingPlayerIds = useWatch({ control, name: 'incomingPlayerIds' });
+  const coinAmount = useWatch({ control, name: 'coinAmount' });
+  const clauses = useWatch({ control, name: 'clauses' });
 
   const { data: myRoster, isPending: isMyRosterPending } = useRoster(
     myTeam?.id,
@@ -108,40 +118,43 @@ export const DirectNegotiationForm = ({
 
   const outgoingPlayers = findRosterPlayers(myRoster, outgoingPlayerIds);
   const incomingPlayers = findRosterPlayers(targetRoster, incomingPlayerIds);
+  const dealPlayerIds = [...outgoingPlayerIds, ...incomingPlayerIds];
+  const dealKey = dealPlayerIds.join(',');
 
-  // Quando os dois lados têm jogador escolhido, essa troca também poderia
-  // ser feita como transferência de mercado — usamos a mesma fórmula
-  // (diferença de overall) como valor inicial do campo de moedas, já que é
-  // a referência natural de "quanto isso vale" (ver QuoteTransferUseCase).
-  // useCoupon sempre false aqui: é só uma sugestão, não gasta cupom de
-  // ninguém.
-  const canEstimateBaseCost = Boolean(
-    outgoingPlayerIds.length && incomingPlayerIds.length,
-  );
-  const { data: baseCostQuote } = useTransferQuote(
+  // Jogador saiu da proposta: as cláusulas dele saem junto (o schema
+  // recusaria cláusula de jogador fora da negociação).
+  useEffect(() => {
+    const ids = dealKey ? dealKey.split(',') : [];
+    const current = getValues('clauses');
+    const kept = current.filter((clause) => ids.includes(clause.playerId));
+    if (kept.length !== current.length) setValue('clauses', kept);
+  }, [dealKey, getValues, setValue]);
+
+  // Referência de mercado: o custo que essa troca teria com CPU (diferença
+  // de overall, ver QuoteTransferUseCase). useCoupon sempre false: é só uma
+  // sugestão, não gasta cupom de ninguém.
+  const canEstimate =
+    outgoingPlayerIds.length > 0 && incomingPlayerIds.length > 0;
+  const { data: referenceQuote } = useTransferQuote(
     outgoingPlayerIds,
     incomingPlayerIds,
     false,
-    open && canEstimateBaseCost,
+    open && canEstimate,
   );
+  const reference = canEstimate ? referenceQuote : undefined;
 
-  useEffect(() => {
-    if (!baseCostQuote) return;
-    setValue('coinAmount', baseCostQuote.cost);
-  }, [baseCostQuote, setValue]);
-
-  useEffect(() => {
-    if (open) return;
-    reset();
-    setTargetSquad(null);
-  }, [open, reset]);
+  const balance = meCoins?.hasTeam ? meCoins.coins : undefined;
+  const isOverdrawn =
+    balance !== undefined && coinAmount !== undefined && coinAmount > balance;
+  const canSubmit =
+    Boolean(targetSquad) && dealPlayerIds.length > 0 && !isOverdrawn;
 
   const onSubmit = (values: CreateNegotiationFormValues) =>
     mutateAsync({
       targetTeamId: values.targetTeamId,
       outgoingPlayerIds: values.outgoingPlayerIds,
       incomingPlayerIds: values.incomingPlayerIds,
-      coinAmount: values.coinAmount,
+      coinAmount: values.coinAmount || undefined,
       clauses: values.clauses.map((clause) => ({
         type: clause.type,
         playerId: clause.playerId,
@@ -166,39 +179,37 @@ export const DirectNegotiationForm = ({
   return (
     <>
       <form
-        id={'direct-negotiation-form'}
+        id={FORM_ID}
         onSubmit={handleSubmit(onSubmit)}
-        className={'flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4'}
+        className={
+          'flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-7 pt-5 pb-6'
+        }
       >
-        <div
-          className={
-            'grid grid-cols-1 gap-3 sm:min-h-112 sm:flex-1 sm:grid-cols-[1fr_auto_1fr]'
-          }
-        >
-          <NegotiationSidePanel
-            title={'Seu time'}
-            tagLabel={'Entrega (opcional)'}
-            tagClassName={'bg-warning-surface text-warning'}
-            hint={'Escolha até 2 jogadores se for entregar alguém na troca.'}
-            team={myTeam ?? null}
+        <div className={'grid grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)]'}>
+          <TradeSidePanel
+            label={'Você entrega'}
+            labelClassName={'text-warning'}
+            teamSlot={
+              myTeam ? (
+                <TradeTeamCard team={myTeam} caption={'seu time'} />
+              ) : null
+            }
+            hasTeam={Boolean(myTeam)}
+            searchTarget={'seu elenco'}
             roster={myRoster}
             isRosterPending={isMyRosterPending}
-            control={control}
-            name={'outgoingPlayerIds'}
-            error={errors.outgoingPlayerIds}
+            value={outgoingPlayerIds}
+            onChange={(ids) => setValue('outgoingPlayerIds', ids)}
+            error={errors.outgoingPlayerIds?.message}
           />
 
           <SwapAxis />
 
-          <NegotiationSidePanel
-            title={'Time de destino'}
-            tagLabel={'Recebe (opcional)'}
-            tagClassName={'bg-success-surface text-success'}
-            hint={'Escolha até 2 jogadores se for receber alguém na troca.'}
-            team={targetTeam ?? null}
-            picker={
-              <Field>
-                <FieldLabel>{'Participante'}</FieldLabel>
+          <TradeSidePanel
+            label={'Você recebe'}
+            labelClassName={'text-success'}
+            teamSlot={
+              <div className={'flex flex-col gap-1.5'}>
                 <SquadCombobox
                   value={targetSquad}
                   onValueChange={(squad) => {
@@ -208,58 +219,80 @@ export const DirectNegotiationForm = ({
                   }}
                   excludeTeamId={myTeam?.id}
                 />
-              </Field>
+                {targetSquad && targetTeam && (
+                  <span
+                    className={
+                      'flex items-center justify-between gap-2 px-1 text-muted-foreground text-xs'
+                    }
+                  >
+                    <span className={'truncate'}>
+                      {`${targetTeam.formation ?? '—'} · téc. ${targetSquad.user.name}`}
+                    </span>
+                    <OverallRatingBadge
+                      rating={targetTeam.averageOverallRating}
+                    />
+                  </span>
+                )}
+              </div>
             }
+            hasTeam={Boolean(targetTeam)}
+            searchTarget={targetTeam?.name ?? 'elenco'}
             roster={targetRoster}
             isRosterPending={isTargetRosterPending}
-            control={control}
-            name={'incomingPlayerIds'}
-            error={errors.incomingPlayerIds}
+            value={incomingPlayerIds}
+            onChange={(ids) => setValue('incomingPlayerIds', ids)}
+            error={
+              errors.incomingPlayerIds?.message ?? errors.targetTeamId?.message
+            }
           />
         </div>
 
-        <Field>
-          <FieldLabel>{'Valor em moedas (opcional)'}</FieldLabel>
-          <Controller
-            name={'coinAmount'}
-            control={control}
-            render={({ field }) => (
-              <Input
-                type={'number'}
-                placeholder={'0'}
-                value={field.value ?? ''}
-                onChange={(event) =>
-                  field.onChange(
-                    event.target.value === ''
-                      ? undefined
-                      : Number(event.target.value),
-                  )
-                }
-              />
-            )}
-          />
-          <p className={'text-muted-foreground text-xs'}>
-            {canEstimateBaseCost
-              ? 'Pré-preenchido com o custo de mercado dessa troca (diferença de overall) — ajuste ou zere se quiser outro valor. Positivo: seu time paga. Negativo: seu time recebe.'
-              : 'Positivo: seu time paga essa quantia. Negativo: seu time recebe.'}
-          </p>
-        </Field>
+        <CoinsSection
+          value={coinAmount}
+          onChange={(value) => setValue('coinAmount', value)}
+          balance={balance}
+          referenceText={describeCoinReference(reference)}
+          referenceCost={reference?.cost ?? null}
+        />
 
-        <NegotiationClauseBuilder
+        <ClausesSection
           control={control}
-          outgoingPlayers={outgoingPlayers}
-          incomingPlayers={incomingPlayers}
+          dealPlayers={[...outgoingPlayers, ...incomingPlayers]}
+          error={errors.clauses?.message ?? errors.clauses?.root?.message}
         />
       </form>
 
-      <SheetFooter className={'border-t'}>
+      <SheetFooter
+        className={
+          'mt-0 flex-row items-center justify-between gap-4 border-t px-7 py-4'
+        }
+      >
+        <div className={'flex min-w-0 flex-col gap-0.5'}>
+          <span
+            className={
+              'font-mono text-[11px] text-muted-foreground uppercase tracking-[0.08em]'
+            }
+          >
+            {'Resumo da proposta'}
+          </span>
+          <span className={'truncate text-[13px]'}>
+            {describeProposal({
+              outgoingPlayers,
+              incomingPlayers,
+              coinAmount,
+              clausesCount: clauses.length,
+            })}
+          </span>
+        </div>
         <Button
           type={'submit'}
-          form={'direct-negotiation-form'}
-          disabled={isProposing || !targetSquad}
-          className={'w-full'}
+          form={FORM_ID}
+          size={'lg'}
+          disabled={isProposing || !canSubmit}
+          className={'h-11 shrink-0 px-5.5'}
         >
           {isProposing ? 'Enviando...' : 'Enviar proposta'}
+          <ArrowRightIcon />
         </Button>
       </SheetFooter>
     </>

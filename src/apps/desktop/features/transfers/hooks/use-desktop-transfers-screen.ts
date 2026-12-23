@@ -19,8 +19,6 @@ const describeTradeCount = (count: number) => {
 
 export const useDesktopTransfersScreen = () => {
   const { tab, setTab } = useMarketTabs('timeline');
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [operation, setOperation] = useState<NegotiateMode | null>(null);
 
   const {
@@ -43,15 +41,9 @@ export const useDesktopTransfersScreen = () => {
   const openWindow = windowStatus?.open ?? null;
   const canOperate = Boolean(selectedSeason?.id) && !isWindowClosed;
 
-  const openMenu = (anchor: HTMLElement | null) => {
-    setMenuAnchor(anchor);
-    setIsMenuOpen(true);
-  };
-
   useHeaderAction({
     label: 'Nova operação',
-    onClick: () =>
-      openMenu(document.querySelector<HTMLElement>('[data-header-action]')),
+    onClick: () => setOperation('direct'),
     disabled: !canOperate,
   });
 
@@ -65,11 +57,6 @@ export const useDesktopTransfersScreen = () => {
   const awaiting =
     negotiations.sections.find((section) => section.key === 'received')
       ?.negotiations ?? [];
-
-  const startOperation = (mode: NegotiateMode) => {
-    setIsMenuOpen(false);
-    setOperation(mode);
-  };
 
   return {
     tab,
@@ -86,12 +73,10 @@ export const useDesktopTransfersScreen = () => {
     awaiting,
     timelineCount,
     negotiationsCount,
-    isMenuOpen,
-    setIsMenuOpen,
-    menuAnchor,
-    openMenu,
     operation,
-    startOperation,
+    // Sem menu de escolha no desktop: o drawer abre e o tipo troca pelas
+    // abas dele.
+    startOperation: setOperation,
     closeOperation: () => setOperation(null),
   };
 };

@@ -4,15 +4,17 @@ import { getOverallAtPosition } from '@/features/season/squads';
 import {
   PITCH_HEIGHT,
   PITCH_WIDTH,
-  type PitchSlot,
+  type SlotDepth,
 } from '@/features/season/team-detail';
 import { cn } from '@/lib';
 import { LineupPlayerFace } from './lineup-player-face';
+import { LineupReserveChip } from './lineup-reserve-chip';
 
 type LineupPitchTokenProps = {
-  slot: PitchSlot;
+  slot: SlotDepth;
   slotId: string;
   editable: boolean;
+  showReserves: boolean;
   isSelected: boolean;
   onSelect: (playerId: string) => void;
 };
@@ -23,6 +25,7 @@ export const LineupPitchToken = ({
   slot,
   slotId,
   editable,
+  showReserves,
   isSelected,
   onSelect,
 }: LineupPitchTokenProps) => {
@@ -54,14 +57,21 @@ export const LineupPitchToken = ({
     top: `${(y / PITCH_HEIGHT) * 100}%`,
   };
 
+  // Com os reservas embaixo, o token cresce pra baixo: ancora pelo rosto
+  // (metade dos 56px dele) em vez do centro, pra ficar no ponto da vaga.
+  const anchorClassName = showReserves
+    ? '-translate-x-1/2 -translate-y-7'
+    : '-translate-x-1/2 -translate-y-1/2';
+
   if (!player)
     return (
       <div
         ref={setDroppableRef}
         style={style}
-        className={
-          '-translate-x-1/2 -translate-y-1/2 absolute flex w-28 flex-col items-center gap-1.5'
-        }
+        className={cn(
+          'absolute flex w-28 flex-col items-center gap-1.5',
+          anchorClassName,
+        )}
       >
         <span
           role={'img'}
@@ -94,7 +104,8 @@ export const LineupPitchToken = ({
       aria-pressed={editable ? undefined : isSelected}
       aria-label={`${player.name}, ${player.position}, overall ${overall}`}
       className={cn(
-        '-translate-x-1/2 -translate-y-1/2 group absolute flex w-28 flex-col items-center gap-1.5 outline-none',
+        'group absolute flex w-28 flex-col items-center gap-1.5 outline-none',
+        anchorClassName,
         editable ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
         isDragging && 'opacity-30',
       )}
@@ -113,15 +124,32 @@ export const LineupPitchToken = ({
           'max-w-full truncate rounded-md bg-background/75 px-2 py-0.5 font-semibold text-foreground text-xs'
         }
       >
+        {showReserves && (
+          <span className={'mr-1 font-mono text-[10px] text-muted-foreground'}>
+            {player.position}
+          </span>
+        )}
         {player.name}
       </span>
-      <span
-        className={
-          'font-mono font-semibold text-[10px] text-white/70 tracking-[0.06em]'
-        }
-      >
-        {player.position}
-      </span>
+      {showReserves ? (
+        <span className={'flex w-full flex-col gap-0.75'}>
+          {slot.reserves.map((reserve, index) => (
+            <LineupReserveChip
+              key={reserve.player.id}
+              rank={index + 1}
+              reserve={reserve}
+            />
+          ))}
+        </span>
+      ) : (
+        <span
+          className={
+            'font-mono font-semibold text-[10px] text-white/70 tracking-[0.06em]'
+          }
+        >
+          {player.position}
+        </span>
+      )}
     </Button>
   );
 };

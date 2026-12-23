@@ -1,5 +1,4 @@
 import { SearchIcon } from 'lucide-react';
-import { useState } from 'react';
 import { SectionHeading, TeamCrest } from '@/components';
 import {
   Button,
@@ -16,6 +15,7 @@ import {
 } from '@/features/season/tournaments';
 import { cn, formatDecimal } from '@/lib';
 import { ALL_TEAMS, useGoalLeadersList } from '@/shared/features/tournaments';
+import { type RankingMetric, usePlayerRankingMetric } from '../hooks';
 import {
   describeMatchStage,
   formatScoreFor,
@@ -34,8 +34,6 @@ import {
   PlayerAvatar,
 } from './hall-primitives';
 import { MvpWinnersSection } from './mvp-winners-section';
-
-type RankingMetric = 'scorers' | 'assists' | 'contributions';
 
 // Linha única do ranking: GoalLeader (count = valor da métrica) com os
 // campos extras de cada fonte.
@@ -132,7 +130,7 @@ export const PlayerRanking = ({
   isPending,
   myTeamId,
 }: PlayerRankingProps) => {
-  const [metric, setMetric] = useState<RankingMetric>('scorers');
+  const [metric, setMetric] = usePlayerRankingMetric();
   const config = METRICS.find((item) => item.value === metric) ?? METRICS[0];
   const rows = getRows(metric, hallOfFame, players);
   const {

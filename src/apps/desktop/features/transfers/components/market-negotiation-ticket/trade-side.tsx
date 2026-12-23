@@ -1,10 +1,5 @@
 import { Link } from 'react-router';
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarGroup,
-  AvatarImage,
-} from '@/components/ui';
+import { PlayerAvatar } from '@/apps/desktop/features/players/components';
 import type { NegotiationPlayerSummary } from '@/features/season/negotiations';
 import { cn } from '@/lib';
 
@@ -28,14 +23,18 @@ export const TradeSide = ({
     )}
   >
     {players.length > 0 && (
-      <AvatarGroup className={'shrink-0'}>
+      <div
+        className={cn(
+          'flex shrink-0 -space-x-3',
+          align === 'end' && 'flex-row-reverse space-x-reverse',
+        )}
+      >
         {players.map((player) => (
-          <Avatar key={player.id} size={'lg'}>
-            <AvatarImage src={player.photoUrl} alt={player.name} />
-            <AvatarFallback>{player.name.charAt(0)}</AvatarFallback>
-          </Avatar>
+          <span key={player.id} className={'rounded-xl ring-3 ring-card'}>
+            <PlayerAvatar name={player.name} photoUrl={player.photoUrl} />
+          </span>
         ))}
-      </AvatarGroup>
+      </div>
     )}
     <div
       className={cn(
