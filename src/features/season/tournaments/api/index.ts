@@ -5,6 +5,7 @@ export * from './draw-tournament-teams';
 export * from './finish-tournament';
 export * from './format-rules';
 export * from './get-match-detail';
+export * from './get-match-head-to-head';
 export * from './get-tournament';
 export * from './get-tournament-fixtures';
 export * from './get-tournament-group';

@@ -4,6 +4,7 @@ export * from './use-delete-tournament';
 export * from './use-draw-tournament-teams';
 export * from './use-finish-tournament';
 export * from './use-match-detail';
+export * from './use-match-head-to-head';
 export * from './use-replace-match-goals';
 export * from './use-simulate-match';
 export * from './use-simulate-matches-bulk';

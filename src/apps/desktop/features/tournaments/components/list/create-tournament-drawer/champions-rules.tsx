@@ -7,7 +7,7 @@ import {
 } from '@/features/season/tournaments';
 import { cn } from '@/lib';
 import { CHAMPIONS_PLAYOFF_LAST } from '../../../utils';
-import { SectionTitle } from './section-title';
+import { SectionTitle } from '../../common';
 
 const POT_SIZE = CHAMPIONS_MAX_TEAMS / CHAMPIONS_POTS_COUNT;
 const PLAYOFF_TEAMS = CHAMPIONS_PLAYOFF_LAST - CHAMPIONS_DIRECT_QUALIFIERS;

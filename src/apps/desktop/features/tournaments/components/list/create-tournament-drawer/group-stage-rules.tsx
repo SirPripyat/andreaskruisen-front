@@ -9,8 +9,8 @@ import {
   useGroupStageConfig,
 } from '@/shared/features/tournaments';
 import { getKnockoutRoundName } from '../../../utils';
+import { SectionTitle } from '../../common';
 import { ChipGroup } from './chip-group';
-import { SectionTitle } from './section-title';
 import { SettingSwitch } from './setting-switch';
 
 const GROUP_LETTERS = 'ABCDEFGH';

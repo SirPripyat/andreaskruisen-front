@@ -142,6 +142,11 @@ export const queryKeys = {
     ) => ['tournament', tournamentId, 'matches', query] as const,
     match: (tournamentId: string | undefined, matchId: string | undefined) =>
       ['tournament', tournamentId, 'matches', matchId] as const,
+    matchHeadToHead: (
+      tournamentId: string | undefined,
+      matchId: string | undefined,
+    ) =>
+      ['tournament', tournamentId, 'matches', matchId, 'head-to-head'] as const,
     situation: (
       tournamentId: string | undefined,
       query?: { onlyOwnedTeams?: boolean; round?: number },

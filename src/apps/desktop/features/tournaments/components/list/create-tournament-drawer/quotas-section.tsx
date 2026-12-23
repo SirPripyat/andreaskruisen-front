@@ -9,8 +9,8 @@ import {
   QUOTA_BAR_CLASSES,
   type useCreateTournamentForm,
 } from '@/shared/features/tournaments';
+import { SectionTitle } from '../../common';
 import { QuotaStepperCard } from './quota-stepper-card';
-import { SectionTitle } from './section-title';
 
 type QuotasSectionProps = {
   wizard: ReturnType<typeof useCreateTournamentForm>;

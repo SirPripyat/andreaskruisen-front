@@ -1,9 +1,9 @@
 import { TrophyIcon } from 'lucide-react';
 import { TEAM_COUNT_RULES } from '@/features/season/tournaments';
 import { cn } from '@/lib';
+import { SectionTitle } from '../../common';
 import { ChipGroup } from './chip-group';
 import { RuleStat } from './rule-stat';
-import { SectionTitle } from './section-title';
 
 type LeagueRulesProps = {
   maxTeams: number | undefined;

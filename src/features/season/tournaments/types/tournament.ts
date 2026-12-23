@@ -208,6 +208,8 @@ export type MatchDetail = {
   groupLabel: string | null;
   round: number | null;
   phaseType: PhaseType;
+  // Nome da fase (ex.: "Fase de grupos", "Semifinal", "Fase de liga").
+  phaseName?: string;
   playedAt: string | null;
   penalties: MatchPenalties | null;
   homeTeam: MatchTeamWithPlayers;
@@ -219,6 +221,34 @@ export type MatchDetail = {
   // encerrado (POST /tournaments/:id/finish) — resultado não pode mais
   // ser editado.
   locked: boolean;
+};
+
+// Jogo antigo entre os dois times (GET /matches/:id/head-to-head).
+export type HeadToHeadMatch = {
+  id: string;
+  playedAt: string;
+  tournamentName: string;
+  // Nome da fase, ou "Grupo X" nas fases de grupos.
+  stageLabel: string;
+  homeTeamId: string;
+  awayTeamId: string;
+  homeGoals: number;
+  awayGoals: number;
+};
+
+// Retrospecto do confronto na temporada, sem contar a própria partida, do
+// ponto de vista do mandante dela (homeWins = vitórias do mandante).
+// Pênaltis não contam: decisão nos pênaltis entra como empate.
+export type MatchHeadToHead = {
+  matchesCount: number;
+  homeWins: number;
+  draws: number;
+  awayWins: number;
+  homeGoals: number;
+  awayGoals: number;
+  biggestWin: { teamId: string; goalsFor: number; goalsAgainst: number } | null;
+  // Mais recentes primeiro, no máximo 5.
+  recentMatches: HeadToHeadMatch[];
 };
 
 export type GoalLeader = {

@@ -26,10 +26,12 @@ export const useRegisterMatchGoalsForm = ({
   matchId,
   onSaved,
 }: UseRegisterMatchGoalsFormParams) => {
-  const { data: match, isPending } = useMatchDetail(
-    tournamentId,
-    matchId ?? undefined,
-  );
+  const {
+    data: match,
+    isPending,
+    isError,
+    refetch,
+  } = useMatchDetail(tournamentId, matchId ?? undefined);
   const { mutate, isPending: isSaving } = useReplaceMatchGoals(
     tournamentId,
     matchId ?? undefined,
@@ -102,6 +104,8 @@ export const useRegisterMatchGoalsForm = ({
   return {
     match,
     isPending,
+    isError,
+    refetch,
     isSaving,
     isSimulating,
     form,

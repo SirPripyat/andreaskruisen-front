@@ -5,9 +5,9 @@ import {
   getSwapCandidate,
   type useCreateTournamentForm,
 } from '@/shared/features/tournaments';
+import { SectionTitle } from '../../common';
 import { ClubPicker } from './club-picker';
 import { RosterTeamRow } from './roster-team-row';
-import { SectionTitle } from './section-title';
 
 type StandardRosterProps = {
   wizard: ReturnType<typeof useCreateTournamentForm>;

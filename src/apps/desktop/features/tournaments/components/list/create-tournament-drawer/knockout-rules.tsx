@@ -5,8 +5,8 @@ import {
 } from '@/features/season/tournaments';
 import { cn, pluralize } from '@/lib';
 import { getKnockoutRoundName, getKnockoutRounds } from '../../../utils';
+import { SectionTitle } from '../../common';
 import { ChipGroup } from './chip-group';
-import { SectionTitle } from './section-title';
 
 type KnockoutRulesProps = {
   maxTeams: number | undefined;

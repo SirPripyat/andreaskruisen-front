@@ -5,4 +5,5 @@ export * from './detail-stats-mappers';
 export * from './fixtures-tab-mappers';
 export * from './knockout-tab-mappers';
 export * from './match-action';
+export * from './register-match-goals-mappers';
 export * from './standings-tab-mappers';
