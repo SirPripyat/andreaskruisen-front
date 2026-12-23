@@ -13,7 +13,7 @@ import { MvpPlayerAvatar } from '@/shared/features/mvp-election';
 
 export type MvpIndexCalcPayload = {
   candidate: MvpCandidate;
-  slot: number | undefined;
+  slot: number;
 };
 
 type MvpIndexCalcSheetProps = {
@@ -80,9 +80,7 @@ export const MvpIndexCalcSheet = ({ handle }: MvpIndexCalcSheetProps) => (
               </li>
             </ul>
 
-            <StatusBadge tone={payload.slot ? 'success' : 'muted'}>
-              {payload.slot ? `Vaga ${payload.slot}` : 'Limite de 2 por clube'}
-            </StatusBadge>
+            <StatusBadge tone={'success'}>{`Vaga ${payload.slot}`}</StatusBadge>
           </BottomSheetBody>
         </>
       )

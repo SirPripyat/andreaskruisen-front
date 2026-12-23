@@ -7,16 +7,12 @@ import {
 } from '@/features/season/mvp-election';
 
 // Motivo pelo qual o candidato não pode ser indicado por esse técnico, ou
-// null. Espelha nominationBlockReason do backend.
+// null. Espelha nominationBlockReason do backend (a busca já não traz os 5
+// do índice).
 export const getNominationBlockLabel = (
   candidate: MvpCandidate,
   myTeamId: string | null,
-): string | null => {
-  if (candidate.team.id === myTeamId) return 'Seu elenco';
-  if (candidate.status === 'CLUB_LIMIT') return 'Limite do clube';
-  if (candidate.status === 'NOMINEE') return 'Já indicado';
-  return null;
-};
+): string | null => (candidate.team.id === myTeamId ? 'Seu elenco' : null);
 
 // Indicação da vaga dos técnicos: busca + seleção + envio. Com indicação já
 // feita, mostra o indicado até "Alterar" (ou já começa escolhendo, com

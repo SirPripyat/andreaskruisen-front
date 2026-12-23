@@ -1,7 +1,6 @@
 import { SectionHeading } from '@/components';
 import {
-  getMvpIndexRows,
-  getMvpIndexSlots,
+  getMvpIndexNominees,
   type MvpCandidate,
 } from '@/features/season/mvp-election';
 import { MvpCoachSlotRow } from './mvp-coach-slot-row';
@@ -12,8 +11,7 @@ type MvpIndexBoardProps = {
 };
 
 export const MvpIndexBoard = ({ candidates }: MvpIndexBoardProps) => {
-  const rows = getMvpIndexRows(candidates);
-  const slots = getMvpIndexSlots(candidates);
+  const rows = getMvpIndexNominees(candidates);
 
   return (
     <section
@@ -26,16 +24,16 @@ export const MvpIndexBoard = ({ candidates }: MvpIndexBoardProps) => {
       </SectionHeading>
 
       <ol className={'flex flex-col'}>
-        {rows.map((candidate) => (
+        {rows.map((candidate, index) => (
           <MvpIndexRow
             key={candidate.id}
             candidate={candidate}
-            slot={slots.get(candidate.id)}
+            slot={index + 1}
           />
         ))}
       </ol>
 
-      <MvpCoachSlotRow slot={slots.size + 1} />
+      <MvpCoachSlotRow slot={rows.length + 1} />
     </section>
   );
 };

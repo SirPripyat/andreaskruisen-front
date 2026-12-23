@@ -11,13 +11,12 @@ import { MvpPlayerAvatar } from '@/shared/features/mvp-election';
 
 type MvpIndexRowProps = {
   candidate: MvpCandidate;
-  // Vaga 1–5, ou undefined pra quem perdeu a vaga pelo limite de clube.
-  slot: number | undefined;
+  // Vaga 1–5.
+  slot: number;
 };
 
 export const MvpIndexRow = ({ candidate, slot }: MvpIndexRowProps) => {
   const [isOpen, setIsOpen] = useState(false);
-  const isBlocked = slot === undefined;
   const parts = getMvpIndexParts(candidate);
 
   return (
@@ -30,17 +29,9 @@ export const MvpIndexRow = ({ candidate, slot }: MvpIndexRowProps) => {
         >
           {candidate.indexRank}
         </span>
-        <MvpPlayerAvatar
-          player={candidate.player}
-          className={cn(isBlocked && 'opacity-60')}
-        />
+        <MvpPlayerAvatar player={candidate.player} />
         <span className={'flex min-w-0 flex-1 flex-col gap-0.5'}>
-          <span
-            className={cn(
-              'truncate font-semibold',
-              isBlocked && 'text-muted-foreground',
-            )}
-          >
+          <span className={'truncate font-semibold'}>
             {candidate.player.name}
           </span>
           <span
@@ -56,14 +47,11 @@ export const MvpIndexRow = ({ candidate, slot }: MvpIndexRowProps) => {
             {`${candidate.team.name} · ${candidate.player.position}`}
           </span>
         </span>
-        <StatusBadge tone={isBlocked ? 'muted' : 'success'}>
-          {isBlocked ? 'Limite de 2 por clube' : `Vaga ${slot}`}
-        </StatusBadge>
+        <StatusBadge tone={'success'}>{`Vaga ${slot}`}</StatusBadge>
         <span
-          className={cn(
-            'w-11 text-right font-mono font-semibold text-xl tabular-nums',
-            isBlocked && 'text-muted-foreground',
-          )}
+          className={
+            'w-11 text-right font-mono font-semibold text-xl tabular-nums'
+          }
         >
           {candidate.indexScore}
         </span>

@@ -11,33 +11,20 @@ export const MVP_STAGE_STEPS = [
   { stage: 'CLOSED', label: 'Resultado' },
 ] as const;
 
-// Linhas do "Índice do torneio": do 1º até o último indicado pelo índice,
-// incluindo quem perdeu a vaga pelo limite de clube.
-export const getMvpIndexRows = (candidates: MvpCandidate[]): MvpCandidate[] => {
-  const lastRank = Math.max(
-    0,
-    ...candidates
-      .filter((candidate) => candidate.nomineeSource === 'INDEX')
-      .map((candidate) => candidate.indexRank),
-  );
-  return candidates.filter((candidate) => candidate.indexRank <= lastRank);
-};
+// As 5 vagas do índice, na ordem do índice. Quem perdeu a vaga pelo limite
+// de clube não aparece aqui: pode ser indicado pelos técnicos.
+export const getMvpIndexNominees = (
+  candidates: MvpCandidate[],
+): MvpCandidate[] =>
+  candidates
+    .filter((candidate) => candidate.nomineeSource === 'INDEX')
+    .sort((a, b) => a.indexRank - b.indexRank);
 
 // Os 6 indicados: os do índice na ordem do índice, o dos técnicos por último.
 export const getMvpNominees = (candidates: MvpCandidate[]): MvpCandidate[] => [
   ...candidates.filter((candidate) => candidate.nomineeSource === 'INDEX'),
   ...candidates.filter((candidate) => candidate.nomineeSource === 'COACHES'),
 ];
-
-// Número da vaga (1–5) de cada indicado pelo índice.
-export const getMvpIndexSlots = (
-  candidates: MvpCandidate[],
-): Map<string, number> =>
-  new Map(
-    candidates
-      .filter((candidate) => candidate.nomineeSource === 'INDEX')
-      .map((candidate, index) => [candidate.id, index + 1]),
-  );
 
 export const hasCoachFinishedStage = (
   coach: MvpCoach,

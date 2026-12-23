@@ -4,11 +4,6 @@ export type MvpElectionStage = 'NOMINATION' | 'VOTING' | 'CLOSED';
 
 export type MvpNomineeSource = 'INDEX' | 'COACHES';
 
-// NOMINEE = um dos 6 indicados; CLUB_LIMIT = o clube já tem 2 indicados
-// pelo índice (não entra nem pela vaga dos técnicos); ELIGIBLE = pode
-// receber a indicação dos técnicos.
-export type MvpCandidateStatus = 'NOMINEE' | 'CLUB_LIMIT' | 'ELIGIBLE';
-
 export type MvpCandidate = {
   id: string;
   player: {
@@ -29,7 +24,6 @@ export type MvpCandidate = {
   // Partidas jogadas pelo time.
   games: number;
   nomineeSource: MvpNomineeSource | null;
-  status: MvpCandidateStatus;
 };
 
 export type MvpCoach = {
@@ -71,7 +65,7 @@ export type MvpElection = {
     // [1º, 2º, 3º]; vazio se ainda não votou.
     ballot: string[];
   };
-  // Topo do índice até o último indicado + indicados + a sua indicação.
+  // Os indicados + a sua indicação. A busca da vaga dos técnicos é à parte.
   candidates: MvpCandidate[];
   result: MvpResult | null;
 };

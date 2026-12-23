@@ -2,11 +2,9 @@ import { ChevronRightIcon } from 'lucide-react';
 import { SectionTitle } from '@/apps/mobile/components';
 import { Button, createSheetHandle } from '@/components/ui';
 import {
-  getMvpIndexRows,
-  getMvpIndexSlots,
+  getMvpIndexNominees,
   type MvpCandidate,
 } from '@/features/season/mvp-election';
-import { cn } from '@/lib';
 import {
   type MvpIndexCalcPayload,
   MvpIndexCalcSheet,
@@ -19,8 +17,7 @@ type MvpIndexListProps = {
 };
 
 export const MvpIndexList = ({ candidates }: MvpIndexListProps) => {
-  const rows = getMvpIndexRows(candidates);
-  const slots = getMvpIndexSlots(candidates);
+  const rows = getMvpIndexNominees(candidates);
 
   return (
     <section className={'flex flex-col gap-2'}>
@@ -33,8 +30,8 @@ export const MvpIndexList = ({ candidates }: MvpIndexListProps) => {
         }
       />
       <ol className={'flex flex-col'}>
-        {rows.map((candidate) => {
-          const slot = slots.get(candidate.id);
+        {rows.map((candidate, index) => {
+          const slot = index + 1;
           return (
             <li key={candidate.id} className={'border-t'}>
               <Button
@@ -54,27 +51,15 @@ export const MvpIndexList = ({ candidates }: MvpIndexListProps) => {
                   {candidate.indexRank}
                 </span>
                 <span className={'flex min-w-0 flex-1 flex-col gap-0.5'}>
-                  <span
-                    className={cn(
-                      'truncate font-semibold',
-                      !slot && 'text-muted-foreground',
-                    )}
-                  >
+                  <span className={'truncate font-semibold'}>
                     {candidate.player.name}
                   </span>
                   <span className={'truncate text-muted-foreground text-xs'}>
                     {`${candidate.player.position} · `}
-                    <span className={slot ? 'text-success' : undefined}>
-                      {slot ? `Vaga ${slot}` : 'Limite de 2 por clube'}
-                    </span>
+                    <span className={'text-success'}>{`Vaga ${slot}`}</span>
                   </span>
                 </span>
-                <span
-                  className={cn(
-                    'font-mono font-semibold text-[17px]',
-                    !slot && 'text-muted-foreground',
-                  )}
-                >
+                <span className={'font-mono font-semibold text-[17px]'}>
                   {candidate.indexScore}
                 </span>
                 <ChevronRightIcon

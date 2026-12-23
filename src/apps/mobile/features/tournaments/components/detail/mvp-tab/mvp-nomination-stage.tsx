@@ -1,5 +1,5 @@
 import {
-  getMvpIndexSlots,
+  getMvpIndexNominees,
   type MvpElection,
 } from '@/features/season/mvp-election';
 import { MvpCoachSlotCard } from './mvp-coach-slot-card';
@@ -16,7 +16,7 @@ export const MvpNominationStage = ({ election }: MvpNominationStageProps) => (
     <MvpIndexList candidates={election.candidates} />
     <MvpCoachSlotCard
       election={election}
-      slot={getMvpIndexSlots(election.candidates).size + 1}
+      slot={getMvpIndexNominees(election.candidates).length + 1}
     />
   </div>
 );
