@@ -1,3 +1,4 @@
+export * from './compare';
 export * from './detail';
 export * from './overall-chip';
 export * from './player-avatar';

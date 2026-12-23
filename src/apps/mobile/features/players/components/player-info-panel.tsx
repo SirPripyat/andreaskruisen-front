@@ -1,13 +1,17 @@
+import { GitCompareArrowsIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import { TeamCrest } from '@/components';
-import { Badge, Separator } from '@/components/ui';
+import { Badge, Button, Separator } from '@/components/ui';
 import {
   type PlayerPosition,
   PlayerPositionCell,
 } from '@/features/admin/players';
 import type { SeasonTeam } from '@/features/admin/teams';
 import { FavoriteButton } from '@/features/season/favorites';
-import { PlayerStatSquare } from '@/features/season/players';
+import {
+  getPlayerComparePath,
+  PlayerStatSquare,
+} from '@/features/season/players';
 import {
   cn,
   getOverallRatingBorderClassName,
@@ -123,6 +127,16 @@ export const PlayerInfoPanel = ({
         <NegotiateButton playerId={playerId} team={team} fullWidth />
 
         <FavoriteButton playerId={playerId} isFavorite={isFavorite} fullWidth />
+
+        <Button
+          variant={'outline'}
+          className={'w-full'}
+          render={<Link to={getPlayerComparePath([playerId])} />}
+          nativeButton={false}
+        >
+          <GitCompareArrowsIcon />
+          {'Comparar'}
+        </Button>
       </div>
 
       <Separator />

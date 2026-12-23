@@ -5,7 +5,7 @@ type RatingAttributeKey = {
   [K in keyof PlayerRating]: PlayerRating[K] extends number ? K : never;
 }[keyof PlayerRating];
 
-type RadarKey = 'pac' | 'sho' | 'pas' | 'dri' | 'def' | 'phy';
+export type RadarKey = 'pac' | 'sho' | 'pas' | 'dri' | 'def' | 'phy';
 
 export type PlayerAttributeCategory = {
   key: RadarKey | 'gk';

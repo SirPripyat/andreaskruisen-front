@@ -1,14 +1,20 @@
+import { GitCompareArrowsIcon } from 'lucide-react';
 import { Link } from 'react-router';
-import { TeamCrest } from '@/components';
+import { TeamCrest, TooltipWrapper } from '@/components';
+import { Button } from '@/components/ui';
 import { FavoriteButton } from '@/features/season/favorites';
-import type { PlayerDetail } from '@/features/season/players';
+import {
+  getPlayerComparePath,
+  getRatingHighlights,
+  type PlayerDetail,
+} from '@/features/season/players';
 import {
   calculateAge,
   cn,
   getOverallRatingClassName,
   PREFERRED_FOOT_LABELS,
 } from '@/lib';
-import { getRatingHighlights, KICKER_CLASS, PILL_CLASS } from '../../utils';
+import { KICKER_CLASS, PILL_CLASS } from '../../utils';
 import { PlayerAvatar } from '../player-avatar';
 import { PlayerHeroSeasonPanel } from './player-hero-season-panel';
 import { RatingBar } from './rating-bar';
@@ -84,6 +90,17 @@ export const PlayerHero = ({ player, isGoalkeeper }: PlayerHeroProps) => {
           </div>
 
           <div className={'flex shrink-0 items-start gap-3 self-start'}>
+            <TooltipWrapper label={'Comparar com outros jogadores'}>
+              <Button
+                variant={'ghost'}
+                size={'icon-sm'}
+                aria-label={'Comparar'}
+                render={<Link to={getPlayerComparePath([player.id])} />}
+                nativeButton={false}
+              >
+                <GitCompareArrowsIcon />
+              </Button>
+            </TooltipWrapper>
             <FavoriteButton
               playerId={player.id}
               isFavorite={player.isFavorite}

@@ -1,3 +1,4 @@
+export * from './compare';
 export * from './filters';
 export * from './infinite-scroll-sentinel';
 export * from './player-actions-sheet';

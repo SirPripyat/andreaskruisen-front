@@ -9,3 +9,6 @@ export const TILE_VALUE_CLASS =
   'truncate font-display font-extrabold text-[30px] uppercase leading-none';
 
 export const EMPTY_CLASS = 'py-6 text-center text-muted-foreground text-sm';
+
+export const CARD_TITLE_CLASS =
+  'font-display font-extrabold text-[22px] uppercase leading-none';

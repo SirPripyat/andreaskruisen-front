@@ -1,12 +1,11 @@
 import type { PlayerRating } from '@/features/admin/players';
-import { PlayerAttributesRadar } from '@/features/season/players';
 import {
-  EMPTY_CLASS,
   getAttributeCategories,
   getCategoryAverage,
   getRadarValues,
-  KICKER_CLASS,
-} from '../../../utils';
+  PlayerAttributesRadar,
+} from '@/features/season/players';
+import { EMPTY_CLASS, KICKER_CLASS } from '../../../utils';
 import { AttributeCategoryCard } from './attribute-category-card';
 import { PlayerRolesCard } from './player-roles-card';
 

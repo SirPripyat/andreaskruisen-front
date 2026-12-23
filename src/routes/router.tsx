@@ -16,6 +16,7 @@ import { ProtectedRoute, RequireRole, RequireSeason } from './guards';
 import { HallOfFameRoute } from './hall-of-fame-route';
 import { HomeRoute } from './home-route';
 import { RootLayout, RouteErrorBoundary } from './layouts';
+import { PlayerCompareRoute } from './player-compare-route';
 import { PlayerDetailRoute } from './player-detail-route';
 import { PlayersRoute } from './players-route';
 import { TournamentDetailRoute } from './tournament-detail-route';
@@ -97,6 +98,14 @@ export const router = createBrowserRouter([
                     path: 'players',
                     element: <PlayersRoute />,
                     handle: { breadcrumb: 'Jogadores' },
+                  },
+                  {
+                    path: 'players/compare',
+                    element: <PlayerCompareRoute />,
+                    handle: {
+                      breadcrumb: 'Comparar',
+                      back: { label: 'Jogadores', to: '/players' },
+                    },
                   },
                   {
                     path: 'players/:id',

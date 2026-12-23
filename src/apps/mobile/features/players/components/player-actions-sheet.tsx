@@ -1,4 +1,9 @@
-import { ChevronRightIcon, StarIcon, UserIcon } from 'lucide-react';
+import {
+  ChevronRightIcon,
+  GitCompareArrowsIcon,
+  StarIcon,
+  UserIcon,
+} from 'lucide-react';
 import { Link } from 'react-router';
 import {
   BottomSheet,
@@ -10,6 +15,7 @@ import type { SheetHandle } from '@/components/ui';
 import { Button } from '@/components/ui';
 import type { PlayerListItem, PlayerRating } from '@/features/admin/players';
 import { useAddFavorite, useRemoveFavorite } from '@/features/season/favorites';
+import { getPlayerComparePath } from '@/features/season/players';
 import {
   calculateAge,
   cn,
@@ -167,6 +173,15 @@ const PlayerActionsContent = ({
           >
             <UserIcon className={'text-muted-foreground'} />
             <span className={'flex-1'}>{'Ver ficha completa'}</span>
+            <ChevronRightIcon className={'size-4! text-muted-foreground'} />
+          </Link>
+          <Link
+            to={getPlayerComparePath([player.id])}
+            onClick={onClose}
+            className={ACTION_ROW_CLASSES}
+          >
+            <GitCompareArrowsIcon className={'text-muted-foreground'} />
+            <span className={'flex-1'}>{'Comparar'}</span>
             <ChevronRightIcon className={'size-4! text-muted-foreground'} />
           </Link>
           <FavoriteRow player={player} onDone={onClose} />
