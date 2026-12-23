@@ -4,6 +4,7 @@ export * from './fixtures-tab';
 export * from './knockout-tab';
 export * from './leaders-tab';
 export * from './match-side';
+export * from './mvp-tab';
 export * from './phase-action-card';
 export * from './phase-steps';
 export * from './projected-match-card';

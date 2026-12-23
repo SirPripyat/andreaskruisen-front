@@ -6,6 +6,7 @@ export const TOURNAMENT_DETAIL_TABS = [
   'matches',
   'scorers',
   'assists',
+  'mvp',
 ] as const;
 
 export type TournamentDetailTab = (typeof TOURNAMENT_DETAIL_TABS)[number];
@@ -32,8 +33,12 @@ const KNOCKOUT_TAB: TournamentDetailTabOption = {
   label: 'Mata-mata',
 };
 
+const MVP_TAB: TournamentDetailTabOption = { value: 'mvp', label: 'Craque' };
+
+// A aba Craque (eleição do melhor jogador) só existe depois do encerramento.
 export const getTournamentDetailTabs = (
   format: TournamentFormat,
+  isFinished: boolean,
 ): TournamentDetailTabOption[] => {
   const groupLabel = GROUP_TAB_LABELS[format];
 
@@ -48,5 +53,6 @@ export const getTournamentDetailTabs = (
       : []),
     ...(format !== 'LEAGUE' ? [KNOCKOUT_TAB] : []),
     ...COMMON_TABS,
+    ...(isFinished ? [MVP_TAB] : []),
   ];
 };

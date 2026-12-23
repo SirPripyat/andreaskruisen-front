@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { parseAsStringEnum, useQueryState } from 'nuqs';
 import { useSelectedSeason } from '@/features/admin/seasons';
 import { useMe } from '@/features/auth';
 import {
@@ -22,7 +22,14 @@ import { pluralize } from '@/lib';
 export const useDesktopHallOfFameScreen = () => {
   const { selectedSeason } = useSelectedSeason();
   const { data: me } = useMe();
-  const [format, setFormat] = useState<TournamentFormat>(TOURNAMENT_FORMATS[0]);
+  // Na URL (?format=) pra dar pra linkar direto num formato — ex.: o
+  // "Ver no Hall da Fama" do resultado do Craque do Campeonato.
+  const [format, setFormat] = useQueryState(
+    'format',
+    parseAsStringEnum<TournamentFormat>([...TOURNAMENT_FORMATS]).withDefault(
+      TOURNAMENT_FORMATS[0],
+    ),
+  );
 
   const champions = useHallOfFameChampions(format);
   const titles = useHallOfFameTitles(format);

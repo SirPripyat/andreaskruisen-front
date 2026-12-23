@@ -155,6 +155,10 @@ export const queryKeys = {
       ['tournament', tournamentId, 'top-assists'] as const,
     topScorers: (tournamentId: string | undefined) =>
       ['tournament', tournamentId, 'top-scorers'] as const,
+    mvp: (tournamentId: string | undefined) =>
+      ['tournament', tournamentId, 'mvp'] as const,
+    mvpCandidates: (tournamentId: string | undefined, search: string) =>
+      ['tournament', tournamentId, 'mvp', 'candidates', search] as const,
     hallOfFame: (format: TournamentFormat) =>
       ['tournaments', 'hall-of-fame', format] as const,
     hallOfFameSection: (

@@ -9,6 +9,7 @@ import {
   ChampionCard,
   HallOfFameEmptyState,
   MetricToggle,
+  MvpWinnersList,
   PodiumCard,
   RankingList,
   TeamFilterSheet,
@@ -178,6 +179,10 @@ export const HallOfFameScreen = () => {
             </>
           )}
         </>
+      )}
+
+      {!isPending && !isError && (
+        <MvpWinnersList format={format} myTeamId={myTeamId} />
       )}
     </>
   );

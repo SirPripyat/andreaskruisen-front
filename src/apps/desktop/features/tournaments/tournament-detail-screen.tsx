@@ -9,6 +9,7 @@ import {
   DetailStats,
   FixturesTab,
   KnockoutTab,
+  MvpTab,
   RegisterMatchGoalsDrawer,
   ScorersTab,
   StandingsTab,
@@ -98,6 +99,10 @@ export const TournamentDetailScreen = () => {
 
         <TabsPanel value={'assists'}>
           <AssistsTab tournament={tournament} />
+        </TabsPanel>
+
+        <TabsPanel value={'mvp'}>
+          <MvpTab tournament={tournament} />
         </TabsPanel>
       </Tabs>
 

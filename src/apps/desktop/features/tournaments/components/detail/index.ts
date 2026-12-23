@@ -6,5 +6,6 @@ export * from './detail-stats';
 export * from './fixtures-tab';
 export * from './knockout-tab';
 export * from './leaders-tab';
+export * from './mvp-tab';
 export * from './register-match-goals-drawer';
 export * from './standings-tab';

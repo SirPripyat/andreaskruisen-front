@@ -17,7 +17,9 @@ export const useDesktopTournamentDetailScreen = () => {
   const { id } = useParams<{ id: string }>();
   const { data: tournament, isPending, error } = useTournament(id);
 
-  const tabs = tournament ? getTournamentDetailTabs(tournament.format) : [];
+  const tabs = tournament
+    ? getTournamentDetailTabs(tournament.format, !!tournament.finishedAt)
+    : [];
   const defaultTab = tabs[0]?.value ?? 'groups';
   const { tab, setTab } = useTournamentDetailTabs(defaultTab);
 

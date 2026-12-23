@@ -94,11 +94,24 @@ export type DecisiveScorer = {
   finalGoals: number;
 };
 
+// Craque do Campeonato eleito em cada edição (só eleições encerradas).
+export type HallOfFameMvp = {
+  tournament: HallOfFameTournament;
+  player: MatchPlayerOption;
+  team: TeamSummary;
+  // null = time de CPU.
+  owner: TeamOwner | null;
+  points: number;
+  maxPoints: number;
+  firstVotes: number;
+};
+
 export type HallOfFamePlayers = {
   goalContributions: GoalContribution[];
   hatTricks: HatTrick[];
   goldenBoots: GoldenBoot[];
   decisiveGoals: DecisiveScorer[];
+  mvps: HallOfFameMvp[];
 };
 
 // GET /tournaments/hall-of-fame/records

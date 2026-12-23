@@ -11,7 +11,9 @@ export const useMobileTournamentDetailScreen = () => {
   const { id } = useParams<{ id: string }>();
   const { data: tournament, isPending, isError, error } = useTournament(id);
 
-  const tabs = tournament ? getTournamentDetailTabs(tournament.format) : [];
+  const tabs = tournament
+    ? getTournamentDetailTabs(tournament.format, !!tournament.finishedAt)
+    : [];
   const defaultTab = tabs[0]?.value ?? 'groups';
   const { tab, setTab } = useTournamentDetailTabs(defaultTab);
   // Um ?tab= que não existe nesse formato (ex.: mata-mata numa liga) cai

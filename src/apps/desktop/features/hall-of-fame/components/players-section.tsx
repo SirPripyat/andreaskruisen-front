@@ -33,6 +33,7 @@ import {
   MineBadge,
   PlayerAvatar,
 } from './hall-primitives';
+import { MvpWinnersSection } from './mvp-winners-section';
 
 type RankingMetric = 'scorers' | 'assists' | 'contributions';
 
@@ -341,7 +342,7 @@ type PlayerHighlightsProps = {
   myTeamId?: string | null;
 };
 
-// Hat-tricks, chuteira de ouro por edição e gols decisivos.
+// Hat-tricks, chuteira de ouro e craque por edição, e gols decisivos.
 export const PlayerHighlights = ({
   players,
   isPending,
@@ -520,6 +521,10 @@ export const PlayerHighlights = ({
             </HallTable>
           )}
         </section>
+
+        {/* O cache persistido pode trazer uma resposta de antes do campo
+            existir; o refetch em seguida completa. */}
+        <MvpWinnersSection mvps={players.mvps ?? []} myTeamId={myTeamId} />
 
         {hasKnockout && (
           <section className={'flex min-w-0 flex-col gap-3.5'}>
