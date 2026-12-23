@@ -48,7 +48,7 @@ export const MvpIndexList = ({ candidates }: MvpIndexListProps) => {
                     'w-4 font-display font-black text-lg text-muted-foreground'
                   }
                 >
-                  {candidate.indexRank}
+                  {slot}
                 </span>
                 <span className={'flex min-w-0 flex-1 flex-col gap-0.5'}>
                   <span className={'truncate font-semibold'}>

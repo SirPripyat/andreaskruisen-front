@@ -27,7 +27,7 @@ export const MvpIndexRow = ({ candidate, slot }: MvpIndexRowProps) => {
             'w-6 font-display font-black text-muted-foreground text-xl'
           }
         >
-          {candidate.indexRank}
+          {slot}
         </span>
         <MvpPlayerAvatar player={candidate.player} />
         <span className={'flex min-w-0 flex-1 flex-col gap-0.5'}>
